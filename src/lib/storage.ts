@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   scriptMode: "thai",
   typingFont: "thasadith",
   showTranslation: true,
-  translationMode: "word",
+  translationMode: "sentence",
   showKeyboard: true,
   fontSize: "normal",
 };

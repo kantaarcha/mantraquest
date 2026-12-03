@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "MantraQuests (มนตราเควส) — ฝึกพิมพ์และท่องบทสวดทางพระพุทธศาสนา",
   description:
-    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย–บาลี ท่องจำบทสวดมนต์ พระสูตร พิธีสงฆ์ คาถาสำคัญ และคำแปลศัพท์ทีละคำ",
+    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย–บาลี ท่องจำบทสวดมนต์ พระสูตร พิธีสงฆ์ คาถาสำคัญ และคำแปลทั้งบรรทัด",
   applicationName: "MantraQuests",
   appleWebApp: {
     capable: true,
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
             <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๙
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๙.๕
             </div>
           </footer>
           <Suspense fallback={null}>

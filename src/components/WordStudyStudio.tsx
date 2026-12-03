@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { Chant } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
-import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
 
 interface WordStudyStudioProps {
@@ -28,13 +27,6 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
         ? "text-xl sm:text-2xl"
         : "text-lg sm:text-xl";
 
-  const showWordBlocks =
-    settings.showTranslation &&
-    (settings.translationMode === "word" || settings.translationMode === "both");
-  const showSentence =
-    settings.showTranslation &&
-    (settings.translationMode === "sentence" || settings.translationMode === "both");
-
   const linesToRender =
     viewLayout === "row" && selectedLineIdx !== null
       ? [{ line: chant.lines[selectedLineIdx], idx: selectedLineIdx }]
@@ -42,10 +34,10 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
 
   return (
     <div className="space-y-4">
-      <div className="card-surface flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+      <div className="card-surface flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
         <div className="text-xs text-text-secondary text-balance-thai">
           <strong className="font-label text-gold-accent">
-            โหมดอ่านและศึกษาคำศัพท์
+            โหมดอ่านบทสวดและคำแปลทั้งบรรทัด
           </strong>{" "}
           — กดเปลี่ยนคำอ่านไทย/บาลี ฟอนต์ หรือขนาดตัวอักษรในการตั้งค่าได้ทันที
         </div>
@@ -110,25 +102,18 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
         </div>
       )}
 
-      {/* Rendered Lines */}
+      {/* Rendered Lines with Full-Line Translation */}
       {linesToRender.map(({ line, idx }) => {
         const displayText =
           settings.scriptMode === "pali" ? line.pali : line.thai;
-        const words = displayText.split(" ");
         const dayAccent = line.dayColor
           ? resolvedTheme === "dark"
             ? line.dayColor.darkHex
             : line.dayColor.hex
           : undefined;
 
-        const hasPerWordMeanings =
-          !line.isCipher &&
-          words.some((w, wIdx) =>
-            Boolean(findWordMeaning(w, line.wordMeanings, wIdx))
-          );
-
         return (
-          <div key={line.id} className="card-surface p-5 sm:p-6">
+          <div key={line.id} className="card-surface p-4 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               {line.section ? (
                 <label className="text-xs text-gold-accent">{line.section}</label>
@@ -150,41 +135,18 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
               )}
             </div>
 
-            {showWordBlocks && hasPerWordMeanings ? (
-              <div className="flex flex-wrap items-start gap-3">
-                {words.map((word, wIdx) => {
-                  const meaning = findWordMeaning(word, line.wordMeanings, wIdx);
-                  return (
-                    <div
-                      key={`${line.id}-w-${wIdx}`}
-                      className="flex flex-col whitespace-nowrap rounded-xl border border-border-hairline bg-bg-primary px-3 py-2"
-                    >
-                      <span className={`${fontClass} ${fontSizeClass} text-text-primary`}>
-                        {word}
-                      </span>
-                      <span
-                        className={`mt-1 min-h-[20px] text-xs ${
-                          meaning ? "text-gold-accent" : "text-text-muted/60"
-                        }`}
-                      >
-                        {meaning ?? "—"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className={`${fontClass} ${fontSizeClass} leading-relaxed text-text-primary text-balance-thai`}>
-                {displayText}
-              </p>
-            )}
+            <p
+              className={`${fontClass} ${fontSizeClass} leading-relaxed text-text-primary text-balance-thai`}
+            >
+              {displayText}
+            </p>
 
-            {(showSentence || line.isCipher || line.note) && (
+            {(settings.showTranslation || line.note) && (
               <div className="mt-4 max-w-3xl space-y-1.5 border-t border-border-hairline pt-3">
-                {(showSentence || line.isCipher) && (
+                {settings.showTranslation && (
                   <p className="text-sm leading-relaxed text-text-secondary text-balance-thai">
                     <strong className="font-label text-gold-accent">
-                      {line.isCipher ? "คำแปลภาพรวม: " : "คำแปลรวม: "}
+                      {line.isCipher ? "คำแปลภาพรวม: " : "คำแปล: "}
                     </strong>
                     {line.meaning}
                   </p>

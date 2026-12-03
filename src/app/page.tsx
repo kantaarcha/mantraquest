@@ -68,7 +68,7 @@ export default function HomePage() {
             <p className="text-balance-thai max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
               ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา บทถวายพรพระ
               ธัมมจักกัปปวัตตนสูตร อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ{" "}
-              ป้องกันภัย ๑๐ ทิศ อิติปิโส นพเคราะห์ และคำแปลศัพท์ใต้แต่ละคำ
+              ป้องกันภัย ๑๐ ทิศ อิติปิโส นพเคราะห์ และคำแปลทั้งบรรทัด
             </p>
 
             {/* Symmetric grid on phones, wrap row on desktop */}
@@ -161,7 +161,7 @@ export default function HomePage() {
                   href={`/practice/${dailyChant.slug}?mode=words`}
                   className="btn-tactile-secondary px-2 py-2 text-xs sm:px-3.5"
                 >
-                  แปลคำ
+                  อ่าน & แปล
                 </Link>
                 <Link
                   href={`/practice/${dailyChant.slug}?mode=memorize`}
@@ -275,7 +275,7 @@ export default function HomePage() {
                 ชินบัญชร (๑๕ บทเต็ม)
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                แยกบทที่ ๑–๑๕ ชัดเจน ฝึกพิมพ์หรือท่องทีละบทพร้อมคำแปลทีละคำ
+                แยกบทที่ ๑–๑๕ ชัดเจน ฝึกพิมพ์หรือท่องทีละบทพร้อมคำแปลทั้งบรรทัด
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">

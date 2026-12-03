@@ -68,7 +68,7 @@ export default function LibraryPage() {
             คลังบทสวดมนต์ ({toThaiDigits(CHANTS.length)} บท)
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm text-text-secondary">
-            เลือกหมวดหมู่หรือพิมพ์ค้นหา — แสดงเลขนับลำดับ ระดับความยาก ๕ ดาว จุดประสงค์การสวด และคำแปลทีละคำ
+            เลือกหมวดหมู่หรือพิมพ์ค้นหา — แสดงเลขนับลำดับ ระดับความยาก ๕ ดาว จุดประสงค์การสวด และคำแปลทั้งบรรทัด
           </p>
         </div>
 
@@ -194,7 +194,7 @@ export default function LibraryPage() {
                     href={`/practice/${chant.slug}?mode=words`}
                     className="btn-tactile-secondary px-2.5 py-1.5 text-xs"
                   >
-                    ศัพท์
+                    คำแปล
                   </Link>
                   <Link
                     href={`/practice/${chant.slug}?mode=memorize`}
@@ -290,10 +290,10 @@ export default function LibraryPage() {
                     <Link
                       href={`/practice/${chant.slug}?mode=words`}
                       className="btn-tactile-secondary px-2 py-2 text-xs sm:px-2.5 sm:py-1.5"
-                      title="แปลคำต่อคำ"
+                      title="อ่านและคำแปลทั้งบรรทัด"
                     >
                       <BookOpen className="h-3.5 w-3.5 text-gold-accent" />
-                      ศัพท์
+                      คำแปล
                     </Link>
                     <Link
                       href={`/practice/${chant.slug}?mode=memorize`}

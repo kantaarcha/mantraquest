@@ -21,7 +21,6 @@ import { Chant, TypingScopeMode, TypingSubMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { VirtualKeyboard } from "@/components/VirtualKeyboard";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
-import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 import {
@@ -43,7 +42,6 @@ interface WordToken {
   word: string;
   startIdx: number;
   clusters: GraphemeCluster[];
-  meaning: string | null;
 }
 
 const THAI_GRAPHEME_SEGMENTER =
@@ -190,21 +188,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     const rawWords = targetText.split(" ");
     const tokens: WordToken[] = [];
     let cursor = 0;
-    rawWords.forEach((word, i) => {
-      const meaning = currentLine.isCipher
-        ? null
-        : findWordMeaning(word, currentLine.wordMeanings, i);
+    rawWords.forEach((word) => {
       const clusters = segmentWordToClusters(word, cursor);
-      tokens.push({ word, startIdx: cursor, clusters, meaning });
+      tokens.push({ word, startIdx: cursor, clusters });
       cursor += word.length + 1;
     });
     return tokens;
   }, [targetText, currentLine]);
-
-  const hasAnyWordGloss = useMemo(
-    () => wordTokens.some((t) => Boolean(t.meaning)),
-    [wordTokens]
-  );
 
   const totalCharsAllLines = useMemo(() => {
     return activeLines.reduce((acc, l) => {
@@ -398,15 +388,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       : currentLine.dayColor.hex
     : undefined;
 
-  const showInterlinearWordGloss =
-    settings.showTranslation &&
-    hasAnyWordGloss &&
-    (settings.translationMode === "word" || settings.translationMode === "both");
-  const showSentenceTranslation =
-    settings.showTranslation &&
-    (settings.translationMode === "sentence" ||
-      settings.translationMode === "both" ||
-      !hasAnyWordGloss);
+  const showSentenceTranslation = settings.showTranslation;
 
   if (completed) {
     return (
@@ -916,18 +898,6 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                     </span>
                   )}
                 </div>
-
-                {showInterlinearWordGloss && (
-                  <span
-                    className={`mt-1 min-h-[26px] rounded-md border px-2 py-0.5 text-[11px] leading-tight ${
-                      tok.meaning
-                        ? "border-border-hairline bg-bg-primary text-text-secondary"
-                        : "border-dashed border-border-hairline/70 bg-bg-primary/40 text-text-muted/60"
-                    }`}
-                  >
-                    {tok.meaning ?? "—"}
-                  </span>
-                )}
               </div>
             );
           })}

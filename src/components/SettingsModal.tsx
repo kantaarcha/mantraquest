@@ -7,7 +7,6 @@ import {
   FontSizeOption,
   ScriptMode,
   ThemePreference,
-  TranslationMode,
   TypingFont,
 } from "@/types/chant";
 
@@ -46,7 +45,7 @@ export function SettingsModal() {
               ตั้งค่าการฝึกฝน — MantraQuests
             </h2>
             <p className="text-balance-thai text-xs text-text-muted">
-              ปรับแต่งรูปแบบอักขระ การแปลใต้คำ ขนาดตัวอักษร และโหมดสีหน้าจอ
+              ปรับแต่งรูปแบบอักขระ การแสดงคำแปลทั้งบรรทัด ขนาดตัวอักษร และโหมดสีหน้าจอ
             </p>
           </div>
           <button
@@ -94,36 +93,6 @@ export function SettingsModal() {
                     <div className="text-xs font-bold text-text-muted">
                       {opt.desc}
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Translation Mode */}
-          <div>
-            <label className="mb-2 block text-sm font-bold text-text-primary">
-              การแสดงคำแปล (ใช้ได้ทั้งโหมดพิมพ์และโหมดอ่าน)
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { value: "word", label: "แปลใต้คำ (๑:๑)" },
-                  { value: "sentence", label: "แปลทั้งบรรทัด" },
-                  { value: "both", label: "ทั้งสองแบบ" },
-                ] as { value: TranslationMode; label: string }[]
-              ).map((opt) => {
-                const active = settings.translationMode === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => updateSettings({ translationMode: opt.value })}
-                    className={`btn-tactile-secondary px-3 py-2 text-xs ${
-                      active ? "btn-tactile-active" : ""
-                    }`}
-                  >
-                    {opt.label}
                   </button>
                 );
               })}
@@ -223,7 +192,7 @@ export function SettingsModal() {
           {/* Default Toggles */}
           <div className="space-y-3 border-t border-border-hairline pt-4">
             <label className="flex cursor-pointer items-center justify-between text-sm">
-              <span>แสดงคำแปลระหว่างฝึกพิมพ์</span>
+              <span>แสดงคำแปลทั้งบรรทัดระหว่างฝึกพิมพ์</span>
               <input
                 type="checkbox"
                 checked={settings.showTranslation}

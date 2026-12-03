@@ -134,7 +134,7 @@ function PracticeContent() {
               }`}
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
-              แปลคำ
+              อ่าน & แปล
             </button>
           </div>
         </div>

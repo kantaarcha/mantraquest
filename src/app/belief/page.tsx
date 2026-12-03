@@ -162,7 +162,7 @@ export default function BeliefPage() {
                       className="btn-tactile-secondary px-2 py-2 text-xs sm:px-2.5 sm:py-1.5"
                     >
                       <BookOpen className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
-                      ศัพท์
+                      คำแปล
                     </Link>
                     <Link
                       href={`/practice/${chant.slug}?mode=memorize`}

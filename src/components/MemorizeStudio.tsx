@@ -13,7 +13,6 @@ import {
 import { Chant, HintMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
-import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 
@@ -36,7 +35,7 @@ function shouldHideWord(
 export function MemorizeStudio({ chant }: MemorizeStudioProps) {
   const { settings, recordPractice, resolvedTheme } = useApp();
   const [clozeLevel, setClozeLevel] = useState<ClozeLevel>(50);
-  const [hintMode, setHintMode] = useState<HintMode>("word");
+  const [hintMode, setHintMode] = useState<HintMode>("sentence");
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
   const [activeLineIdx, setActiveLineIdx] = useState<number>(0);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
@@ -158,8 +157,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           </label>
           {(
             [
-              { value: "off", label: "ไม่แสดง" },
-              { value: "word", label: "แปลใต้แต่ละคำ" },
+              { value: "off", label: "ไม่แสดงคำแปล" },
               { value: "sentence", label: "แปลทั้งบรรทัด" },
             ] as { value: HintMode; label: string }[]
           ).map((opt) => (
@@ -305,12 +303,6 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                 : line.dayColor.hex
               : undefined;
 
-            const lineHasWordGloss =
-              !line.isCipher &&
-              words.some((w, idx) =>
-                Boolean(findWordMeaning(w, line.wordMeanings, idx))
-              );
-
             return (
               <div
                 key={line.id}
@@ -346,10 +338,6 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                       clozeLevel
                     );
                     const isRevealed = peekAll || Boolean(revealedKeys[key]);
-                    const wordHint =
-                      hintMode === "word" && !line.isCipher
-                        ? findWordMeaning(word, line.wordMeanings, wIdx)
-                        : null;
 
                     const maskDots = "•".repeat(
                       Math.min(7, Math.max(3, Math.round(word.length * 0.6)))
@@ -377,27 +365,16 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                             {isRevealed ? word : maskDots}
                           </button>
                         )}
-
-                        {/* No "คำใบ้:" prefix! Show clean meaning directly */}
-                        {hintMode === "word" && lineHasWordGloss && (
-                          <span
-                            className={`mt-1 min-h-[24px] rounded-md border px-2 py-0.5 text-[11px] ${
-                              wordHint
-                                ? "border-border-hairline bg-bg-surface text-text-secondary"
-                                : "border-dashed border-border-hairline/70 bg-bg-surface/40 text-text-muted/60"
-                            }`}
-                          >
-                            {wordHint ?? "—"}
-                          </span>
-                        )}
                       </div>
                     );
                   })}
                 </div>
 
-                {(hintMode === "sentence" ||
-                  (hintMode === "word" && line.isCipher)) && (
+                {hintMode !== "off" && (
                   <p className="mt-4 max-w-3xl border-t border-border-hairline pt-3 text-xs leading-relaxed text-text-secondary text-balance-thai sm:text-sm">
+                    <strong className="font-label text-gold-accent">
+                      {line.isCipher ? "คำแปลภาพรวม: " : "คำแปล: "}
+                    </strong>
                     {line.meaning}
                   </p>
                 )}

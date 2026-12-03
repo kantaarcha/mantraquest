@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MantraQuests — มนตราเควส ฝึกสติผ่านบทสวดมนต์",
     short_name: "MantraQuests",
     description:
-      "แอปพลิเคชันฝึกพิมพ์และท่องจำบทสวดมนต์ พุทธสุภาษิต พระสูตร พิธีสงฆ์ พร้อมคำอ่านภาษาไทย บาลี และคำแปลทีละคำ",
+      "แอปพลิเคชันฝึกพิมพ์และท่องจำบทสวดมนต์ พุทธสุภาษิต พระสูตร พิธีสงฆ์ พร้อมคำอ่านภาษาไทย บาลี และคำแปลทั้งบรรทัด",
     start_url: "/",
     display: "standalone",
     background_color: "#f9f6ef",
