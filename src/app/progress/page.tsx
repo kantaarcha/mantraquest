@@ -36,7 +36,7 @@ export default function ProgressPage() {
     {
       id: "ceremony-ready",
       title: "พร้อมร่วมพิธีสงฆ์",
-      desc: "ฝึกบทสวดตามพระครบอย่างน้อย ๓ บท",
+      desc: "ฝึกบทสวด\u200Bตาม\u200Bพระครบอย่างน้อย ๓ บท",
       unlocked:
         mounted &&
         [

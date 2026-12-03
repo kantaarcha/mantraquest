@@ -15,6 +15,7 @@ import { useApp } from "@/context/AppContext";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 
 interface MemorizeStudioProps {
   chant: Chant;
@@ -42,6 +43,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
   const [peekAll, setPeekAll] = useState(false);
   const [completed, setCompleted] = useState(false);
 
+  const checkpoints = useMemo(() => getChantCheckpoints(chant), [chant]);
   const activeLine = chant.lines[activeLineIdx] ?? chant.lines[0];
 
   const visibleLines = useMemo(() => {
@@ -174,12 +176,12 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           ))}
         </div>
 
-        {/* Quick verse jump with Row or Chip View */}
-        {chant.lines.length > 1 && (
+        {/* Quick section checkpoint jump with Row or Chip View */}
+        {checkpoints.length > 1 && (
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <label className="text-xs text-text-muted">
-                เลือกบรรทัดที่จะฝึกท่อง:
+                เลือกช่วง (Section / Checkpoint) ที่จะฝึกท่อง:
               </label>
               <div className="flex items-center gap-1">
                 <button
@@ -206,62 +208,74 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
             </div>
 
             {pickerStyle === "row" ? (
-              <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
-                {chant.lines.map((l, idx) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveLineIdx(idx);
-                      setRevealedKeys({});
-                      setPeekAll(false);
-                    }}
-                    className={`btn-tactile-secondary w-full justify-between px-3 py-2 text-left text-xs ${
-                      activeLineIdx === idx ? "btn-tactile-active" : ""
-                    }`}
-                  >
-                    <span className="truncate">
-                      {l.dayColor
-                        ? `${l.dayColor.day} • ${l.dayColor.colorName}`
-                        : l.section ?? `บรรทัดที่ ${toThaiDigits(idx + 1)}`}
-                    </span>
-                    <span className="shrink-0 pl-2 text-[11px]">
-                      {activeLineIdx === idx ? "กำลังฝึก" : "เลือก →"}
-                    </span>
-                  </button>
-                ))}
+              <div className="space-y-1.5">
+                {checkpoints.map((cp) => {
+                  const isActive =
+                    activeLineIdx >= cp.startLineIndex &&
+                    activeLineIdx <= cp.endLineIndex;
+                  return (
+                    <button
+                      key={cp.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveLineIdx(cp.startLineIndex);
+                        setRevealedKeys({});
+                        setPeekAll(false);
+                      }}
+                      className={`btn-tactile-secondary w-full justify-between px-3 py-2 text-left text-xs ${
+                        isActive ? "btn-tactile-active" : ""
+                      }`}
+                    >
+                      <span className="truncate">{cp.title}</span>
+                      <span className="shrink-0 pl-2 text-[11px]">
+                        {cp.lineCount > 1
+                          ? `${toThaiDigits(cp.lineCount)} บรรทัด • `
+                          : ""}
+                        {isActive ? "กำลังฝึก" : "เลือกช่วงนี้ →"}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
-                {chant.lines.map((l, idx) => {
-                  const cHex = l.dayColor
+                {checkpoints.map((cp) => {
+                  const isActive =
+                    activeLineIdx >= cp.startLineIndex &&
+                    activeLineIdx <= cp.endLineIndex;
+                  const cHex = cp.dayColor
                     ? resolvedTheme === "dark"
-                      ? l.dayColor.darkHex
-                      : l.dayColor.hex
+                      ? cp.dayColor.darkHex
+                      : cp.dayColor.hex
                     : undefined;
                   return (
                     <button
-                      key={l.id}
+                      key={cp.id}
                       type="button"
                       onClick={() => {
-                        setActiveLineIdx(idx);
+                        setActiveLineIdx(cp.startLineIndex);
                         setRevealedKeys({});
                         setPeekAll(false);
                       }}
                       className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
-                        activeLineIdx === idx ? "btn-tactile-active" : ""
+                        isActive ? "btn-tactile-active" : ""
                       }`}
                     >
-                      {l.dayColor ? (
+                      {cp.dayColor ? (
                         <span className="inline-flex items-center gap-1.5">
                           <span
                             className="h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: cHex }}
                           />
-                          {l.dayColor.day}
+                          {cp.dayColor.day}
                         </span>
                       ) : (
-                        l.section ?? `บรรทัด ${toThaiDigits(idx + 1)}`
+                        <>
+                          {cp.title}
+                          {cp.lineCount > 1
+                            ? ` (${toThaiDigits(cp.lineCount)})`
+                            : ""}
+                        </>
                       )}
                     </button>
                   );
@@ -393,7 +407,22 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
         </div>
 
         {/* Footer Action */}
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={activeLineIdx === 0}
+            onClick={() => {
+              if (activeLineIdx > 0) {
+                setActiveLineIdx((prev) => prev - 1);
+                setRevealedKeys({});
+                setPeekAll(false);
+              }
+            }}
+            className="btn-tactile-secondary px-4 py-2 text-xs disabled:opacity-40"
+          >
+            ← บรรทัดก่อนหน้า
+          </button>
+
           <button
             type="button"
             onClick={handleNextOrFinish}

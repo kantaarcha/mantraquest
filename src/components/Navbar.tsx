@@ -9,6 +9,7 @@ import { useApp } from "@/context/AppContext";
 const NAV_ITEMS = [
   { href: "/", label: "หน้าแรก" },
   { href: "/library", label: "คลังบทสวด" },
+  { href: "/proverbs", label: "พุทธสุภาษิต" },
   { href: "/ceremony", label: "พิธีสงฆ์" },
   { href: "/guide", label: "คู่มือบาลี" },
   { href: "/progress", label: "สถิติ" },

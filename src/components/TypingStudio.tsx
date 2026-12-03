@@ -20,6 +20,7 @@ import { VirtualKeyboard } from "@/components/VirtualKeyboard";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 
 interface TypingStudioProps {
   chant: Chant;
@@ -36,7 +37,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const [subMode, setSubMode] = useState<TypingSubMode>("relax");
   const [scopeMode, setScopeMode] = useState<TypingScopeMode>("full");
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
-  const [selectedPartIndex, setSelectedPartIndex] = useState(0);
+
+  const checkpoints = useMemo(() => getChantCheckpoints(chant), [chant]);
+  const [selectedCheckpointIdx, setSelectedCheckpointIdx] = useState(0);
+
   const [lineIndex, setLineIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [isFocused, setIsFocused] = useState(false);
@@ -51,12 +55,18 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const selectedCheckpoint =
+    checkpoints[selectedCheckpointIdx] ?? checkpoints[0];
+
   const activeLines = useMemo(() => {
-    if (scopeMode === "partial") {
-      return [chant.lines[selectedPartIndex] ?? chant.lines[0]];
+    if (scopeMode === "partial" && selectedCheckpoint) {
+      return chant.lines.slice(
+        selectedCheckpoint.startLineIndex,
+        selectedCheckpoint.endLineIndex + 1
+      );
     }
     return chant.lines;
-  }, [chant.lines, scopeMode, selectedPartIndex]);
+  }, [chant.lines, scopeMode, selectedCheckpoint]);
 
   const currentLine = activeLines[lineIndex] ?? activeLines[0];
 
@@ -254,7 +264,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              พิมพ์บางส่วน (เลือกบรรทัด)
+              พิมพ์เฉพาะช่วง (เลือก Section)
             </button>
             <button
               type="button"
@@ -309,14 +319,16 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         </div>
 
-        {/* Specific Verse/Line Picker */}
-        {(scopeMode === "partial" || chant.hasDayColors || chant.lines.length > 3) && (
+        {/* Concise Section / Checkpoint Picker (never every single line) */}
+        {(checkpoints.length > 1 || chant.hasDayColors) && (
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs text-text-muted">
                 {chant.hasDayColors
                   ? "เลือกวันเกิดประจำคาถา (๗ วัน รวมพุธกลางคืน):"
-                  : "กดเลือกบรรทัดที่ต้องการฝึกได้ทันที:"}
+                  : scopeMode === "partial"
+                    ? "เลือกช่วง (Checkpoint) ที่ต้องการฝึกเฉพาะส่วน:"
+                    : "ข้ามไปเริ่มที่จุดพัก (Checkpoint) เพื่อข้ามบทที่ชำนาญแล้ว:"}
               </label>
 
               {!chant.hasDayColors && (
@@ -346,23 +358,22 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             </div>
 
             {pickerStyle === "row" && !chant.hasDayColors ? (
-              <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
-                {chant.lines.map((l, idx) => {
+              <div className="space-y-1.5">
+                {checkpoints.map((cp, idx) => {
                   const isSelected =
                     scopeMode === "partial"
-                      ? selectedPartIndex === idx
-                      : lineIndex === idx;
-                  const txt = settings.scriptMode === "pali" ? l.pali : l.thai;
+                      ? selectedCheckpointIdx === idx
+                      : lineIndex >= cp.startLineIndex && lineIndex <= cp.endLineIndex;
                   return (
                     <button
-                      key={l.id}
+                      key={cp.id}
                       type="button"
                       onClick={() => {
                         if (scopeMode === "partial") {
-                          setSelectedPartIndex(idx);
+                          setSelectedCheckpointIdx(idx);
                           setLineIndex(0);
                         } else {
-                          setLineIndex(idx);
+                          setLineIndex(cp.startLineIndex);
                         }
                         setTyped("");
                         setTimeout(() => inputRef.current?.focus(), 30);
@@ -371,12 +382,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                         isSelected ? "btn-tactile-active" : ""
                       }`}
                     >
-                      <span className="line-clamp-1 text-sm">
-                        {l.section ? `${l.section} — ` : ""}
-                        <span className="opacity-80">{txt}</span>
-                      </span>
+                      <span className="truncate text-sm">{cp.title}</span>
                       <span className="shrink-0 pl-2 font-label text-[11px]">
-                        {isSelected ? "กำลังฝึก" : "กดฝึก →"}
+                        {cp.lineCount > 1
+                          ? `${toThaiDigits(cp.lineCount)} บรรทัด • `
+                          : ""}
+                        {isSelected ? "กำลังฝึก" : "ข้ามมาจุดนี้ →"}
                       </span>
                     </button>
                   );
@@ -384,27 +395,27 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {chant.lines.map((l, idx) => {
+                {checkpoints.map((cp, idx) => {
                   const isSelected =
                     scopeMode === "partial"
-                      ? selectedPartIndex === idx
-                      : lineIndex === idx;
-                  const cHex = l.dayColor
+                      ? selectedCheckpointIdx === idx
+                      : lineIndex >= cp.startLineIndex && lineIndex <= cp.endLineIndex;
+                  const cHex = cp.dayColor
                     ? resolvedTheme === "dark"
-                      ? l.dayColor.darkHex
-                      : l.dayColor.hex
+                      ? cp.dayColor.darkHex
+                      : cp.dayColor.hex
                     : undefined;
 
                   return (
                     <button
-                      key={l.id}
+                      key={cp.id}
                       type="button"
                       onClick={() => {
                         if (scopeMode === "partial") {
-                          setSelectedPartIndex(idx);
+                          setSelectedCheckpointIdx(idx);
                           setLineIndex(0);
                         } else {
-                          setLineIndex(idx);
+                          setLineIndex(cp.startLineIndex);
                         }
                         setTyped("");
                         setTimeout(() => inputRef.current?.focus(), 30);
@@ -413,19 +424,22 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                         isSelected ? "btn-tactile-active" : ""
                       }`}
                     >
-                      {l.dayColor ? (
+                      {cp.dayColor ? (
                         <span className="inline-flex items-center gap-2">
                           <span
                             className="h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/20"
                             style={{ backgroundColor: cHex }}
                           />
                           <span>
-                            {l.dayColor.day} • {l.dayColor.colorName} (
-                            {toThaiDigits(l.dayColor.japaCount)} จบ)
+                            {cp.dayColor.day} • {cp.dayColor.colorName} (
+                            {toThaiDigits(cp.dayColor.japaCount)} จบ)
                           </span>
                         </span>
                       ) : (
-                        <span>{l.section ?? `บรรทัดที่ ${toThaiDigits(idx + 1)}`}</span>
+                        <span>
+                          {cp.title}
+                          {cp.lineCount > 1 ? ` (${toThaiDigits(cp.lineCount)})` : ""}
+                        </span>
                       )}
                     </button>
                   );

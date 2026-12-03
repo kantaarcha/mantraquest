@@ -78,14 +78,14 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Thasadith Bold across ALL text + balanced Thai wrapping (no orphan/widow or torn syllables) */
+/* Thasadith Bold across ALL text + balanced Thai wrapping without tearing syllables */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
   text-wrap: pretty;
-  word-break: keep-all;
+  word-break: normal;
   overflow-wrap: break-word;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -113,7 +113,7 @@ li {
 
 .text-balance-thai {
   text-wrap: balance;
-  word-break: keep-all;
+  word-break: normal;
 }
 
 /* Tactile, unmistakable clickable button system */

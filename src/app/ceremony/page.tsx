@@ -56,8 +56,8 @@ export default function CeremonyPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-xs text-gold-accent">
           โหมดแยก: ศาสนพิธี & ลำดับพิธีสงฆ์ครบวงจร
         </div>
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
-          ลำดับพิธีสงฆ์และบทสวดตามพระ (ตั้งแต่เริ่มจนจบพิธี)
+        <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
+          ลำดับพิธีสงฆ์และบทสวด{"\u200B"}ตาม{"\u200B"}พระ (ตั้งแต่เริ่มจนจบพิธี)
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary text-balance-thai">
           คู่มือการปฏิบัติและบทสวดในงานบุญมงคลเรียงตามลำดับจริง พร้อมระบุชัดเจนว่าช่วงใด

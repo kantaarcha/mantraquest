@@ -21,7 +21,7 @@ const CATEGORY_LABELS: Record<"all" | ChantCategory, string> = {
   all: "ทั้งหมด",
   beginner: "บทเริ่มต้น",
   "tri-ratana": "ไตรรัตนคุณ & ชัยมงคล",
-  ceremony: "พิธีสงฆ์ (สวดตามพระ)",
+  ceremony: "พิธีสงฆ์ (สวด\u200Bตาม\u200Bพระ)",
   katha: "พระคาถา & ยันต์เกราะเพชร",
   metta: "แผ่เมตตา",
 };
