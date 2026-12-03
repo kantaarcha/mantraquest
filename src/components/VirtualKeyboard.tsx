@@ -12,21 +12,19 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
 
   return (
     <div className="card-surface p-3.5 sm:p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs md:mb-3">
         <label className="text-text-muted">แป้นพิมพ์ไทย (เกษมณี)</label>
         {match ? (
           <div className="flex items-center gap-1.5 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-gold-accent">
             <span>ปุ่มถัดไป:</span>
-            <span className="font-label font-bold">
-              {match.label}
-            </span>
+            <span className="font-label font-bold">{match.label}</span>
           </div>
         ) : (
           <span className="font-label text-text-muted">พร้อมพิมพ์</span>
         )}
       </div>
 
-      <div className="space-y-1.5 overflow-x-auto pb-1">
+      <div className="hidden space-y-1.5 overflow-x-auto pb-1 md:block">
         {THAI_KEDMANEE_ROWS.map((row, rowIdx) => (
           <div key={rowIdx} className="flex min-w-[540px] justify-center gap-1">
             {row.map((key) => {
@@ -47,7 +45,7 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
               return (
                 <div
                   key={key.id}
-                  className={`flex h-10 ${widthClass} flex-col items-center justify-center rounded-lg border border-b-2 text-xs transition-all ${
+                  className={`flex h-10 ${widthClass} flex-col items-center justify-center rounded-lg border border-b-2 text-xs ${
                     isActive
                       ? "translate-y-[1px] border-gold-lip bg-gold-accent text-white shadow-xs dark:text-[#141210]"
                       : "border-border-strong bg-bg-primary text-text-secondary"

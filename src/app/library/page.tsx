@@ -286,10 +286,10 @@ export default function LibraryPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:items-center">
                     <Link
                       href={`/practice/${chant.slug}?mode=words`}
-                      className="btn-tactile-secondary px-2.5 py-1.5 text-xs"
+                      className="btn-tactile-secondary px-2 py-2 text-xs sm:px-2.5 sm:py-1.5"
                       title="แปลคำต่อคำ"
                     >
                       <BookOpen className="h-3.5 w-3.5 text-gold-accent" />
@@ -297,14 +297,14 @@ export default function LibraryPage() {
                     </Link>
                     <Link
                       href={`/practice/${chant.slug}?mode=memorize`}
-                      className="btn-tactile-secondary px-2.5 py-1.5 text-xs"
+                      className="btn-tactile-secondary px-2 py-2 text-xs sm:px-2.5 sm:py-1.5"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-gold-accent" />
                       ท่องจำ
                     </Link>
                     <Link
                       href={`/practice/${chant.slug}?mode=typing`}
-                      className="btn-tactile-primary px-3 py-1.5 text-xs"
+                      className="btn-tactile-primary px-2 py-2 text-xs sm:px-3 sm:py-1.5"
                     >
                       <Keyboard className="h-3.5 w-3.5" />
                       ฝึกพิมพ์

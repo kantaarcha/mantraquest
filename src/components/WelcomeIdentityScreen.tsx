@@ -45,18 +45,15 @@ export function WelcomeIdentityScreen({ mode }: WelcomeIdentityScreenProps) {
     <div
       className={
         mode === "gate"
-          ? "fixed inset-0 z-50 flex min-h-dvh items-center justify-center overflow-y-auto bg-bg-primary/98 px-4 py-8 backdrop-blur-md"
-          : "relative flex min-h-[78vh] items-center justify-center px-2 py-8"
+          ? "fixed inset-0 z-50 flex min-h-dvh items-center justify-center overflow-y-auto bg-bg-primary/95 px-4 py-6"
+          : "relative flex min-h-[76vh] items-center justify-center px-2 py-6"
       }
     >
       <GoldFlakesBackground />
 
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-gold-accent/40 bg-bg-surface/95 p-6 shadow-2xl backdrop-blur-xl sm:p-9">
-        {/* Subtle Gold Halo */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-gold-accent/15 blur-3xl" />
-
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-gold-accent/40 bg-bg-surface p-5 shadow-2xl sm:p-8">
         <div className="relative flex flex-col items-center text-center">
-          <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl border border-gold-accent/30 bg-bg-primary p-2 shadow-sm">
+          <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-gold-accent/30 bg-bg-primary p-2 shadow-sm sm:h-24 sm:w-24">
             <img
               src="/logo.png"
               alt="โลโก้ MantraQuests"

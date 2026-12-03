@@ -228,27 +228,27 @@ export default function CeremonyPage() {
                 {preview}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
                 <Link
                   href={`/practice/${chant.slug}?mode=words`}
-                  className="btn-tactile-secondary px-3 py-1.5 text-xs"
+                  className="btn-tactile-secondary px-2 py-2 text-xs sm:px-3 sm:py-1.5"
                 >
-                  <BookOpen className="h-3.5 w-3.5 text-gold-accent" />
-                  แปลคำต่อคำ
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+                  <span className="truncate">แปลคำ</span>
                 </Link>
                 <Link
                   href={`/practice/${chant.slug}?mode=memorize`}
-                  className="btn-tactile-secondary px-3 py-1.5 text-xs"
+                  className="btn-tactile-secondary px-2 py-2 text-xs sm:px-3 sm:py-1.5"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-gold-accent" />
-                  ฝึกท่องจำ
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+                  <span className="truncate">ท่องจำ</span>
                 </Link>
                 <Link
                   href={`/practice/${chant.slug}?mode=typing`}
-                  className="btn-tactile-primary px-3.5 py-1.5 text-xs"
+                  className="btn-tactile-primary px-2 py-2 text-xs sm:px-3.5 sm:py-1.5"
                 >
-                  <Keyboard className="h-3.5 w-3.5" />
-                  ฝึกพิมพ์
+                  <Keyboard className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">ฝึกพิมพ์</span>
                 </Link>
               </div>
             </div>

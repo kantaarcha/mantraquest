@@ -27,14 +27,14 @@ export function SettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-4"
       onClick={() => setIsSettingsOpen(false)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
       <div
-        className="card-surface max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-lg"
+        className="card-surface max-h-[88dvh] w-full max-w-lg overflow-y-auto p-5 shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between border-b border-border-hairline pb-3">

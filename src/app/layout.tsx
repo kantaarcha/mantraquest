@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Sarabun, Thasadith } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
-import { Navbar } from "@/components/Navbar";
+import { MobileBottomNav, Navbar } from "@/components/Navbar";
 import { SettingsModal } from "@/components/SettingsModal";
 import { AchievementToast } from "@/components/AchievementToast";
 import { WelcomeGate } from "@/components/WelcomeGate";
@@ -66,14 +66,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <Navbar />
           </Suspense>
-          <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+          <main className="relative mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 pb-24 sm:px-6 sm:py-9 md:pb-10">
             {children}
           </main>
-          <footer className="border-t border-border-hairline bg-bg-surface/60 py-6 text-center text-xs text-text-muted">
+          <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
             <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๗
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๘
             </div>
           </footer>
+          <Suspense fallback={null}>
+            <MobileBottomNav />
+          </Suspense>
           <SettingsModal />
           <AchievementToast />
           <Suspense fallback={null}>

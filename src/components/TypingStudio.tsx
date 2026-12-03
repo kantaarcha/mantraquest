@@ -102,6 +102,17 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     }, 0);
   }, [activeLines, settings.scriptMode]);
 
+  const charsBeforeCurrentLine = useMemo(() => {
+    return activeLines.slice(0, lineIndex).reduce((acc, l) => {
+      const txt = settings.scriptMode === "pali" ? l.pali : l.thai;
+      return acc + txt.length;
+    }, 0);
+  }, [activeLines, lineIndex, settings.scriptMode]);
+
+  const focusInputSafely = useCallback(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
+
   const handleRestart = useCallback(() => {
     setLineIndex(0);
     setTyped("");
@@ -112,8 +123,8 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     setMistypedChars({});
     setCompleted(false);
     setPeekBlind(false);
-    setTimeout(() => inputRef.current?.focus(), 50);
-  }, []);
+    setTimeout(() => focusInputSafely(), 50);
+  }, [focusInputSafely]);
 
   useEffect(() => {
     if (!startTime || completed) return;
@@ -246,25 +257,27 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   return (
     <div className="space-y-4">
       {/* Scope & Submode Controls */}
-      <div className="card-surface flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="card-surface flex flex-col gap-3 p-3.5 sm:p-4">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           {/* Partial vs Full Chant */}
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-text-muted">ขอบเขต:</label>
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+            <label className="col-span-2 text-xs text-text-muted sm:mr-1">
+              ขอบเขต:
+            </label>
             <button
               type="button"
               onClick={() => {
                 setScopeMode("partial");
                 setLineIndex(0);
                 setTyped("");
-                inputRef.current?.focus();
+                focusInputSafely();
               }}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary px-2.5 py-2 text-xs sm:px-3 sm:py-1.5 ${
                 scopeMode === "partial" ? "btn-tactile-active" : ""
               }`}
             >
-              <Layers className="h-3.5 w-3.5" />
-              พิมพ์เฉพาะช่วง (เลือก Section)
+              <Layers className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">เฉพาะช่วง</span>
             </button>
             <button
               type="button"
@@ -272,48 +285,50 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 setScopeMode("full");
                 setLineIndex(0);
                 setTyped("");
-                inputRef.current?.focus();
+                focusInputSafely();
               }}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary px-2.5 py-2 text-xs sm:px-3 sm:py-1.5 ${
                 scopeMode === "full" ? "btn-tactile-active" : ""
               }`}
             >
-              <BookOpenCheck className="h-3.5 w-3.5" />
-              พิมพ์ทั้งบท ({toThaiDigits(chant.lines.length)} บรรทัด)
+              <BookOpenCheck className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                ทั้งบท ({toThaiDigits(chant.lines.length)})
+              </span>
             </button>
           </div>
 
           {/* Relax / Timed / Blind Recall */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => setSubMode("relax")}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary px-2 py-2 text-xs sm:px-3 sm:py-1.5 ${
                 subMode === "relax" ? "btn-tactile-active" : ""
               }`}
             >
-              <Wind className="h-3.5 w-3.5" />
+              <Wind className="h-3.5 w-3.5 shrink-0" />
               สมาธิ
             </button>
             <button
               type="button"
               onClick={() => setSubMode("timed")}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary px-2 py-2 text-xs sm:px-3 sm:py-1.5 ${
                 subMode === "timed" ? "btn-tactile-active" : ""
               }`}
             >
-              <Timer className="h-3.5 w-3.5" />
+              <Timer className="h-3.5 w-3.5 shrink-0" />
               จับเวลา
             </button>
             <button
               type="button"
               onClick={() => setSubMode("blind")}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary px-2 py-2 text-xs sm:px-3 sm:py-1.5 ${
                 subMode === "blind" ? "btn-tactile-active" : ""
               }`}
               title="ปิดข้อความบทสวดเพื่อทดสอบพิมพ์จากความจำ"
             >
-              <EyeClosed className="h-3.5 w-3.5" />
+              <EyeClosed className="h-3.5 w-3.5 shrink-0" />
               จำพิมพ์เอง
             </button>
           </div>
@@ -540,20 +555,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       {/* Progress Bar */}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
         <div
-          className="h-full transition-all duration-300"
+          className="h-full transition-all duration-200"
           style={{
             backgroundColor: dayAccent ?? "var(--gold-accent)",
             width: `${Math.min(
               100,
               Math.round(
-                ((activeLines
-                  .slice(0, lineIndex)
-                  .reduce(
-                    (acc, l) =>
-                      acc + (settings.scriptMode === "pali" ? l.pali : l.thai).length,
-                    0
-                  ) +
-                  typed.length) /
+                ((charsBeforeCurrentLine + typed.length) /
                   Math.max(1, totalCharsAllLines)) *
                   100
               )
@@ -562,10 +570,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         />
       </div>
 
-      {/* Typing Canvas (clean border, no colored box rim; prominent day color swatch inside) */}
+      {/* Typing Canvas */}
       <div
-        onClick={() => inputRef.current?.focus()}
-        className={`card-surface relative cursor-text p-6 transition-colors sm:p-9 ${
+        onClick={focusInputSafely}
+        className={`card-surface relative cursor-text p-4 sm:p-9 ${
           isFocused
             ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
             : "hover:border-border-strong"
@@ -578,13 +586,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           onChange={handleInputChange}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          autoFocus
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
           aria-label="ช่องพิมพ์บทสวดมนต์"
-          className="pointer-events-none absolute inset-0 opacity-0"
+          className="pointer-events-none absolute top-4 left-4 h-px w-px opacity-0"
         />
 
         {/* Section & Prominent Day Color Swatch Badge */}
@@ -612,7 +619,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
         {!isFocused && (
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold-accent/40 bg-gold-soft px-3.5 py-1 font-label text-xs text-gold-accent">
-            คลิกที่นี่เพื่อเริ่มพิมพ์บทสวด
+            แตะหรือคลิกที่นี่เพื่อเริ่มพิมพ์บทสวด
           </div>
         )}
 
@@ -624,7 +631,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         )}
 
         {/* Word-by-word interlinear typing flow (keeps words intact across lines) */}
-        <div className="flex flex-wrap items-start gap-x-3.5 gap-y-5 select-none">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-4 select-none sm:gap-x-3.5 sm:gap-y-5">
           {wordTokens.map((tok, wIdx) => {
             const hasSpaceAfter = wIdx < wordTokens.length - 1;
             const spaceGlobalIdx = tok.startIdx + tok.word.length;
@@ -635,7 +642,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             return (
               <div
                 key={`${tok.startIdx}-${wIdx}`}
-                className="flex flex-col items-start whitespace-nowrap"
+                className="flex max-w-full flex-col items-start break-words sm:whitespace-nowrap"
               >
                 <div className={`${typingFontClass} ${fontSizeClass} leading-snug tracking-wide`}>
                   {tok.word.split("").map((char, cIdx) => {
@@ -651,7 +658,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                     return (
                       <span
                         key={cIdx}
-                        className={`relative transition-colors ${
+                        className={`relative ${
                           isCorrect
                             ? "text-status-correct"
                             : isWrong
