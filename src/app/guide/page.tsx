@@ -18,10 +18,10 @@ export default function GuidePage() {
   return (
     <div className="space-y-10">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
+        <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
           คู่มือการพิมพ์บาลีและคำศัพท์พื้นฐาน
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
+        <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
           บทสวดมนต์ฉบับบาลีมักใช้อักขระพิเศษที่ไม่ได้พิมพ์บ่อยในชีวิตประจำวัน เช่น{" "}
           <strong className="font-label text-gold-accent">พินทุ (ฺ)</strong> และ{" "}
           <strong className="font-label text-gold-accent">นิคหิต (ํ)</strong>{" "}
@@ -33,7 +33,7 @@ export default function GuidePage() {
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-base font-bold text-text-primary">
           <Keyboard className="h-4 w-4 text-gold-accent" />
-          <h2>อักขระพิเศษบนแป้นพิมพ์ไทย (เกษมณี)</h2>
+          <h2 className="text-balance-thai">อักขระพิเศษบนแป้นพิมพ์ไทย (เกษมณี)</h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,10 +48,10 @@ export default function GuidePage() {
                 </span>
               </div>
 
-              <h3 className="mt-4 text-base font-bold text-text-primary">
+              <h3 className="text-balance-thai mt-4 text-base font-bold text-text-primary">
                 {item.name}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
                 {item.explanation}
               </p>
               <div className="mt-3 border-t border-border-hairline pt-2.5 text-xs text-text-muted">

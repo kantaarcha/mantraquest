@@ -16,18 +16,34 @@ export function DifficultyBadge({
   rating,
   compact = false,
 }: DifficultyBadgeProps) {
-  const isChallenge = difficulty === "ท้าทาย";
-  const isHard = difficulty === "ยาก";
+  let badgeClass = "";
+  let starActiveClass = "";
 
-  const badgeClass = isChallenge
-    ? "border-violet-600/40 bg-violet-600/12 text-violet-700 dark:border-violet-400/40 dark:bg-violet-400/15 dark:text-violet-300"
-    : isHard
-      ? "border-amber-700/45 bg-amber-700/12 text-amber-800 dark:border-amber-400/45 dark:bg-amber-400/15 dark:text-amber-300"
-      : "border-border-hairline bg-bg-primary text-text-secondary";
-
-  const starActiveClass = isChallenge
-    ? "fill-violet-600 text-violet-600 dark:fill-violet-400 dark:text-violet-400"
-    : "fill-gold-accent text-gold-accent";
+  if (difficulty === "ง่าย") {
+    // Green
+    badgeClass =
+      "border-emerald-600/40 bg-emerald-600/12 text-emerald-800 dark:border-emerald-400/40 dark:bg-emerald-400/15 dark:text-emerald-300";
+    starActiveClass =
+      "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400";
+  } else if (difficulty === "ปานกลาง") {
+    // Blue
+    badgeClass =
+      "border-sky-600/40 bg-sky-600/12 text-sky-800 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300";
+    starActiveClass =
+      "fill-sky-600 text-sky-600 dark:fill-sky-400 dark:text-sky-400";
+  } else if (difficulty === "ท้าทาย") {
+    // Purple
+    badgeClass =
+      "border-violet-600/45 bg-violet-600/12 text-violet-800 dark:border-violet-400/45 dark:bg-violet-400/15 dark:text-violet-300";
+    starActiveClass =
+      "fill-violet-600 text-violet-600 dark:fill-violet-400 dark:text-violet-400";
+  } else {
+    // ยาก -> Orange
+    badgeClass =
+      "border-orange-600/45 bg-orange-600/12 text-orange-800 dark:border-orange-400/45 dark:bg-orange-400/15 dark:text-orange-300";
+    starActiveClass =
+      "fill-orange-600 text-orange-600 dark:fill-orange-400 dark:text-orange-400";
+  }
 
   return (
     <span
@@ -40,13 +56,13 @@ export function DifficultyBadge({
           <Star
             key={n}
             className={`h-3 w-3 ${
-              n <= rating ? starActiveClass : "text-text-muted/35"
+              n <= rating ? starActiveClass : "text-text-muted/30"
             }`}
           />
         ))}
       </span>
       {!compact && (
-        <span className="opacity-75">{toThaiDigits(rating)}/๕</span>
+        <span className="opacity-85">{toThaiDigits(rating)}/๕</span>
       )}
     </span>
   );

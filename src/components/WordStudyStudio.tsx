@@ -18,7 +18,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
 
   const fontClass =
     settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-medium"
+      ? "font-[family-name:var(--font-sarabun)] font-bold"
       : "font-[family-name:var(--font-thasadith)] font-bold";
 
   const fontSizeClass =
@@ -43,7 +43,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
   return (
     <div className="space-y-4">
       <div className="card-surface flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-        <div className="text-xs text-text-secondary">
+        <div className="text-xs text-text-secondary text-balance-thai">
           <strong className="font-label text-gold-accent">
             โหมดอ่านและศึกษาคำศัพท์
           </strong>{" "}
@@ -128,15 +128,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
           );
 
         return (
-          <div
-            key={line.id}
-            className="card-surface p-5 sm:p-6"
-            style={
-              dayAccent
-                ? { borderLeftWidth: "4px", borderLeftColor: dayAccent }
-                : undefined
-            }
-          >
+          <div key={line.id} className="card-surface p-5 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               {line.section ? (
                 <label className="text-xs text-gold-accent">{line.section}</label>
@@ -148,20 +140,16 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
 
               {line.dayColor && (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-hairline bg-bg-primary px-2.5 py-0.5 font-label text-[11px]"
-                  style={{ color: dayAccent }}
+                  className="inline-flex items-center gap-2 rounded-xl px-3 py-1 font-label text-xs text-white shadow-xs"
+                  style={{ backgroundColor: dayAccent }}
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: dayAccent }}
-                  />
-                  {line.dayColor.day} ({line.dayColor.colorName}) •{" "}
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/90" />
+                  {line.dayColor.day} • {line.dayColor.colorName} •{" "}
                   {toThaiDigits(line.dayColor.japaCount)} จบ
                 </span>
               )}
             </div>
 
-            {/* Word-by-word blocks with equal height */}
             {showWordBlocks && hasPerWordMeanings ? (
               <div className="flex flex-wrap items-start gap-3">
                 {words.map((word, wIdx) => {
@@ -169,7 +157,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
                   return (
                     <div
                       key={`${line.id}-w-${wIdx}`}
-                      className="flex flex-col rounded-xl border border-border-hairline bg-bg-primary px-3 py-2"
+                      className="flex flex-col whitespace-nowrap rounded-xl border border-border-hairline bg-bg-primary px-3 py-2"
                     >
                       <span className={`${fontClass} ${fontSizeClass} text-text-primary`}>
                         {word}
@@ -186,15 +174,15 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
                 })}
               </div>
             ) : (
-              <p className={`${fontClass} ${fontSizeClass} leading-relaxed text-text-primary`}>
+              <p className={`${fontClass} ${fontSizeClass} leading-relaxed text-text-primary text-balance-thai`}>
                 {displayText}
               </p>
             )}
 
             {(showSentence || line.isCipher || line.note) && (
-              <div className="mt-4 space-y-1.5 border-t border-border-hairline pt-3">
+              <div className="mt-4 max-w-3xl space-y-1.5 border-t border-border-hairline pt-3">
                 {(showSentence || line.isCipher) && (
-                  <p className="text-sm leading-relaxed text-text-secondary">
+                  <p className="text-sm leading-relaxed text-text-secondary text-balance-thai">
                     <strong className="font-label text-gold-accent">
                       {line.isCipher ? "คำแปลภาพรวม: " : "คำแปลรวม: "}
                     </strong>
@@ -202,7 +190,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
                   </p>
                 )}
                 {line.note && (
-                  <p className="text-xs text-text-muted">
+                  <p className="text-xs text-text-muted text-balance-thai">
                     <strong className="font-label text-text-secondary">
                       เกร็ด:{" "}
                     </strong>

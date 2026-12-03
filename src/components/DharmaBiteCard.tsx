@@ -42,12 +42,12 @@ export function DharmaBiteCard({
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-xl font-bold text-text-primary">
+            <h3 className="text-balance-thai text-xl font-bold text-text-primary">
               {mode === "typing"
                 ? "ฝึกพิมพ์จบบทเรียบร้อยแล้ว"
                 : "ฝึกท่องจำจบบทเรียบร้อยแล้ว"}
             </h3>
-            <p className="text-xs text-text-muted">{chant.title}</p>
+            <p className="text-balance-thai text-xs text-text-muted">{chant.title}</p>
           </div>
         </div>
       </div>
@@ -98,19 +98,19 @@ export function DharmaBiteCard({
           <span>เกร็ดความรู้และแก่นธรรม (Dharma Bite)</span>
         </div>
         <div className="space-y-2.5 text-sm leading-relaxed text-text-secondary">
-          <p>
+          <p className="text-balance-thai">
             <strong className="font-label text-text-primary">สวดเพื่อ:</strong>{" "}
             {chant.purpose}
           </p>
-          <p>
+          <p className="text-balance-thai">
             <strong className="font-label text-text-primary">ที่มา:</strong>{" "}
             {chant.dharmaBite.origin}
           </p>
-          <p>
+          <p className="text-balance-thai">
             <strong className="font-label text-text-primary">แก่นธรรม:</strong>{" "}
             {chant.dharmaBite.essence}
           </p>
-          <p className="border-l-2 border-gold-accent pl-3 italic text-text-primary">
+          <p className="text-balance-thai border-l-2 border-gold-accent pl-3 text-text-primary">
             “{chant.dharmaBite.keyTakeaway}”
           </p>
         </div>

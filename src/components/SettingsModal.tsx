@@ -45,7 +45,7 @@ export function SettingsModal() {
             >
               ตั้งค่าการฝึกฝน — MantraQuests
             </h2>
-            <p className="text-xs text-text-muted">
+            <p className="text-balance-thai text-xs text-text-muted">
               ปรับแต่งรูปแบบอักขระ การแปลใต้คำ ขนาดตัวอักษร และโหมดสีหน้าจอ
             </p>
           </div>
@@ -91,7 +91,7 @@ export function SettingsModal() {
                     }`}
                   >
                     <div className="text-sm font-bold">{opt.title}</div>
-                    <div className="text-xs font-normal text-text-muted">
+                    <div className="text-xs font-bold text-text-muted">
                       {opt.desc}
                     </div>
                   </button>

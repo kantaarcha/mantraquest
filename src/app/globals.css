@@ -69,32 +69,51 @@
   --color-status-error: var(--status-error);
   --color-status-error-bg: var(--status-error-bg);
 
-  --font-sans: var(--font-google-sans), sans-serif;
-  --font-display: var(--font-thasadith), var(--font-google-sans), sans-serif;
-  --font-typing-sarabun: var(--font-sarabun), var(--font-google-sans), sans-serif;
+  --font-sans: var(--font-thasadith), sans-serif;
+  --font-display: var(--font-thasadith), sans-serif;
+  --font-typing-sarabun: var(--font-sarabun), var(--font-thasadith), sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+/* Thasadith Bold across ALL text + balanced Thai wrapping (no orphan/widow or torn syllables) */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: var(--font-google-sans), sans-serif;
-  font-weight: 500;
+  font-family: var(--font-thasadith), sans-serif;
+  font-weight: 700;
+  text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Thasadith Bold strictly for all headings and labels */
 h1,
 h2,
 h3,
 h4,
 label,
 .font-label {
-  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
+  text-wrap: balance;
+}
+
+p,
+span,
+a,
+button,
+td,
+th,
+li {
+  font-weight: 700;
+}
+
+.text-balance-thai {
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 /* Tactile, unmistakable clickable button system */
@@ -109,7 +128,7 @@ label,
   border: 1px solid var(--gold-lip);
   border-bottom-width: 3px;
   border-radius: 0.75rem;
-  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
@@ -139,7 +158,7 @@ label,
   border: 1px solid var(--border-strong);
   border-bottom-width: 3px;
   border-radius: 0.75rem;
-  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -194,7 +213,7 @@ label,
   border: 1px dashed var(--border-strong);
   border-bottom: 3px solid var(--border-strong);
   border-radius: 0.6rem;
-  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
   transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -219,7 +238,7 @@ label,
   border: 1px solid var(--gold-accent);
   border-bottom: 3px solid var(--gold-lip);
   border-radius: 0.6rem;
-  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-family: var(--font-thasadith), sans-serif;
   font-weight: 700;
   transition: transform 0.12s ease, background-color 0.15s ease;
 }

@@ -1,16 +1,10 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Google_Sans, Sarabun, Thasadith } from "next/font/google";
+import { Sarabun, Thasadith } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
 import { SettingsModal } from "@/components/SettingsModal";
-
-const googleSans = Google_Sans({
-  weight: ["500", "600", "700"],
-  subsets: ["thai", "latin"],
-  variable: "--font-google-sans",
-});
 
 const thasadith = Thasadith({
   weight: ["700"],
@@ -19,7 +13,7 @@ const thasadith = Thasadith({
 });
 
 const sarabun = Sarabun({
-  weight: ["500", "600", "700"],
+  weight: ["700"],
   subsets: ["thai", "latin"],
   variable: "--font-sarabun",
 });
@@ -35,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="th"
       suppressHydrationWarning
-      className={`${googleSans.variable} ${thasadith.variable} ${sarabun.variable} h-full antialiased`}
+      className={`${thasadith.variable} ${sarabun.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bg-primary text-text-primary">
         <AppProvider>
@@ -50,8 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <footer className="border-t border-border-hairline bg-bg-surface/60 py-6 text-center text-xs text-text-muted">
-            <div className="mx-auto max-w-5xl px-4 font-label">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๓
+            <div className="mx-auto max-w-5xl px-4 font-label text-balance-thai">
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๔
             </div>
           </footer>
           <SettingsModal />

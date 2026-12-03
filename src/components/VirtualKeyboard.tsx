@@ -17,7 +17,7 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
         {match ? (
           <div className="flex items-center gap-1.5 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-gold-accent">
             <span>ปุ่มถัดไป:</span>
-            <span className="font-[family-name:var(--font-google-sans)] font-bold">
+            <span className="font-label font-bold">
               {match.label}
             </span>
           </div>
@@ -54,7 +54,7 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
                   }`}
                 >
                   {isShiftKey || isSpaceKey ? (
-                    <span className="font-[family-name:var(--font-google-sans)] text-[11px] font-bold">
+                    <span className="font-label text-[11px] font-bold">
                       {key.normal}
                     </span>
                   ) : (

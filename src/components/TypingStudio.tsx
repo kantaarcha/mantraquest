@@ -60,11 +60,6 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const currentLine = activeLines[lineIndex] ?? activeLines[0];
 
-  const upcomingLines = useMemo(() => {
-    if (scopeMode === "partial" || subMode === "blind") return [];
-    return activeLines.slice(lineIndex + 1, lineIndex + 5);
-  }, [activeLines, lineIndex, scopeMode, subMode]);
-
   const targetText = useMemo(() => {
     if (!currentLine) return "";
     return settings.scriptMode === "pali" ? currentLine.pali : currentLine.thai;
@@ -198,7 +193,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const nextChar = targetText[typed.length] ?? "";
   const typingFontClass =
     settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-medium"
+      ? "font-[family-name:var(--font-sarabun)] font-bold"
       : "font-[family-name:var(--font-thasadith)] font-bold";
 
   const fontSizeClass =
@@ -274,7 +269,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               }`}
             >
               <BookOpenCheck className="h-3.5 w-3.5" />
-              พิมพ์ทั้งบท ({toThaiDigits(chant.lines.length)} บรรทัด • ยาก)
+              พิมพ์ทั้งบท ({toThaiDigits(chant.lines.length)} บรรทัด)
             </button>
           </div>
 
@@ -314,7 +309,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         </div>
 
-        {/* Specific Verse/Line Picker (Row or Chip View) */}
+        {/* Specific Verse/Line Picker */}
         {(scopeMode === "partial" || chant.hasDayColors || chant.lines.length > 3) && (
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -376,9 +371,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                         isSelected ? "btn-tactile-active" : ""
                       }`}
                     >
-                      <span className="line-clamp-1 font-[family-name:var(--font-thasadith)] text-sm font-bold">
+                      <span className="line-clamp-1 text-sm">
                         {l.section ? `${l.section} — ` : ""}
-                        <span className="font-normal opacity-80">{txt}</span>
+                        <span className="opacity-80">{txt}</span>
                       </span>
                       <span className="shrink-0 pl-2 font-label text-[11px]">
                         {isSelected ? "กำลังฝึก" : "กดฝึก →"}
@@ -388,7 +383,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 })}
               </div>
             ) : (
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {chant.lines.map((l, idx) => {
                   const isSelected =
                     scopeMode === "partial"
@@ -414,23 +409,21 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                         setTyped("");
                         setTimeout(() => inputRef.current?.focus(), 30);
                       }}
-                      className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
+                      className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
                         isSelected ? "btn-tactile-active" : ""
                       }`}
-                      style={
-                        isSelected && cHex
-                          ? { borderColor: cHex, color: cHex }
-                          : undefined
-                      }
                     >
                       {l.dayColor ? (
-                        <>
+                        <span className="inline-flex items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 rounded-full"
+                            className="h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/20"
                             style={{ backgroundColor: cHex }}
                           />
-                          {l.dayColor.day} ({toThaiDigits(l.dayColor.japaCount)} จบ)
-                        </>
+                          <span>
+                            {l.dayColor.day} • {l.dayColor.colorName} (
+                            {toThaiDigits(l.dayColor.japaCount)} จบ)
+                          </span>
+                        </span>
                       ) : (
                         <span>{l.section ?? `บรรทัดที่ ${toThaiDigits(idx + 1)}`}</span>
                       )}
@@ -555,7 +548,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         />
       </div>
 
-      {/* Typing Canvas */}
+      {/* Typing Canvas (clean border, no colored box rim; prominent day color swatch inside) */}
       <div
         onClick={() => inputRef.current?.focus()}
         className={`card-surface relative cursor-text p-6 transition-colors sm:p-9 ${
@@ -563,11 +556,6 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
             : "hover:border-border-strong"
         }`}
-        style={
-          dayAccent
-            ? { borderTopWidth: "4px", borderTopColor: dayAccent }
-            : undefined
-        }
       >
         <input
           ref={inputRef}
@@ -585,25 +573,25 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           className="pointer-events-none absolute inset-0 opacity-0"
         />
 
-        {/* Section & Day Badge */}
+        {/* Section & Prominent Day Color Swatch Badge */}
         {(currentLine?.section || currentLine?.dayColor) && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-hairline pb-3">
             {currentLine.section && (
-              <span className="font-label text-xs text-gold-accent">
+              <span className="font-label text-xs text-gold-accent text-balance-thai">
                 {currentLine.section}
               </span>
             )}
             {currentLine.dayColor && (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-hairline bg-bg-primary px-3 py-0.5 font-label text-xs"
-                style={{ color: dayAccent }}
+              <div
+                className="inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs text-white shadow-xs"
+                style={{ backgroundColor: dayAccent }}
               >
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: dayAccent }}
-                />
-                {currentLine.dayColor.colorName} • {currentLine.dayColor.direction}
-              </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-white/90" />
+                <span>
+                  {currentLine.dayColor.day} • {currentLine.dayColor.colorName} •{" "}
+                  {currentLine.dayColor.direction}
+                </span>
+              </div>
             )}
           </div>
         )}
@@ -615,13 +603,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         )}
 
         {subMode === "blind" && !peekBlind && (
-          <div className="mb-4 rounded-xl border border-gold-accent/30 bg-gold-soft/50 px-3.5 py-2 text-xs text-text-secondary">
+          <div className="mb-4 rounded-xl border border-gold-accent/30 bg-gold-soft/50 px-3.5 py-2 text-xs text-text-secondary text-balance-thai">
             <strong className="font-label text-gold-accent">โหมดจำพิมพ์เอง:</strong>{" "}
             พิมพ์บทสวดจากความจำ (ตัวอักษรจะปรากฏเมื่อพิมพ์ หรือกดปุ่ม “แอบดูบท” ด้านบน)
           </div>
         )}
 
-        {/* Word-by-word interlinear typing flow */}
+        {/* Word-by-word interlinear typing flow (keeps words intact across lines) */}
         <div className="flex flex-wrap items-start gap-x-3.5 gap-y-5 select-none">
           {wordTokens.map((tok, wIdx) => {
             const hasSpaceAfter = wIdx < wordTokens.length - 1;
@@ -631,8 +619,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             const isSpaceWrong = isSpaceTyped && typed[spaceGlobalIdx] !== " ";
 
             return (
-              <div key={`${tok.startIdx}-${wIdx}`} className="flex flex-col items-start">
-                {/* Word Characters */}
+              <div
+                key={`${tok.startIdx}-${wIdx}`}
+                className="flex flex-col items-start whitespace-nowrap"
+              >
                 <div className={`${typingFontClass} ${fontSizeClass} leading-snug tracking-wide`}>
                   {tok.word.split("").map((char, cIdx) => {
                     const globalIdx = tok.startIdx + cIdx;
@@ -686,10 +676,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                   )}
                 </div>
 
-                {/* Equal-height translation block under every word (no arrows) */}
                 {showInterlinearWordGloss && (
                   <span
-                    className={`mt-1 min-h-[26px] rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight ${
+                    className={`mt-1 min-h-[26px] rounded-md border px-2 py-0.5 text-[11px] leading-tight ${
                       tok.meaning
                         ? "border-border-hairline bg-bg-primary text-text-secondary"
                         : "border-dashed border-border-hairline/70 bg-bg-primary/40 text-text-muted/60"
@@ -703,44 +692,11 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           })}
         </div>
 
-        {/* Upcoming lines (2, 3, 4, 5) preview */}
-        {upcomingLines.length > 0 && (
-          <div className="mt-6 space-y-2 border-t border-border-hairline pt-4">
-            <label className="block text-[11px] text-text-muted">
-              บรรทัดถัดไป (คลิกเพื่อข้ามไปฝึกบรรทัดนั้น):
-            </label>
-            {upcomingLines.map((nextL, offset) => {
-              const targetLineIdx = lineIndex + 1 + offset;
-              const txt =
-                settings.scriptMode === "pali" ? nextL.pali : nextL.thai;
-              return (
-                <button
-                  key={nextL.id}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLineIndex(targetLineIdx);
-                    setTyped("");
-                    inputRef.current?.focus();
-                  }}
-                  className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-bg-primary"
-                >
-                  <span
-                    className={`${typingFontClass} text-base text-text-muted/75 sm:text-lg`}
-                  >
-                    {txt}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* Sentence Translation & Note */}
         {(showSentenceTranslation || currentLine?.note) && (
-          <div className="mt-5 space-y-2 border-t border-border-hairline pt-4">
+          <div className="mt-6 max-w-3xl space-y-2 border-t border-border-hairline pt-4">
             {showSentenceTranslation && currentLine && (
-              <p className="text-sm leading-relaxed text-text-secondary">
+              <p className="text-sm leading-relaxed text-text-secondary text-balance-thai">
                 <strong className="font-label text-gold-accent">
                   {currentLine.isCipher ? "คำแปลภาพรวม: " : "คำแปลรวม: "}
                 </strong>
@@ -748,7 +704,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               </p>
             )}
             {currentLine?.note && (
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-text-muted text-balance-thai">
                 <strong className="font-label text-text-secondary">เกร็ด: </strong>
                 {currentLine.note}
               </p>
@@ -757,7 +713,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         )}
       </div>
 
-      {/* Virtual Keyboard (hide key hint in blind mode unless peeking) */}
+      {/* Virtual Keyboard */}
       {settings.showKeyboard && (
         <VirtualKeyboard
           nextChar={subMode === "blind" && !peekBlind ? "" : nextChar}

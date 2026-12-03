@@ -55,13 +55,13 @@ export default function HomePage() {
               <span>MantraQuests (มนตราเควส) • ฝึกสติผ่านบทสวดมนต์</span>
             </div>
 
-            <h1 className="max-w-2xl text-3xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
+            <h1 className="text-balance-thai max-w-2xl text-3xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
               ฝึกพิมพ์อย่างมีสติ{" "}
               <span className="text-gold-accent">ซึมซับคำสอน</span>{" "}
               ทีละคำอย่างสงบ
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-text-secondary">
+            <p className="text-balance-thai max-w-xl text-base leading-relaxed text-text-secondary">
               ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา ชัยมงคลคาถาฉบับเต็ม
               พิธีสงฆ์สวดตามพระ ชินบัญชร ๑๕ บท ยันต์เกราะเพชร และท้าวเวสสุวรรณ
               พร้อมคำแปลใต้แต่ละคำแบบ ๑ ต่อ ๑
@@ -117,10 +117,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            <h2 className="mt-3 text-xl font-bold text-text-primary">
+            <h2 className="text-balance-thai mt-3 text-xl font-bold text-text-primary">
               {dailyChant.title}
             </h2>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="text-balance-thai mt-1 text-sm text-text-secondary">
               {dailyChant.purpose}
             </p>
 
@@ -128,7 +128,7 @@ export default function HomePage() {
               <label className="mb-1 block text-[11px] text-text-muted">
                 ตัวอย่าง ({settings.scriptMode === "pali" ? "บาลีมีพินทุ" : "คำอ่านไทย"}):
               </label>
-              <p className="font-[family-name:var(--font-thasadith)] text-lg font-bold text-text-primary">
+              <p className="text-balance-thai font-[family-name:var(--font-thasadith)] text-lg font-bold text-text-primary">
                 {previewLine}
               </p>
             </div>
@@ -221,11 +221,11 @@ export default function HomePage() {
           >
             <div>
               <BookOpen className="h-5 w-5 text-gold-accent" />
-              <h3 className="mt-3 text-base font-bold text-text-primary">
+              <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
                 พิธีสงฆ์ (สวดตามพระ)
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                เรียงลำดับ ๑–๕: อาราธนาศีล ธรรม พระปริตร สังฆทาน และกรวดน้ำฉบับเต็ม
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                ครบทุกขั้นตอน: จุดธูปเทียน อาราธนา-สมาทานศีล ถวายสังฆทาน ยะถา-สัพพี และกรวดน้ำ
               </p>
             </div>
             <span className="mt-4 font-label text-xs text-gold-accent">
@@ -239,10 +239,10 @@ export default function HomePage() {
           >
             <div>
               <Shield className="h-5 w-5 text-gold-accent" />
-              <h3 className="mt-3 text-base font-bold text-text-primary">
+              <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
                 ยันต์เกราะเพชร ๘ ทิศ
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
                 ตรงตามตำราครบ ๗ วัน (รวมพุธกลางคืน) พร้อมสี ทิศ และจำนวนจบประจำวัน
               </p>
             </div>
@@ -257,11 +257,11 @@ export default function HomePage() {
           >
             <div>
               <Sparkles className="h-5 w-5 text-gold-accent" />
-              <h3 className="mt-3 text-base font-bold text-text-primary">
+              <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
                 ชินบัญชร (๑๕ บทเต็ม)
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                แยกบทที่ ๑–๑๕ ชัดเจน ฝึกพิมพ์หรือท่องทีละบทพร้อมคำใบ้แปลทีละคำ
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                แยกบทที่ ๑–๑๕ ชัดเจน ฝึกพิมพ์หรือท่องทีละบทพร้อมคำแปลทีละคำ
               </p>
             </div>
             <span className="mt-4 font-label text-xs text-gold-accent">
@@ -275,10 +275,10 @@ export default function HomePage() {
           >
             <div>
               <Keyboard className="h-5 w-5 text-gold-accent" />
-              <h3 className="mt-3 text-base font-bold text-text-primary">
+              <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
                 ชัยมงคลคาถา (บทยาก)
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
                 ชุดใหญ่ครบสมบูรณ์: นะโม ไตรสรณคมน์ อิติปิโส ๓ ห้อง พาหุง และมหากาฯ
               </p>
             </div>

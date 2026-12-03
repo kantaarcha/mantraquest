@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   HelpCircle,
-  Layers,
   LayoutGrid,
   List,
   RotateCcw,
@@ -37,34 +36,32 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
   const { settings, recordPractice, resolvedTheme } = useApp();
   const [clozeLevel, setClozeLevel] = useState<ClozeLevel>(50);
   const [hintMode, setHintMode] = useState<HintMode>("word");
-  const [chunkMode, setChunkMode] = useState<boolean>(true);
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
-  const [chunkIndex, setChunkIndex] = useState<number>(0);
+  const [activeLineIdx, setActiveLineIdx] = useState<number>(0);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [peekAll, setPeekAll] = useState(false);
   const [completed, setCompleted] = useState(false);
 
+  const activeLine = chant.lines[activeLineIdx] ?? chant.lines[0];
+
   const visibleLines = useMemo(() => {
-    if (chunkMode) {
-      return [{ line: chant.lines[chunkIndex], originalIndex: chunkIndex }];
-    }
-    return chant.lines.map((line, idx) => ({ line, originalIndex: idx }));
-  }, [chant.lines, chunkMode, chunkIndex]);
+    return [{ line: activeLine, originalIndex: activeLineIdx }];
+  }, [activeLine, activeLineIdx]);
 
   const toggleRevealWord = (key: string) => {
     setRevealedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleRestart = () => {
-    setChunkIndex(0);
+    setActiveLineIdx(0);
     setRevealedKeys({});
     setPeekAll(false);
     setCompleted(false);
   };
 
   const handleNextOrFinish = () => {
-    if (chunkMode && chunkIndex < chant.lines.length - 1) {
-      setChunkIndex((prev) => prev + 1);
+    if (activeLineIdx < chant.lines.length - 1) {
+      setActiveLineIdx((prev) => prev + 1);
       setRevealedKeys({});
       setPeekAll(false);
     } else {
@@ -78,7 +75,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
 
   const fontClass =
     settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-medium"
+      ? "font-[family-name:var(--font-sarabun)] font-bold"
       : "font-[family-name:var(--font-thasadith)] font-bold";
 
   const fontSizeClass =
@@ -100,7 +97,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
+      {/* Clean Toolbar (no cluttered chunk toggle) */}
       <div className="card-surface flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Cloze Level */}
@@ -123,23 +120,8 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
             ))}
           </div>
 
-          {/* Chunk / Peek / Restart */}
+          {/* Peek / Restart */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setChunkMode((prev) => !prev);
-                setChunkIndex(0);
-                setRevealedKeys({});
-              }}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
-                chunkMode ? "btn-tactile-active" : ""
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              {chunkMode ? "ท่องทีละบรรทัด" : "แสดงทั้งหมด"}
-            </button>
-
             <button
               type="button"
               onClick={() => setPeekAll((prev) => !prev)}
@@ -170,13 +152,13 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
         <div className="flex flex-wrap items-center gap-2 border-t border-border-hairline pt-3">
           <label className="inline-flex items-center gap-1 text-xs text-text-muted">
             <HelpCircle className="h-3.5 w-3.5 text-gold-accent" />
-            คำใบ้ (จากคำแปล):
+            ตัวช่วยความจำ:
           </label>
           {(
             [
-              { value: "off", label: "ปิดคำใบ้" },
-              { value: "word", label: "คำใบ้ทีละคำ" },
-              { value: "sentence", label: "คำใบ้ทั้งบรรทัด" },
+              { value: "off", label: "ไม่แสดง" },
+              { value: "word", label: "แปลใต้แต่ละคำ" },
+              { value: "sentence", label: "แปลทั้งบรรทัด" },
             ] as { value: HintMode; label: string }[]
           ).map((opt) => (
             <button
@@ -193,7 +175,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
         </div>
 
         {/* Quick verse jump with Row or Chip View */}
-        {chunkMode && chant.lines.length > 1 && (
+        {chant.lines.length > 1 && (
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <label className="text-xs text-text-muted">
@@ -230,45 +212,60 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                     key={l.id}
                     type="button"
                     onClick={() => {
-                      setChunkIndex(idx);
+                      setActiveLineIdx(idx);
                       setRevealedKeys({});
                       setPeekAll(false);
                     }}
                     className={`btn-tactile-secondary w-full justify-between px-3 py-2 text-left text-xs ${
-                      chunkIndex === idx ? "btn-tactile-active" : ""
+                      activeLineIdx === idx ? "btn-tactile-active" : ""
                     }`}
                   >
                     <span className="truncate">
                       {l.dayColor
-                        ? `${l.dayColor.day} (${l.dayColor.colorName})`
+                        ? `${l.dayColor.day} • ${l.dayColor.colorName}`
                         : l.section ?? `บรรทัดที่ ${toThaiDigits(idx + 1)}`}
                     </span>
                     <span className="shrink-0 pl-2 text-[11px]">
-                      {chunkIndex === idx ? "กำลังฝึก" : "เลือก →"}
+                      {activeLineIdx === idx ? "กำลังฝึก" : "เลือก →"}
                     </span>
                   </button>
                 ))}
               </div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
-                {chant.lines.map((l, idx) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => {
-                      setChunkIndex(idx);
-                      setRevealedKeys({});
-                      setPeekAll(false);
-                    }}
-                    className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
-                      chunkIndex === idx ? "btn-tactile-active" : ""
-                    }`}
-                  >
-                    {l.dayColor
-                      ? l.dayColor.day
-                      : l.section ?? `บรรทัด ${toThaiDigits(idx + 1)}`}
-                  </button>
-                ))}
+                {chant.lines.map((l, idx) => {
+                  const cHex = l.dayColor
+                    ? resolvedTheme === "dark"
+                      ? l.dayColor.darkHex
+                      : l.dayColor.hex
+                    : undefined;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveLineIdx(idx);
+                        setRevealedKeys({});
+                        setPeekAll(false);
+                      }}
+                      className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
+                        activeLineIdx === idx ? "btn-tactile-active" : ""
+                      }`}
+                    >
+                      {l.dayColor ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: cHex }}
+                          />
+                          {l.dayColor.day}
+                        </span>
+                      ) : (
+                        l.section ?? `บรรทัด ${toThaiDigits(idx + 1)}`
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -279,11 +276,9 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
       <div className="card-surface p-6 sm:p-8">
         <div className="mb-4 flex items-center justify-between text-xs text-text-muted">
           <span>คลิกที่ช่องปิด (••••) เพื่อเปิดดูคำตอบทีละคำ</span>
-          {chunkMode && (
-            <span className="font-label text-gold-accent">
-              {toThaiDigits(chunkIndex + 1)} / {toThaiDigits(chant.lines.length)}
-            </span>
-          )}
+          <span className="font-label text-gold-accent">
+            {toThaiDigits(activeLineIdx + 1)} / {toThaiDigits(chant.lines.length)}
+          </span>
         </div>
 
         <div className="space-y-6">
@@ -306,15 +301,25 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
               <div
                 key={line.id}
                 className="rounded-xl border border-border-hairline bg-bg-primary p-5"
-                style={
-                  dayAccent
-                    ? { borderLeftWidth: "4px", borderLeftColor: dayAccent }
-                    : undefined
-                }
               >
-                {line.section && (
-                  <div className="mb-3 font-label text-xs text-gold-accent">
-                    {line.section}
+                {(line.section || line.dayColor) && (
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-hairline pb-3">
+                    {line.section && (
+                      <span className="font-label text-xs text-gold-accent text-balance-thai">
+                        {line.section}
+                      </span>
+                    )}
+                    {line.dayColor && (
+                      <div
+                        className="inline-flex items-center gap-2 rounded-xl px-3 py-1 text-xs text-white shadow-xs"
+                        style={{ backgroundColor: dayAccent }}
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full bg-white/90" />
+                        <span>
+                          {line.dayColor.day} • {line.dayColor.colorName}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -337,7 +342,10 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                     );
 
                     return (
-                      <div key={key} className="flex flex-col items-start">
+                      <div
+                        key={key}
+                        className="flex flex-col items-start whitespace-nowrap"
+                      >
                         {!hidden ? (
                           <span className={`${fontClass} ${fontSizeClass} text-text-primary`}>
                             {word}
@@ -356,15 +364,16 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                           </button>
                         )}
 
+                        {/* No "คำใบ้:" prefix! Show clean meaning directly */}
                         {hintMode === "word" && lineHasWordGloss && (
                           <span
-                            className={`mt-1 min-h-[24px] rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                            className={`mt-1 min-h-[24px] rounded-md border px-2 py-0.5 text-[11px] ${
                               wordHint
                                 ? "border-border-hairline bg-bg-surface text-text-secondary"
                                 : "border-dashed border-border-hairline/70 bg-bg-surface/40 text-text-muted/60"
                             }`}
                           >
-                            {wordHint ? `คำใบ้: ${wordHint}` : "—"}
+                            {wordHint ?? "—"}
                           </span>
                         )}
                       </div>
@@ -374,10 +383,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
 
                 {(hintMode === "sentence" ||
                   (hintMode === "word" && line.isCipher)) && (
-                  <p className="mt-4 border-t border-border-hairline pt-3 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                    <strong className="font-label text-gold-accent">
-                      คำใบ้ภาพรวม:{" "}
-                    </strong>
+                  <p className="mt-4 max-w-3xl border-t border-border-hairline pt-3 text-xs leading-relaxed text-text-secondary text-balance-thai sm:text-sm">
                     {line.meaning}
                   </p>
                 )}
@@ -394,7 +400,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
             className="btn-tactile-primary px-5 py-2.5 text-sm"
           >
             <Check className="h-4 w-4" />
-            {chunkMode && chunkIndex < chant.lines.length - 1
+            {activeLineIdx < chant.lines.length - 1
               ? "ท่องบรรทัดนี้ได้แล้ว → ถัดไป"
               : "ท่องจำจบบทนี้แล้ว"}
           </button>

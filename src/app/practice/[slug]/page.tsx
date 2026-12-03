@@ -60,19 +60,32 @@ function PracticeContent() {
               : "กลับไปคลังบทสวด"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
+            <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
               {chant.title}
             </h1>
             <DifficultyBadge
               difficulty={chant.difficulty}
               rating={chant.rating}
             />
+            {chant.speakerRole && (
+              <span className="inline-flex items-center rounded-full border border-gold-accent/35 bg-gold-accent/10 px-2.5 py-0.5 text-xs font-bold text-gold-accent">
+                {chant.speakerRole}
+              </span>
+            )}
           </div>
-          <p className="text-sm text-text-secondary">{chant.subtitle}</p>
-          <p className="rounded-xl border border-border-hairline bg-bg-surface px-3.5 py-2 text-xs text-text-secondary">
+          <p className="text-balance-thai max-w-2xl text-sm text-text-secondary">
+            {chant.subtitle}
+          </p>
+          <p className="text-balance-thai max-w-2xl rounded-xl border border-border-hairline bg-bg-surface px-3.5 py-2 text-xs text-text-secondary">
             <strong className="font-label text-gold-accent">สวดเพื่ออะไร: </strong>
             {chant.purpose}
           </p>
+          {chant.ceremonyNote && (
+            <p className="text-balance-thai max-w-2xl rounded-xl border border-gold-accent/25 bg-gold-accent/5 px-3.5 py-2 text-xs text-text-primary">
+              <strong className="font-label text-gold-accent">จังหวะในพิธี: </strong>
+              {chant.ceremonyNote}
+            </p>
+          )}
         </div>
 
         {/* Mode & Script Tactile Controls */}

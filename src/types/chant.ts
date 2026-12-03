@@ -8,6 +8,10 @@ export type TranslationMode = "word" | "sentence" | "both";
 export type HintMode = "off" | "word" | "sentence";
 export type FontSizeOption = "normal" | "large" | "xlarge";
 export type LayoutViewMode = "card" | "row";
+export type SpeakerRole =
+  | "ผู้เข้าพิธีสวด"
+  | "พระสงฆ์สวด"
+  | "พระนำ • ผู้เข้าพิธีสวดตาม";
 
 export type ChantCategory =
   | "beginner"
@@ -63,6 +67,8 @@ export interface Chant {
   rating: 1 | 2 | 3 | 4 | 5;
   estimatedMinutes: number;
   ceremonyOrder?: number;
+  speakerRole?: SpeakerRole;
+  ceremonyNote?: string;
   hasDayColors?: boolean;
   lines: ChantLine[];
   dharmaBite: DharmaBite;
