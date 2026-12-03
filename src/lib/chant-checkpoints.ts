@@ -216,6 +216,48 @@ const SLUG_CHECKPOINT_GROUPS: Record<string, RangeGroupSpec[]> = {
       end: 999,
     },
   ],
+  "chumnum-thewada": [
+    {
+      id: "sacce-1",
+      title: "ช่วงที่ ๑: สัคเค กาเม จะ รูเปฯ – ภุมมา จายันตุ เทวา",
+      start: 0,
+      end: 2,
+    },
+    {
+      id: "sacce-2",
+      title: "ช่วงที่ ๒: ติฏฐันตา สันติเก – ธัมมัสสะวะนะกาโล อะยัมภะทันตา",
+      start: 3,
+      end: 999,
+    },
+  ],
+  "phaya-nak-naga": [
+    {
+      id: "naga-cp-1",
+      title: "ช่วงที่ ๑: นะโม ๓ จบ • นะติตัง พญามะ (คำบูชาพญานาคราช)",
+      start: 0,
+      end: 1,
+    },
+    {
+      id: "naga-cp-2",
+      title: "ช่วงที่ ๒: กาย วาจา ใจ วันทาปู่ศรีสุทโธ • ขันธปริตร",
+      start: 2,
+      end: 3,
+    },
+  ],
+  "luang-por-samret-saksit": [
+    {
+      id: "samret-cp-1",
+      title: "ช่วงที่ ๑: ตั้งนะโม ๓ จบ",
+      start: 0,
+      end: 0,
+    },
+    {
+      id: "samret-cp-2",
+      title: "ช่วงที่ ๒: พุทธัง – ธัมมัง – สังฆัง สำเร็จ ศักดิ์สิทธิ์",
+      start: 1,
+      end: 3,
+    },
+  ],
 };
 
 /**

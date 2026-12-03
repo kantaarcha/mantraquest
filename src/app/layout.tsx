@@ -40,12 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <Navbar />
           </Suspense>
-          <main className="relative mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+          <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
             {children}
           </main>
           <footer className="border-t border-border-hairline bg-bg-surface/60 py-6 text-center text-xs text-text-muted">
-            <div className="mx-auto max-w-5xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๕
+            <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๖
             </div>
           </footer>
           <SettingsModal />

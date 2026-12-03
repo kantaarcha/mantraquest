@@ -51,13 +51,21 @@ function PracticeContent() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <Link
-            href={chant.category === "ceremony" ? "/ceremony" : "/library"}
+            href={
+              chant.category === "ceremony"
+                ? "/ceremony"
+                : chant.category === "belief"
+                  ? "/belief"
+                  : "/library"
+            }
             className="btn-tactile-secondary mb-1 px-3 py-1 text-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {chant.category === "ceremony"
               ? "กลับไปหน้าพิธีสงฆ์"
-              : "กลับไปคลังบทสวด"}
+              : chant.category === "belief"
+                ? "กลับไปบทสวดตามความเชื่อ"
+                : "กลับไปคลังบทสวด"}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">

@@ -18,6 +18,7 @@ export type ChantCategory =
   | "tri-ratana"
   | "ceremony"
   | "katha"
+  | "belief"
   | "metta";
 
 export type ChantDifficulty = "ง่าย" | "ปานกลาง" | "ท้าทาย" | "ยาก";

@@ -11,12 +11,12 @@ const NAV_ITEMS = [
   { href: "/library", label: "คลังบทสวด" },
   { href: "/proverbs", label: "พุทธสุภาษิต" },
   { href: "/ceremony", label: "พิธีสงฆ์" },
+  { href: "/belief", label: "ตามความเชื่อ" },
   { href: "/guide", label: "คู่มือบาลี" },
   { href: "/progress", label: "สถิติ" },
 ];
 
 export function Navbar() {
-  const pathname = usePathname();
   const {
     settings,
     updateSettings,
@@ -25,10 +25,11 @@ export function Navbar() {
     setIsSettingsOpen,
     mounted,
   } = useApp();
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-hairline bg-bg-primary/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         {/* Brand with transparent lotus logo */}
         <Link
           href="/"

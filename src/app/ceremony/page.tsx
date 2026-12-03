@@ -1,8 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Flame, Keyboard, Sparkles, UserCheck } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  Keyboard,
+  Search,
+  Sparkles,
+  UserCheck,
+  X,
+} from "lucide-react";
 import { CEREMONY_SEQUENCE } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
@@ -23,9 +32,9 @@ const RITUAL_PREP_STEPS = [
   },
   {
     step: "๓",
-    title: "อาราธนาพระปริตร & จุดเทียนน้ำมนต์",
+    title: "อาราธนาพระปริตร • ชุมนุมเทวดา & พาหุงฯ",
     detail:
-      "ผู้เข้าพิธีกล่าวอาราธนาพระปริตร พระสงฆ์เริ่มเจริญพระพุทธมนต์ (เมื่อถึงบทมงคลสูตร 'อะเสวะนา จะ พาลานัง' เจ้าภาพจุดเทียนน้ำมนต์ถวายประธานสงฆ์)",
+      "ผู้เข้าพิธีกล่าวอาราธนาพระปริตร พระสงฆ์สวดชุมนุมเทวดา (สัคเคฯ) เจริญพระพุทธมนต์ จุดเทียนน้ำมนต์ และสวดพุทธชัยมงคลคาถา (พาหุงมหากาฯ)",
   },
   {
     step: "๔",
@@ -49,6 +58,19 @@ const RITUAL_PREP_STEPS = [
 
 export default function CeremonyPage() {
   const { settings, progress, mounted } = useApp();
+  const [query, setQuery] = useState("");
+
+  const filteredSequence = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return CEREMONY_SEQUENCE;
+    return CEREMONY_SEQUENCE.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.paliTitle.toLowerCase().includes(q) ||
+        c.purpose.toLowerCase().includes(q) ||
+        (c.speakerRole ?? "").toLowerCase().includes(q)
+    );
+  }, [query]);
 
   return (
     <div className="space-y-8">
@@ -60,9 +82,9 @@ export default function CeremonyPage() {
           ลำดับพิธีสงฆ์และบทสวด{"\u200B"}ตาม{"\u200B"}พระ (ตั้งแต่เริ่มจนจบพิธี)
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary text-balance-thai">
-          คู่มือการปฏิบัติและบทสวดในงานบุญมงคลเรียงตามลำดับจริง พร้อมระบุชัดเจนว่าช่วงใด
-          <strong className="text-gold-accent"> ผู้เข้าพิธีสวด</strong> หรือ
-          <strong className="text-gold-accent"> พระสงฆ์สวด</strong>
+          คู่มือการปฏิบัติและบทสวดในงานบุญมงคลเรียงตามลำดับจริง ครบทั้งบทของ
+          <strong className="text-gold-accent"> ผู้เข้าพิธีสวด</strong> และบทที่
+          <strong className="text-gold-accent"> พระสงฆ์สวด</strong> (เช่น ชุมนุมเทวดา พาหุงมหากาฯ ยะถา–สัพพี)
         </p>
       </div>
 
@@ -95,10 +117,32 @@ export default function CeremonyPage() {
         </div>
       </section>
 
+      {/* Search in Ceremony */}
+      <div className="relative max-w-lg">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-muted" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ค้นหาบทในพิธีสงฆ์ (เช่น ชุมนุมเทวดา, พาหุง, ยะถา, พระสงฆ์สวด)..."
+          className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-text-muted hover:text-text-primary"
+            aria-label="ล้างคำค้นหา"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       {/* Ordered Chants List with Speaker Role */}
       <div className="space-y-4">
-        {CEREMONY_SEQUENCE.map((chant, idx) => {
-          const order = chant.ceremonyOrder ?? idx + 1;
+        {filteredSequence.map((chant, idx) => {
+          const order = idx + 1;
           const prog = mounted ? progress.chants[chant.slug] : undefined;
           const done =
             (prog?.completedTyping ?? 0) > 0 ||

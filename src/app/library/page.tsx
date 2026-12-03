@@ -9,7 +9,9 @@ import {
   Keyboard,
   LayoutGrid,
   List,
+  Search,
   Sparkles,
+  X,
 } from "lucide-react";
 import { CHANTS } from "@/data/chants";
 import { ChantCategory, LayoutViewMode } from "@/types/chant";
@@ -23,28 +25,49 @@ const CATEGORY_LABELS: Record<"all" | ChantCategory, string> = {
   "tri-ratana": "ไตรรัตนคุณ & ชัยมงคล",
   ceremony: "พิธีสงฆ์ (สวด\u200Bตาม\u200Bพระ)",
   katha: "พระคาถา & ยันต์เกราะเพชร",
+  belief: "บทสวดตามความเชื่อ",
   metta: "แผ่เมตตา",
 };
 
 export default function LibraryPage() {
   const { settings, progress, mounted } = useApp();
-  const [selectedCategory, setSelectedCategory] = useState<"all" | ChantCategory>("all");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | ChantCategory>(
+    "all"
+  );
+  const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<LayoutViewMode>("card");
 
   const filteredChants = useMemo(() => {
-    if (selectedCategory === "all") return CHANTS;
-    return CHANTS.filter((c) => c.category === selectedCategory);
-  }, [selectedCategory]);
+    const byCategory =
+      selectedCategory === "all"
+        ? CHANTS
+        : CHANTS.filter((c) => c.category === selectedCategory);
+    const q = query.trim().toLowerCase();
+    if (!q) return byCategory;
+    return byCategory.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.paliTitle.toLowerCase().includes(q) ||
+        c.purpose.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.lines.some(
+          (l) =>
+            l.thai.toLowerCase().includes(q) ||
+            l.pali.toLowerCase().includes(q) ||
+            l.meaning.toLowerCase().includes(q)
+        )
+    );
+  }, [selectedCategory, query]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
             คลังบทสวดมนต์ ({toThaiDigits(CHANTS.length)} บท)
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm text-text-secondary">
-            เลือกหมวดหมู่ที่ต้องการฝึก — แสดงครบทั้งความยาก ๕ ดาว จุดประสงค์ของการสวด และคำแปลทีละคำ
+            เลือกหมวดหมู่หรือพิมพ์ค้นหา — แสดงเลขนับลำดับ ระดับความยาก ๕ ดาว จุดประสงค์การสวด และคำแปลทีละคำ
           </p>
         </div>
 
@@ -73,6 +96,28 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {/* Fast Search Box */}
+      <div className="relative max-w-lg">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-muted" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ค้นหาบทสวด (เช่น อิติปิโส, พาหุง, ชุมนุมเทวดา, พญานาค, หลวงพ่อสำเร็จ)..."
+          className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-text-muted hover:text-text-primary"
+            aria-label="ล้างคำค้นหา"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       {/* Category Filter Tabs */}
       <div className="flex flex-wrap gap-2">
         {(Object.keys(CATEGORY_LABELS) as ("all" | ChantCategory)[]).map((cat) => {
@@ -92,10 +137,13 @@ export default function LibraryPage() {
         })}
       </div>
 
-      {/* Row List View vs Card Grid View */}
-      {viewMode === "row" ? (
+      {filteredChants.length === 0 ? (
+        <div className="card-surface p-8 text-center text-sm text-text-muted">
+          ไม่พบบทสวดที่ตรงกับคำค้นหา “{query}”
+        </div>
+      ) : viewMode === "row" ? (
         <div className="space-y-2.5">
-          {filteredChants.map((chant) => {
+          {filteredChants.map((chant, idx) => {
             const chantProg = mounted ? progress.chants[chant.slug] : undefined;
             const isCompleted =
               (chantProg?.completedTyping ?? 0) > 0 ||
@@ -106,32 +154,38 @@ export default function LibraryPage() {
                 key={chant.slug}
                 className="card-surface flex flex-col justify-between gap-3 p-4 transition-colors hover:border-gold-accent/45 sm:flex-row sm:items-center"
               >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-balance-thai text-base font-bold text-text-primary">
-                      {chant.title}
-                    </h2>
-                    <DifficultyBadge
-                      difficulty={chant.difficulty}
-                      rating={chant.rating}
-                      compact
-                    />
-                    {chant.speakerRole && (
-                      <span className="rounded-md border border-gold-accent/30 bg-gold-accent/10 px-2 py-0.5 text-[11px] font-bold text-gold-accent">
-                        {chant.speakerRole}
-                      </span>
-                    )}
-                    {isCompleted && (
-                      <span className="inline-flex items-center gap-1 font-label text-xs text-status-correct">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        ฝึกแล้ว
-                      </span>
-                    )}
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gold-accent/40 bg-gold-soft text-xs font-bold text-gold-accent">
+                    {toThaiDigits(idx + 1)}
+                  </span>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-balance-thai text-base font-bold text-text-primary">
+                        {chant.title}
+                      </h2>
+                      <DifficultyBadge
+                        difficulty={chant.difficulty}
+                        rating={chant.rating}
+                        compact
+                      />
+                      {chant.speakerRole && (
+                        <span className="rounded-md border border-gold-accent/30 bg-gold-accent/10 px-2 py-0.5 text-[11px] font-bold text-gold-accent">
+                          {chant.speakerRole}
+                        </span>
+                      )}
+                      {isCompleted && (
+                        <span className="inline-flex items-center gap-1 font-label text-xs text-status-correct">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          ฝึกแล้ว
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-balance-thai text-xs text-text-secondary">
+                      <strong className="font-label text-gold-accent">สวดเพื่อ: </strong>
+                      {chant.purpose}
+                    </p>
                   </div>
-                  <p className="text-balance-thai text-xs text-text-secondary">
-                    <strong className="font-label text-gold-accent">สวดเพื่อ: </strong>
-                    {chant.purpose}
-                  </p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -160,7 +214,7 @@ export default function LibraryPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {filteredChants.map((chant) => {
+          {filteredChants.map((chant, idx) => {
             const chantProg = mounted ? progress.chants[chant.slug] : undefined;
             const isCompleted =
               (chantProg?.completedTyping ?? 0) > 0 ||
@@ -178,6 +232,9 @@ export default function LibraryPage() {
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gold-accent/40 bg-gold-soft text-xs font-bold text-gold-accent">
+                        {toThaiDigits(idx + 1)}
+                      </span>
                       <span className="rounded-md border border-border-hairline bg-bg-primary px-2 py-0.5 font-label text-[11px] text-text-muted">
                         {CATEGORY_LABELS[chant.category]}
                       </span>

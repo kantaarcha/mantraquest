@@ -226,6 +226,12 @@ export default function HomePage() {
               >
                 โหมดพิธีสงฆ์
               </Link>
+              <Link
+                href="/belief"
+                className="btn-tactile-secondary px-4 py-3 text-sm"
+              >
+                บทสวดตามความเชื่อ
+              </Link>
             </div>
           </div>
 

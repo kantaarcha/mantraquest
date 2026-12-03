@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookMarked, BookOpen, Check, Copy, Sparkles } from "lucide-react";
+import { BookMarked, BookOpen, Check, Copy, Search, Sparkles, X } from "lucide-react";
 import {
   BUDDHIST_PROVERBS,
   PROVERB_REFERENCE_GUIDE,
@@ -25,12 +25,25 @@ export default function ProverbsPage() {
   const [selectedCategory, setSelectedCategory] = useState<
     "ทั้งหมด" | ProverbCategory
   >("ทั้งหมด");
+  const [query, setQuery] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredProverbs = useMemo(() => {
-    if (selectedCategory === "ทั้งหมด") return BUDDHIST_PROVERBS;
-    return BUDDHIST_PROVERBS.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+    const byCat =
+      selectedCategory === "ทั้งหมด"
+        ? BUDDHIST_PROVERBS
+        : BUDDHIST_PROVERBS.filter((p) => p.category === selectedCategory);
+    const q = query.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter(
+      (p) =>
+        p.pali.toLowerCase().includes(q) ||
+        p.thai.toLowerCase().includes(q) ||
+        p.meaning.toLowerCase().includes(q) ||
+        p.reference.toLowerCase().includes(q) ||
+        p.reflection.toLowerCase().includes(q)
+    );
+  }, [selectedCategory, query]);
 
   const handleCopy = async (id: string, text: string) => {
     try {
@@ -106,6 +119,28 @@ export default function ProverbsPage() {
         </div>
       </section>
 
+      {/* Search Box */}
+      <div className="relative max-w-lg">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-muted" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ค้นหาพุทธสุภาษิต คำแปล หรือคัมภีร์ที่มา (เช่น สคาถวรรค, ธรรมบท, สติ)..."
+          className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-text-muted hover:text-text-primary"
+            aria-label="ล้างคำค้นหา"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       {/* Category Filters */}
       <div className="flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => {
@@ -124,6 +159,12 @@ export default function ProverbsPage() {
           );
         })}
       </div>
+
+      {filteredProverbs.length === 0 && (
+        <div className="card-surface p-8 text-center text-sm text-text-muted">
+          ไม่พบพุทธสุภาษิตที่ตรงกับคำค้นหา “{query}”
+        </div>
+      )}
 
       {/* Proverbs List */}
       <div className="grid gap-4 md:grid-cols-2">
