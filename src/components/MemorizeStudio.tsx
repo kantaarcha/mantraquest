@@ -5,6 +5,7 @@ import { Check, Eye, EyeOff, Layers, RotateCcw } from "lucide-react";
 import { Chant } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
+import { WordTranslationBlock } from "@/components/WordTranslationBlock";
 
 interface MemorizeStudioProps {
   chant: Chant;
@@ -18,13 +19,12 @@ function shouldHideWord(
   level: ClozeLevel
 ): boolean {
   if (level === 100) return true;
-  // Deterministic hash so hidden words stay consistent
   const hash = ((lineIndex + 1) * 31 + (wordIndex + 1) * 17) % 100;
   return hash < level;
 }
 
 export function MemorizeStudio({ chant }: MemorizeStudioProps) {
-  const { settings, recordPractice } = useApp();
+  const { settings, recordPractice, resolvedTheme } = useApp();
   const [clozeLevel, setClozeLevel] = useState<ClozeLevel>(50);
   const [chunkMode, setChunkMode] = useState<boolean>(true);
   const [chunkIndex, setChunkIndex] = useState<number>(0);
@@ -78,9 +78,10 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-hairline bg-bg-surface px-4 py-3">
-        {/* Cloze Level */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-text-muted">ระดับการปิดคำ:</span>
+          <span className="mr-1 text-xs font-bold text-text-muted">
+            ระดับการปิดคำ:
+          </span>
           {([25, 50, 80, 100] as ClozeLevel[]).map((lvl) => (
             <button
               key={lvl}
@@ -89,7 +90,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                 setClozeLevel(lvl);
                 setRevealedKeys({});
               }}
-              className={`rounded-lg px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-medium transition-colors ${
+              className={`rounded-lg px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-bold transition-colors ${
                 clozeLevel === lvl
                   ? "bg-gold-accent text-white dark:text-[#141210]"
                   : "border border-border-hairline bg-bg-primary text-text-secondary hover:text-text-primary"
@@ -100,7 +101,6 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           ))}
         </div>
 
-        {/* Chunk vs Full + Peek */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -109,7 +109,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
               setChunkIndex(0);
               setRevealedKeys({});
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
               chunkMode
                 ? "border-gold-accent/40 bg-gold-soft text-gold-accent"
                 : "border-border-hairline bg-bg-primary text-text-secondary"
@@ -122,7 +122,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           <button
             type="button"
             onClick={() => setPeekAll((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-gold-accent/50 hover:text-text-primary"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:border-gold-accent/50 hover:text-text-primary"
           >
             {peekAll ? (
               <EyeOff className="h-3.5 w-3.5" />
@@ -135,7 +135,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           <button
             type="button"
             onClick={handleRestart}
-            className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:text-text-primary"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -145,9 +145,9 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
       {/* Memorize Canvas */}
       <div className="rounded-2xl border border-border-hairline bg-bg-surface p-6 sm:p-8">
         <div className="mb-4 flex items-center justify-between text-xs text-text-muted">
-          <span>คลิกที่ช่องว่างสีทองเพื่อเปิดดูคำตอบทีละคำ</span>
+          <span>คลิกที่ช่องว่างเพื่อเปิดดูคำตอบทีละคำ</span>
           {chunkMode && (
-            <span className="font-[family-name:var(--font-google-sans)] font-semibold text-gold-accent">
+            <span className="font-[family-name:var(--font-google-sans)] font-bold text-gold-accent">
               ท่อนที่ {chunkIndex + 1} / {chant.lines.length}
             </span>
           )}
@@ -157,13 +157,29 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           {visibleLines.map(({ line, originalIndex }) => {
             const text = settings.scriptMode === "pali" ? line.pali : line.thai;
             const words = text.split(" ");
+            const dayAccent = line.dayColor
+              ? resolvedTheme === "dark"
+                ? line.dayColor.darkHex
+                : line.dayColor.hex
+              : undefined;
 
             return (
               <div
                 key={line.id}
                 className="rounded-xl border border-border-hairline bg-bg-primary p-5"
+                style={
+                  dayAccent
+                    ? { borderLeftWidth: "4px", borderLeftColor: dayAccent }
+                    : undefined
+                }
               >
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 text-xl leading-relaxed sm:text-2xl">
+                {line.section && (
+                  <div className="mb-3 text-xs font-bold text-gold-accent">
+                    {line.section}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 font-[family-name:var(--font-thasadith)] text-xl font-bold leading-relaxed sm:text-2xl">
                   {words.map((word, wIdx) => {
                     const key = `${originalIndex}-${wIdx}`;
                     const hidden = shouldHideWord(
@@ -202,10 +218,10 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                 </div>
 
                 {settings.showTranslation && (
-                  <p className="mt-4 border-t border-border-hairline pt-3 text-xs leading-relaxed text-text-muted sm:text-sm">
-                    <span className="font-semibold text-gold-accent">คำแปล: </span>
-                    {line.meaning}
-                  </p>
+                  <WordTranslationBlock
+                    line={line}
+                    mode={settings.translationMode}
+                  />
                 )}
               </div>
             );
@@ -217,7 +233,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           <button
             type="button"
             onClick={handleNextOrFinish}
-            className="inline-flex items-center gap-2 rounded-xl bg-gold-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
+            className="inline-flex items-center gap-2 rounded-xl bg-gold-accent px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
           >
             <Check className="h-4 w-4" />
             {chunkMode && chunkIndex < chant.lines.length - 1

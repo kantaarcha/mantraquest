@@ -8,7 +8,13 @@ export const DEFAULT_SETTINGS: UserSettings = {
   scriptMode: "thai",
   typingFont: "thasadith",
   showTranslation: true,
+  translationMode: "both",
   showKeyboard: true,
+  fontSize: "normal",
+  ambientAudio: false,
+  ambientTrack: "tanpura",
+  ambientVolume: 0.35,
+  keystrokeSound: false,
 };
 
 export const DEFAULT_PROGRESS: UserProgress = {

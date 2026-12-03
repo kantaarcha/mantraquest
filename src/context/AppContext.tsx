@@ -11,12 +11,14 @@ import {
   saveProgress,
   saveSettings,
 } from "@/lib/storage";
+import { ambientAudio } from "@/lib/ambient-audio";
 
 interface AppContextValue {
   settings: UserSettings;
   updateSettings: (patch: Partial<UserSettings>) => void;
   resolvedTheme: "light" | "dark";
   toggleTheme: () => void;
+  toggleAmbientAudio: () => void;
   progress: UserProgress;
   recordPractice: (params: {
     slug: string;
@@ -76,6 +78,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [settings.theme, mounted]);
 
+  // Sync ambient audio volume/track when settings change
+  useEffect(() => {
+    if (!mounted) return;
+    if (settings.ambientAudio) {
+      ambientAudio.start(settings.ambientTrack, settings.ambientVolume);
+    } else {
+      ambientAudio.stop();
+    }
+  }, [settings.ambientAudio, settings.ambientTrack, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    ambientAudio.setVolume(settings.ambientVolume);
+  }, [settings.ambientVolume, mounted]);
+
   const updateSettings = (patch: Partial<UserSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
@@ -86,6 +103,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = () => {
     updateSettings({ theme: resolvedTheme === "dark" ? "light" : "dark" });
+  };
+
+  const toggleAmbientAudio = () => {
+    const nextState = !settings.ambientAudio;
+    if (nextState) {
+      ambientAudio.start(settings.ambientTrack, settings.ambientVolume);
+    } else {
+      ambientAudio.stop();
+    }
+    updateSettings({ ambientAudio: nextState });
   };
 
   const recordPractice = ({
@@ -157,6 +184,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         resolvedTheme,
         toggleTheme,
+        toggleAmbientAudio,
         progress,
         recordPractice,
         isSettingsOpen,

@@ -1,17 +1,42 @@
 export type ScriptMode = "thai" | "pali";
-export type PracticeMode = "typing" | "memorize";
+export type PracticeMode = "typing" | "memorize" | "words";
 export type TypingSubMode = "relax" | "timed";
 export type ThemePreference = "light" | "dark" | "system";
 export type TypingFont = "thasadith" | "sarabun";
+export type TranslationMode = "word" | "sentence" | "both";
+export type FontSizeOption = "normal" | "large" | "xlarge";
+export type AmbientTrack = "tanpura" | "bowl" | "raga";
 
-export type ChantCategory = "beginner" | "daily" | "metta";
+export type ChantCategory =
+  | "beginner"
+  | "tri-ratana"
+  | "ceremony"
+  | "katha"
+  | "metta";
+
 export type ChantDifficulty = "ง่าย" | "ปานกลาง" | "ท้าทาย";
+
+export interface WordMeaning {
+  word: string;
+  meaning: string;
+}
+
+export interface DayColorInfo {
+  id: string;
+  day: string;
+  colorName: string;
+  hex: string;
+  darkHex: string;
+}
 
 export interface ChantLine {
   id: string;
+  section?: string;
+  dayColor?: DayColorInfo;
   thai: string;
   pali: string;
   meaning: string;
+  wordMeanings?: WordMeaning[];
   note?: string;
 }
 
@@ -29,6 +54,8 @@ export interface Chant {
   category: ChantCategory;
   difficulty: ChantDifficulty;
   estimatedMinutes: number;
+  ceremonyOrder?: number;
+  hasDayColors?: boolean;
   lines: ChantLine[];
   dharmaBite: DharmaBite;
 }
@@ -38,7 +65,13 @@ export interface UserSettings {
   scriptMode: ScriptMode;
   typingFont: TypingFont;
   showTranslation: boolean;
+  translationMode: TranslationMode;
   showKeyboard: boolean;
+  fontSize: FontSizeOption;
+  ambientAudio: boolean;
+  ambientTrack: AmbientTrack;
+  ambientVolume: number;
+  keystrokeSound: boolean;
 }
 
 export interface ChantProgress {
