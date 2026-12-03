@@ -155,8 +155,8 @@ export const SUTTA_CHANTS: Chant[] = [
     purpose:
       "สวดและศึกษาเพื่อคลายความยึดมั่นถือมั่นในขันธ์ ๕ เจริญวิปัสสนาปัญญาเห็นความจริงตามไตรลักษณ์ (อนิจจัง ทุกขัง อนัตตา)",
     category: "sutta",
-    difficulty: "ยาก",
-    rating: 5,
+    difficulty: "ท้าทาย",
+    rating: 4,
     estimatedMinutes: 12,
     lines: [
       {

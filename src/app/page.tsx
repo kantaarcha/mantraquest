@@ -66,9 +66,9 @@ export default function HomePage() {
             </h1>
 
             <p className="text-balance-thai max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา บทถวายพรพระ
-              ธัมมจักกัปปวัตตนสูตร อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ{" "}
-              ป้องกันภัย ๑๐ ทิศ อิติปิโส นพเคราะห์ และคำแปลทั้งบรรทัด
+              ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา ธัมมจักกัปปวัตตนสูตร
+              อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ป้องกันภัย ๑๐ ทิศ
+              อิติปิโส นพเคราะห์ และคำแปลทั้งบรรทัด
             </p>
 
             {/* Symmetric grid on phones, wrap row on desktop */}
@@ -284,16 +284,16 @@ export default function HomePage() {
           </Link>
 
           <Link
-            href="/practice/chaimongkol-full"
+            href="/practice/pahung-mahaka"
             className="card-surface flex flex-col justify-between p-4 transition-colors hover:border-gold-accent/60 sm:p-5"
           >
             <div>
               <Keyboard className="h-5 w-5 text-gold-accent" />
               <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
-                บทถวายพรพระ (ครบชุด)
+                พาหุงมหากา (๕ ดาว)
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                ชุดใหญ่ครบสมบูรณ์: นะโม ไตรสรณคมน์ อิติปิโส ๓ ห้อง ต่อด้วยพาหุงและมหากาฯ
+                พุทธชัยมงคลคาถา ๘ บท ต่อด้วยมหากาฯ และภะวะตุฯ ครบ ๒๕ ท่อน
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">

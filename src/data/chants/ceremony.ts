@@ -180,8 +180,8 @@ export const CEREMONY_CHANTS: Chant[] = [
     ceremonyOrder: 3,
     speakerRole: "ผู้เข้าพิธีสวด",
     ceremonyNote: "กล่าวเมื่อมีพิธีแสดงพระธรรมเทศนา (หากไม่มีเทศนา ให้ข้ามไปอาราธนาพระปริตรได้เลย)",
-    difficulty: "ปานกลาง",
-    rating: 3,
+    difficulty: "ง่าย",
+    rating: 2,
     estimatedMinutes: 2,
     lines: [
       {
@@ -309,8 +309,8 @@ export const CEREMONY_CHANTS: Chant[] = [
     speakerRole: "พระสงฆ์สวด",
     ceremonyNote:
       "หลังผู้เข้าพิธีอาราธนาพระปริตรจบ พระสงฆ์จะเริ่มสวดชุมนุมเทวดา ผู้เข้าพิธีประนมมือสงบใจฟัง",
-    difficulty: "ท้าทาย",
-    rating: 4,
+    difficulty: "ปานกลาง",
+    rating: 3,
     estimatedMinutes: 4,
     lines: [
       {
@@ -411,7 +411,7 @@ export const CEREMONY_CHANTS: Chant[] = [
     speakerRole: "ผู้เข้าพิธีสวด",
     ceremonyNote: "วางสำรับข้าวพระพุทธหน้าโต๊ะหมู่ ตั้งนะโม ๓ จบ แล้วกล่าวบทนี้จบแล้วกราบ ๓ ครั้ง ก่อนประเคนภัตตาหารแด่พระสงฆ์",
     difficulty: "ง่าย",
-    rating: 2,
+    rating: 1,
     estimatedMinutes: 1,
     lines: [
       {
@@ -449,8 +449,8 @@ export const CEREMONY_CHANTS: Chant[] = [
     ceremonyOrder: 8,
     speakerRole: "ผู้เข้าพิธีสวด",
     ceremonyNote: "ผู้เข้าพิธีประนมมือหันหน้าไปทางพระสงฆ์ ตั้งนะโม ๓ จบ แล้วกล่าวคำถวายพร้อมกัน จากนั้นประเคนภัตตาหารและไทยธรรม",
-    difficulty: "ปานกลาง",
-    rating: 3,
+    difficulty: "ง่าย",
+    rating: 2,
     estimatedMinutes: 2,
     lines: [
       {

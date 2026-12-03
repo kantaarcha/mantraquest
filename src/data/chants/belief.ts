@@ -9,8 +9,8 @@ export const BELIEF_CHANTS: Chant[] = [
     purpose:
       "สวดบูชาพญานาคราชเพื่อความเป็นสิริมงคล ความอุดมสมบูรณ์ เมตตามหานิยม และความคุ้มครอง (ตามความเชื่อไทย–ลาว)",
     category: "belief",
-    difficulty: "ปานกลาง",
-    rating: 3,
+    difficulty: "ง่าย",
+    rating: 2,
     estimatedMinutes: 3,
     lines: [
       {
@@ -170,8 +170,8 @@ export const BELIEF_CHANTS: Chant[] = [
     purpose:
       "สวดแผ่เมตตาต่อพญานาค ๔ ตระกูลและสรรพชีวิตเพื่อความเป็นมิตร ความคุ้มครองยามเดินทางเข้าป่าหรือค้างแรม และเจริญเมตตาจิต",
     category: "belief",
-    difficulty: "ปานกลาง",
-    rating: 3,
+    difficulty: "ท้าทาย",
+    rating: 4,
     estimatedMinutes: 4,
     lines: [
       {

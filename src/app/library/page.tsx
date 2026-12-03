@@ -22,7 +22,7 @@ import { toThaiDigits } from "@/lib/thai-digits";
 const CATEGORY_LABELS: Record<"all" | ChantCategory, string> = {
   all: "ทั้งหมด",
   beginner: "บทเริ่มต้น",
-  "tri-ratana": "ไตรรัตนคุณ & ถวายพรพระ",
+  "tri-ratana": "ไตรรัตนคุณ & ชัยมงคล",
   ceremony: "พิธีสงฆ์ (สวด\u200Bตาม\u200Bพระ)",
   sutta: "พระสูตร (ธัมมจักรฯ – อนัตตลักขณฯ)",
   katha: "พระคาถา & ยันต์เกราะเพชร",
@@ -104,7 +104,7 @@ export default function LibraryPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหาบทสวด (เช่น ถวายพรพระ, ธัมมจักร, ป้องกันภัย ๑๐ ทิศ, นพเคราะห์)..."
+          placeholder="ค้นหาบทสวด (เช่น อิติปิโส, พาหุง, ธัมมจักร, ป้องกันภัย ๑๐ ทิศ, นพเคราะห์)..."
           className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
         />
         {query && (

@@ -110,38 +110,6 @@ const SLUG_CHECKPOINT_GROUPS: Record<string, RangeGroupSpec[]> = {
       end: 999,
     },
   ],
-  "chaimongkol-full": [
-    {
-      id: "cm-namo",
-      title: "ช่วงที่ ๑: นะโม ๓ จบ",
-      start: 0,
-      end: 2,
-    },
-    {
-      id: "cm-tisarana",
-      title: "ช่วงที่ ๒: ไตรสรณคมน์",
-      start: 3,
-      end: 11,
-    },
-    {
-      id: "cm-itipiso",
-      title: "ช่วงที่ ๓: อิติปิโส ๓ ห้อง (พุทธ–ธรรม–สังฆคุณ)",
-      start: 12,
-      end: 20,
-    },
-    {
-      id: "cm-pahung",
-      title: "ช่วงที่ ๔: พาหุง ๘ บท + สรุปเอตาปิ",
-      start: 21,
-      end: 38,
-    },
-    {
-      id: "cm-mahaka",
-      title: "ช่วงที่ ๕: บทมหากาฯ – ภะวะตุ สัพพะมังคะลัง",
-      start: 39,
-      end: 999,
-    },
-  ],
   "samatana-sila-5": [
     {
       id: "sila-1-3",

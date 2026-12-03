@@ -86,22 +86,6 @@ export default function CeremonyPage() {
           <strong className="text-gold-accent"> ผู้เข้าพิธีสวด</strong> และบทที่
           <strong className="text-gold-accent"> พระสงฆ์สวด</strong> (เช่น ชุมนุมเทวดา พาหุงมหากาฯ ยะถา–สัพพี)
         </p>
-        <div className="rounded-xl border border-gold-accent/35 bg-gold-soft/70 px-4 py-2.5 text-xs leading-relaxed text-text-secondary text-balance-thai">
-          <strong className="text-gold-accent">เกร็ดความต่าง: </strong>
-          ในพิธีสงฆ์หรือการสวดทำวัตรที่รวม{" "}
-          <Link href="/practice/itipiso-full" className="text-gold-accent underline">
-            อิติปิโส ๓ ห้อง
-          </Link>{" "}
-          ต่อด้วย{" "}
-          <Link href="/practice/pahung-mahaka" className="text-gold-accent underline">
-            พาหุงมหากาฯ
-          </Link>{" "}
-          เรียกรวมว่า{" "}
-          <Link href="/practice/chaimongkol-full" className="font-bold text-gold-accent underline">
-            บทถวายพรพระ (อิติปิโส – พาหุงมหากาฯ)
-          </Link>{" "}
-          ส่วน “พาหุงมหากาฯ” เดี่ยวจะเริ่มที่บท <em>พาหุง สะหัสสะฯ</em> โดยไม่ซ้ำอิติปิโส
-        </div>
       </div>
 
       {/* Ritual Flow Overview (including Candle/Incense Lighting) */}

@@ -10,8 +10,8 @@ export const KATHA_CHANTS: Chant[] = [
     purpose: "สวดบูชาดวงชะตาประจำวันเกิด ป้องกันภยันตรายทั้ง ๘ ทิศ เสริมสิริมงคลและความไม่ประมาท",
     category: "katha",
     hasDayColors: true,
-    difficulty: "ปานกลาง",
-    rating: 3,
+    difficulty: "ง่าย",
+    rating: 2,
     estimatedMinutes: 4,
     lines: [
       {
@@ -183,8 +183,8 @@ export const KATHA_CHANTS: Chant[] = [
       "ฉบับวัดระฆังโฆสิตาราม แยกบทที่ ๑ ถึง ๑๕ ชัดเจน เพื่อให้ฝึกพิมพ์และท่องจำทีละบทได้ง่าย",
     purpose: "สวดเพื่ออัญเชิญคุณพระพุทธเจ้า พระอริยสาวก และพระปริตรคุ้มครองกายใจ สร้างความมั่นคงทางสติและเมตตามหานิยม",
     category: "katha",
-    difficulty: "ท้าทาย",
-    rating: 4,
+    difficulty: "ยาก",
+    rating: 5,
     estimatedMinutes: 12,
     lines: [
       {
@@ -631,7 +631,7 @@ export const KATHA_CHANTS: Chant[] = [
     purpose: "สวดภาวนาคู่กับลมหายใจเพื่อคุ้มครองจิตใจให้ตั้งมั่น เกิดสิริมงคลและแคล้วคลาดก่อนออกเดินทาง",
     category: "katha",
     difficulty: "ง่าย",
-    rating: 2,
+    rating: 1,
     estimatedMinutes: 2,
     lines: [
       {
