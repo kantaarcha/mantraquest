@@ -42,9 +42,12 @@ export function DharmaBiteCard({
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
+            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-status-correct/40 bg-status-correct/10 px-2.5 py-0.5 text-[11px] font-bold text-status-correct">
+              ✓ พิมพ์/ฝึกเสร็จสมบูรณ์ — บันทึกสถิติเรียบร้อยแล้ว
+            </div>
             <h3 className="text-balance-thai text-xl font-bold text-text-primary">
               {mode === "typing"
-                ? "ฝึกพิมพ์จบบทเรียบร้อยแล้ว"
+                ? "ฝึกพิมพ์เสร็จเรียบร้อยแล้ว"
                 : "ฝึกท่องจำจบบทเรียบร้อยแล้ว"}
             </h3>
             <p className="text-balance-thai text-xs text-text-muted">{chant.title}</p>

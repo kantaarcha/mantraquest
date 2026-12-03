@@ -2,15 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertCircle,
   BookOpenCheck,
+  CheckCircle2,
   Eye,
-  EyeOff,
   EyeClosed,
+  EyeOff,
   Keyboard,
   Layers,
-  List,
   LayoutGrid,
+  List,
   RotateCcw,
+  Save,
   Timer,
   Wind,
 } from "lucide-react";
@@ -21,15 +24,97 @@ import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { findWordMeaning } from "@/lib/word-gloss";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
+import {
+  clearTypingDraft,
+  loadTypingDraft,
+  saveTypingDraft,
+} from "@/lib/storage";
 
 interface TypingStudioProps {
   chant: Chant;
 }
 
+interface GraphemeCluster {
+  text: string;
+  startIdx: number;
+}
+
 interface WordToken {
   word: string;
   startIdx: number;
+  clusters: GraphemeCluster[];
   meaning: string | null;
+}
+
+const THAI_GRAPHEME_SEGMENTER =
+  typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("th", { granularity: "grapheme" })
+    : null;
+
+function segmentWordToClusters(
+  word: string,
+  wordStartIdx: number
+): GraphemeCluster[] {
+  if (!word) return [];
+  if (THAI_GRAPHEME_SEGMENTER) {
+    const out: GraphemeCluster[] = [];
+    let offset = 0;
+    for (const seg of THAI_GRAPHEME_SEGMENTER.segment(word)) {
+      out.push({
+        text: seg.segment,
+        startIdx: wordStartIdx + offset,
+      });
+      offset += seg.segment.length;
+    }
+    return out;
+  }
+
+  // Fallback: group Thai combining marks with preceding base character
+  const COMBINING_RE = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
+  const out: GraphemeCluster[] = [];
+  let i = 0;
+  while (i < word.length) {
+    const start = i;
+    i += 1;
+    while (i < word.length && COMBINING_RE.test(word[i])) {
+      i += 1;
+    }
+    out.push({
+      text: word.slice(start, i),
+      startIdx: wordStartIdx + start,
+    });
+  }
+  return out;
+}
+
+function formatMismatchChar(ch: string): string {
+  if (!ch) return "(ว่าง)";
+  if (ch === " ") return "Space";
+  return ch;
+}
+
+function findFirstMismatch(
+  typed: string,
+  targetText: string
+): { index: number; expected: string; actual: string } | null {
+  const compareLen = Math.min(typed.length, targetText.length);
+  for (let i = 0; i < compareLen; i++) {
+    if (typed[i] !== targetText[i]) {
+      return {
+        index: i,
+        expected: targetText[i],
+        actual: typed[i],
+      };
+    }
+  }
+  if (typed.length > targetText.length) {
+    return {
+      index: targetText.length,
+      expected: "(จบบรรทัด)",
+      actual: typed.slice(targetText.length),
+    };
+  }
+  return null;
 }
 
 export function TypingStudio({ chant }: TypingStudioProps) {
@@ -40,6 +125,8 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const checkpoints = useMemo(() => getChantCheckpoints(chant), [chant]);
   const [selectedCheckpointIdx, setSelectedCheckpointIdx] = useState(0);
+
+  const draftKey = `${chant.slug}::${settings.scriptMode}::${scopeMode}::${selectedCheckpointIdx}`;
 
   const [lineIndex, setLineIndex] = useState(0);
   const [typed, setTyped] = useState("");
@@ -52,6 +139,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const [correctKeystrokes, setCorrectKeystrokes] = useState(0);
   const [mistypedChars, setMistypedChars] = useState<Record<string, number>>({});
   const [completed, setCompleted] = useState(false);
+
+  const [lineSavedNotice, setLineSavedNotice] = useState<string | null>(null);
+  const [restoredFromDraft, setRestoredFromDraft] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -68,11 +158,31 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     return chant.lines;
   }, [chant.lines, scopeMode, selectedCheckpoint]);
 
+  // Restore saved line draft when mounting or switching scope/checkpoint/script
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const draft = loadTypingDraft(draftKey);
+      if (draft && draft.lineIndex > 0 && draft.lineIndex < activeLines.length) {
+        setLineIndex(draft.lineIndex);
+        setElapsedSeconds(draft.elapsedSeconds ?? 0);
+        setTotalKeystrokes(draft.totalKeystrokes ?? 0);
+        setCorrectKeystrokes(draft.correctKeystrokes ?? 0);
+        setMistypedChars(draft.mistypedChars ?? {});
+        setRestoredFromDraft(true);
+      } else {
+        setRestoredFromDraft(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [draftKey, activeLines.length]);
+
   const currentLine = activeLines[lineIndex] ?? activeLines[0];
 
   const targetText = useMemo(() => {
     if (!currentLine) return "";
-    return settings.scriptMode === "pali" ? currentLine.pali : currentLine.thai;
+    const raw =
+      settings.scriptMode === "pali" ? currentLine.pali : currentLine.thai;
+    return raw.trim().replace(/\s+/g, " ");
   }, [currentLine, settings.scriptMode]);
 
   const wordTokens = useMemo<WordToken[]>(() => {
@@ -84,7 +194,8 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       const meaning = currentLine.isCipher
         ? null
         : findWordMeaning(word, currentLine.wordMeanings, i);
-      tokens.push({ word, startIdx: cursor, meaning });
+      const clusters = segmentWordToClusters(word, cursor);
+      tokens.push({ word, startIdx: cursor, clusters, meaning });
       cursor += word.length + 1;
     });
     return tokens;
@@ -97,14 +208,18 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const totalCharsAllLines = useMemo(() => {
     return activeLines.reduce((acc, l) => {
-      const txt = settings.scriptMode === "pali" ? l.pali : l.thai;
+      const txt = (settings.scriptMode === "pali" ? l.pali : l.thai)
+        .trim()
+        .replace(/\s+/g, " ");
       return acc + txt.length;
     }, 0);
   }, [activeLines, settings.scriptMode]);
 
   const charsBeforeCurrentLine = useMemo(() => {
     return activeLines.slice(0, lineIndex).reduce((acc, l) => {
-      const txt = settings.scriptMode === "pali" ? l.pali : l.thai;
+      const txt = (settings.scriptMode === "pali" ? l.pali : l.thai)
+        .trim()
+        .replace(/\s+/g, " ");
       return acc + txt.length;
     }, 0);
   }, [activeLines, lineIndex, settings.scriptMode]);
@@ -113,7 +228,18 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
+  const showLineSavedFeedback = useCallback((msg: string) => {
+    setLineSavedNotice(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!lineSavedNotice) return;
+    const t = setTimeout(() => setLineSavedNotice(null), 2800);
+    return () => clearTimeout(t);
+  }, [lineSavedNotice]);
+
   const handleRestart = useCallback(() => {
+    clearTypingDraft(draftKey);
     setLineIndex(0);
     setTyped("");
     setStartTime(null);
@@ -123,8 +249,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     setMistypedChars({});
     setCompleted(false);
     setPeekBlind(false);
+    setRestoredFromDraft(false);
+    setLineSavedNotice(null);
     setTimeout(() => focusInputSafely(), 50);
-  }, [focusInputSafely]);
+  }, [draftKey, focusInputSafely]);
 
   useEffect(() => {
     if (!startTime || completed) return;
@@ -147,6 +275,35 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       ? 0
       : Math.round((correctKeystrokes / 5 / elapsedSeconds) * 60);
 
+  // Detect exact first error position so user never guesses why a line won't complete
+  const firstMismatch = findFirstMismatch(typed, targetText);
+
+  const finishAndSavePractice = useCallback(
+    (finalCorrect: number, finalTotal: number, finalElapsed: number) => {
+      const finalAcc =
+        finalTotal === 0
+          ? 100
+          : Math.max(
+              0,
+              Math.min(100, Math.round((finalCorrect / finalTotal) * 100))
+            );
+      const finalWpm = Math.round((finalCorrect / 5 / finalElapsed) * 60);
+
+      clearTypingDraft(draftKey);
+      setElapsedSeconds(finalElapsed);
+      setCompleted(true);
+      setRestoredFromDraft(false);
+
+      recordPractice({
+        slug: chant.slug,
+        mode: "typing",
+        wpm: finalWpm,
+        accuracy: finalAcc,
+      });
+    },
+    [chant.slug, draftKey, recordPractice]
+  );
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (completed) return;
     const nextVal = e.target.value;
@@ -155,58 +312,69 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       setStartTime(Date.now());
     }
 
-    if (nextVal.length > typed.length) {
-      const addedIndex = nextVal.length - 1;
-      const typedChar = nextVal[addedIndex];
-      const expectedChar = targetText[addedIndex];
+    let deltaTotal = 0;
+    let deltaCorrect = 0;
+    const deltaMistypes: Record<string, number> = {};
 
-      setTotalKeystrokes((prev) => prev + 1);
-      if (typedChar === expectedChar) {
-        setCorrectKeystrokes((prev) => prev + 1);
-      } else if (expectedChar) {
-        setMistypedChars((prev) => ({
-          ...prev,
-          [expectedChar]: (prev[expectedChar] ?? 0) + 1,
-        }));
+    // Evaluate ALL newly entered characters (handles IME multi-char commits cleanly)
+    if (nextVal.length > typed.length) {
+      for (let i = typed.length; i < nextVal.length; i++) {
+        const typedChar = nextVal[i];
+        const expectedChar = targetText[i];
+        deltaTotal += 1;
+        if (typedChar === expectedChar) {
+          deltaCorrect += 1;
+        } else if (expectedChar) {
+          deltaMistypes[expectedChar] = (deltaMistypes[expectedChar] ?? 0) + 1;
+        }
+      }
+      setTotalKeystrokes((prev) => prev + deltaTotal);
+      setCorrectKeystrokes((prev) => prev + deltaCorrect);
+      if (Object.keys(deltaMistypes).length > 0) {
+        setMistypedChars((prev) => {
+          const next = { ...prev };
+          for (const [ch, cnt] of Object.entries(deltaMistypes)) {
+            next[ch] = (next[ch] ?? 0) + cnt;
+          }
+          return next;
+        });
       }
     }
 
+    // Strict line match (codepoint-by-codepoint including all vowels and tone marks)
     if (nextVal === targetText) {
+      const nextTotal = totalKeystrokes + deltaTotal;
+      const nextCorrect = correctKeystrokes + deltaCorrect;
+      const currentElapsed = startTime
+        ? Math.max(1, Math.floor((Date.now() - startTime) / 1000))
+        : Math.max(1, elapsedSeconds);
+
       if (lineIndex < activeLines.length - 1) {
-        setLineIndex((prev) => prev + 1);
-        setTyped("");
-      } else {
-        const finalElapsed = startTime
-          ? Math.max(1, Math.floor((Date.now() - startTime) / 1000))
-          : 1;
-        const finalCorrect =
-          nextVal.length > typed.length ? correctKeystrokes + 1 : correctKeystrokes;
-        const finalTotal =
-          nextVal.length > typed.length ? totalKeystrokes + 1 : totalKeystrokes;
-        const finalAcc =
-          finalTotal === 0
-            ? 100
-            : Math.max(
-                0,
-                Math.min(100, Math.round((finalCorrect / finalTotal) * 100))
-              );
-        const finalWpm = Math.round((finalCorrect / 5 / finalElapsed) * 60);
-
-        setElapsedSeconds(finalElapsed);
-        setTyped(nextVal);
-        setCompleted(true);
-
-        recordPractice({
-          slug: chant.slug,
-          mode: "typing",
-          wpm: finalWpm,
-          accuracy: finalAcc,
+        const nextIdx = lineIndex + 1;
+        saveTypingDraft(draftKey, {
+          lineIndex: nextIdx,
+          elapsedSeconds: currentElapsed,
+          totalKeystrokes: nextTotal,
+          correctKeystrokes: nextCorrect,
+          mistypedChars,
+          updatedAt: new Date().toISOString(),
         });
+        setLineIndex(nextIdx);
+        setTyped("");
+        setRestoredFromDraft(false);
+        showLineSavedFeedback(
+          `✓ พิมพ์จบบรรทัดที่ ${toThaiDigits(lineIndex + 1)}/${toThaiDigits(
+            activeLines.length
+          )} แล้ว — บันทึกความคืบหน้าอัตโนมัติ`
+        );
+      } else {
+        setTyped(nextVal);
+        finishAndSavePractice(nextCorrect, nextTotal, currentElapsed);
       }
       return;
     }
 
-    if (nextVal.length <= targetText.length + 5) {
+    if (nextVal.length <= targetText.length + 8) {
       setTyped(nextVal);
     }
   };
@@ -334,7 +502,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         </div>
 
-        {/* Concise Section / Checkpoint Picker (never every single line) */}
+        {/* Concise Section / Checkpoint Picker */}
         {(checkpoints.length > 1 || chant.hasDayColors) && (
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -373,7 +541,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             </div>
 
             {pickerStyle === "row" && !chant.hasDayColors ? (
-              <div className="space-y-1.5">
+              <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
                 {checkpoints.map((cp, idx) => {
                   const isSelected =
                     scopeMode === "partial"
@@ -391,7 +559,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                           setLineIndex(cp.startLineIndex);
                         }
                         setTyped("");
-                        setTimeout(() => inputRef.current?.focus(), 30);
+                        setTimeout(() => focusInputSafely(), 30);
                       }}
                       className={`btn-tactile-secondary w-full justify-between px-3 py-2 text-left text-xs ${
                         isSelected ? "btn-tactile-active" : ""
@@ -433,7 +601,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                           setLineIndex(cp.startLineIndex);
                         }
                         setTyped("");
-                        setTimeout(() => inputRef.current?.focus(), 30);
+                        setTimeout(() => focusInputSafely(), 30);
                       }}
                       className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
                         isSelected ? "btn-tactile-active" : ""
@@ -466,7 +634,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
         {/* Secondary Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-hairline pt-3">
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="text-text-muted">
               ลำดับ:{" "}
               <strong className="font-label text-text-primary">
@@ -497,7 +665,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 type="button"
                 onClick={() => {
                   setPeekBlind((p) => !p);
-                  inputRef.current?.focus();
+                  focusInputSafely();
                 }}
                 className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
                   peekBlind ? "btn-tactile-active" : ""
@@ -532,13 +700,31 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             <button
               type="button"
               onClick={() => updateSettings({ showKeyboard: !settings.showKeyboard })}
-              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+              className={`btn-tactile-secondary hidden px-3 py-1.5 text-xs md:inline-flex ${
                 settings.showKeyboard ? "btn-tactile-active" : ""
               }`}
             >
               <Keyboard className="h-3.5 w-3.5" />
               แป้นพิมพ์
             </button>
+
+            {lineIndex > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  finishAndSavePractice(
+                    correctKeystrokes,
+                    totalKeystrokes,
+                    Math.max(1, elapsedSeconds)
+                  )
+                }
+                title="บันทึกผลของบรรทัดที่พิมพ์จบแล้วตอนนี้"
+                className="btn-tactile-primary px-3 py-1.5 text-xs"
+              >
+                <Save className="h-3.5 w-3.5" />
+                บันทึกผลที่พิมพ์แล้ว
+              </button>
+            )}
 
             <button
               type="button"
@@ -551,6 +737,24 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         </div>
       </div>
+
+      {/* Auto-save / Line-complete / Draft-restore Notification Bar */}
+      {(lineSavedNotice || restoredFromDraft) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-status-correct/40 bg-status-correct/10 px-4 py-2.5 text-xs font-bold text-status-correct"
+        >
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>
+              {lineSavedNotice ??
+                `กู้คืนความคืบหน้าที่พิมพ์ไว้แล้ว (ต่อจากบรรทัดที่ ${toThaiDigits(
+                  lineIndex + 1
+                )}/${toThaiDigits(activeLines.length)})`}
+            </span>
+          </span>
+        </div>
+      )}
 
       {/* Progress Bar */}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
@@ -630,7 +834,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         )}
 
-        {/* Word-by-word interlinear typing flow (keeps words intact across lines) */}
+        {/* Word-by-word grapheme-cluster typing flow */}
         <div className="flex flex-wrap items-start gap-x-3 gap-y-4 select-none sm:gap-x-3.5 sm:gap-y-5">
           {wordTokens.map((tok, wIdx) => {
             const hasSpaceAfter = wIdx < wordTokens.length - 1;
@@ -645,44 +849,60 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 className="flex max-w-full flex-col items-start break-words sm:whitespace-nowrap"
               >
                 <div className={`${typingFontClass} ${fontSizeClass} leading-snug tracking-wide`}>
-                  {tok.word.split("").map((char, cIdx) => {
-                    const globalIdx = tok.startIdx + cIdx;
-                    const isTyped = globalIdx < typed.length;
-                    const isCurrent = globalIdx === typed.length;
-                    const isCorrect = isTyped && typed[globalIdx] === char;
-                    const isWrong = isTyped && typed[globalIdx] !== char;
+                  {tok.clusters.map((cluster, cIdx) => {
+                    const cStart = cluster.startIdx;
+                    const cLen = cluster.text.length;
+                    const cEnd = cStart + cLen;
+
+                    const isUntouched = typed.length <= cStart;
+                    const isCompletedRange = typed.length >= cEnd;
+                    const isCurrentCluster = typed.length >= cStart && typed.length < cEnd;
+
+                    const typedSlice = isUntouched
+                      ? ""
+                      : typed.slice(cStart, Math.min(typed.length, cEnd));
+                    const expectedPrefix = cluster.text.slice(0, typedSlice.length);
+
+                    // Strict check: ALL code points including tone marks (่ ้ ๊ ๋) & vowels MUST match.
+                    // An in-progress cluster (e.g. typed "นี" for "นี้") NEVER turns green until tone mark matches too.
+                    const isPrefixValid = typedSlice === expectedPrefix;
+                    const isExactMatch = isCompletedRange && typedSlice === cluster.text;
+                    const isClusterWrong = !isUntouched && !isPrefixValid;
 
                     const isHiddenInBlind =
-                      subMode === "blind" && !peekBlind && !isTyped;
+                      subMode === "blind" && !peekBlind && !isCompletedRange;
 
                     return (
                       <span
                         key={cIdx}
-                        className={`relative ${
-                          isCorrect
+                        className={`relative inline-block ${
+                          isExactMatch
                             ? "text-status-correct"
-                            : isWrong
-                              ? "rounded-xs bg-status-error-bg text-status-error underline decoration-status-error"
-                              : isCurrent
+                            : isClusterWrong
+                              ? "rounded-xs bg-status-error-bg text-status-error underline decoration-status-error decoration-2"
+                              : isCurrentCluster
                                 ? "rounded-xs bg-bg-highlight text-text-primary"
                                 : "text-text-muted/70"
                         }`}
                       >
-                        {isCurrent && (
+                        {isCurrentCluster && (
                           <span
                             aria-hidden="true"
                             className="animate-zen-cursor absolute -bottom-0.5 left-0 right-0 h-0.5"
                             style={{ backgroundColor: dayAccent ?? "var(--gold-accent)" }}
                           />
                         )}
-                        {isHiddenInBlind ? "•" : isWrong ? typed[globalIdx] : char}
+                        {isHiddenInBlind ? "•" : cluster.text}
                       </span>
                     );
                   })}
+
                   {hasSpaceAfter && (
                     <span
                       className={`relative inline-block w-2 ${
-                        isSpaceWrong ? "bg-status-error-bg" : ""
+                        isSpaceWrong
+                          ? "rounded-xs bg-status-error-bg underline decoration-status-error"
+                          : ""
                       }`}
                     >
                       {isSpaceCurrent && (
@@ -711,7 +931,30 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               </div>
             );
           })}
+
+          {/* Show any trailing extra characters typed beyond end of line */}
+          {typed.length > targetText.length && (
+            <span
+              className={`${typingFontClass} ${fontSizeClass} rounded-md bg-status-error-bg px-1.5 text-status-error underline decoration-status-error`}
+            >
+              +{typed.slice(targetText.length)}
+            </span>
+          )}
         </div>
+
+        {/* Clear Real-Time Error Guard Banner (never silent on missing tone marks or end-of-line typos) */}
+        {firstMismatch && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-status-error/40 bg-status-error-bg px-3.5 py-2.5 text-xs font-bold text-status-error">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="text-balance-thai">
+              {typed.length >= targetText.length
+                ? "พิมพ์ครบความยาวบรรทัดแล้ว แต่ยังมีจุดไม่ตรง จึงยังไม่บันทึกจบบรรทัด — "
+                : "พบจุดไม่ตรง (รวมสระ/วรรณยุกต์): "}
+              ต้องพิมพ์ “{formatMismatchChar(firstMismatch.expected)}” แต่ระบบได้รับ “
+              {formatMismatchChar(firstMismatch.actual)}” (กด Backspace เพื่อแก้ไข)
+            </span>
+          </div>
+        )}
 
         {/* Sentence Translation & Note */}
         {(showSentenceTranslation || currentLine?.note) && (

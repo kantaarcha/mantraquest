@@ -93,3 +93,47 @@ export function getTodayDateString(): string {
   const now = new Date();
   return now.toISOString().slice(0, 10);
 }
+
+const TYPING_DRAFT_PREFIX = "mantraquest_typing_draft_v1::";
+
+export interface TypingDraft {
+  lineIndex: number;
+  elapsedSeconds: number;
+  totalKeystrokes: number;
+  correctKeystrokes: number;
+  mistypedChars: Record<string, number>;
+  updatedAt: string;
+}
+
+export function loadTypingDraft(draftKey: string): TypingDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(TYPING_DRAFT_PREFIX + draftKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TypingDraft;
+    if (typeof parsed.lineIndex !== "number" || parsed.lineIndex < 0) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTypingDraft(draftKey: string, draft: TypingDraft): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(TYPING_DRAFT_PREFIX + draftKey, JSON.stringify(draft));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearTypingDraft(draftKey: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(TYPING_DRAFT_PREFIX + draftKey);
+  } catch {
+    // ignore storage errors
+  }
+}
