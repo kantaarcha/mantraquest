@@ -153,7 +153,7 @@ export default function HomePage() {
                 onClick={() => setIsSettingsOpen(true)}
                 className="btn-tactile-secondary w-full px-3 py-2 text-xs sm:w-auto sm:py-1.5"
               >
-                สลับคำอ่านไทย / บาลี
+                เปิดการตั้งค่า (คำอ่าน / บาลี)
               </button>
 
               <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center">

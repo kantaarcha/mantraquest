@@ -24,7 +24,7 @@ function PracticeContent() {
         : "typing";
 
   const [mode, setMode] = useState<PracticeMode>(initialMode);
-  const { settings, updateSettings } = useApp();
+  const { settings } = useApp();
 
   const chant = getChantBySlug(params.slug);
 
@@ -96,30 +96,8 @@ function PracticeContent() {
           )}
         </div>
 
-        {/* Mode & Script Tactile Controls */}
-        <div className="flex w-full flex-col gap-2 lg:w-auto lg:items-end">
-          {/* Script Mode Switch */}
-          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:items-center">
-            <button
-              type="button"
-              onClick={() => updateSettings({ scriptMode: "thai" })}
-              className={`btn-tactile-secondary px-3 py-2 text-xs ${
-                settings.scriptMode === "thai" ? "btn-tactile-active" : ""
-              }`}
-            >
-              คำอ่านไทย
-            </button>
-            <button
-              type="button"
-              onClick={() => updateSettings({ scriptMode: "pali" })}
-              className={`btn-tactile-secondary px-3 py-2 text-xs ${
-                settings.scriptMode === "pali" ? "btn-tactile-active" : ""
-              }`}
-            >
-              บาลี (พินทุ)
-            </button>
-          </div>
-
+        {/* Mode Tactile Controls (Thai/Pali script toggle lives in Settings) */}
+        <div className="w-full lg:w-auto">
           {/* 3 Functional Tabs */}
           <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
             <button

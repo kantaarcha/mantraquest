@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
             <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๘.๕
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๙
             </div>
           </footer>
           <Suspense fallback={null}>
