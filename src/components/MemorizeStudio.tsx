@@ -89,7 +89,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                 setClozeLevel(lvl);
                 setRevealedKeys({});
               }}
-              className={`rounded-lg px-2.5 py-1 font-[family-name:var(--font-jakarta)] text-xs font-medium transition-colors ${
+              className={`rounded-lg px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-medium transition-colors ${
                 clozeLevel === lvl
                   ? "bg-gold-accent text-white dark:text-[#141210]"
                   : "border border-border-hairline bg-bg-primary text-text-secondary hover:text-text-primary"
@@ -147,7 +147,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
         <div className="mb-4 flex items-center justify-between text-xs text-text-muted">
           <span>คลิกที่ช่องว่างสีทองเพื่อเปิดดูคำตอบทีละคำ</span>
           {chunkMode && (
-            <span className="font-[family-name:var(--font-jakarta)] font-semibold text-gold-accent">
+            <span className="font-[family-name:var(--font-google-sans)] font-semibold text-gold-accent">
               ท่อนที่ {chunkIndex + 1} / {chant.lines.length}
             </span>
           )}

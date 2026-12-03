@@ -108,7 +108,7 @@ export default function LibraryPage() {
                     {chant.estimatedMinutes} นาที
                   </span>
                   {chantProg && chantProg.bestWpm > 0 && (
-                    <span className="font-[family-name:var(--font-jakarta)] text-gold-accent">
+                    <span className="font-[family-name:var(--font-google-sans)] text-gold-accent">
                       Best: {chantProg.bestWpm} WPM ({chantProg.bestAccuracy}%)
                     </span>
                   )}

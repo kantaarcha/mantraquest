@@ -1,25 +1,25 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Sarabun, Thasadith } from "next/font/google";
+import { Google_Sans, Sarabun, Thasadith } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
 import { SettingsModal } from "@/components/SettingsModal";
 
+const googleSans = Google_Sans({
+  weight: ["500", "600", "700"],
+  subsets: ["thai", "latin"],
+  variable: "--font-google-sans",
+});
+
 const thasadith = Thasadith({
-  weight: ["400", "700"],
+  weight: ["700"],
   subsets: ["thai", "latin"],
   variable: "--font-thasadith",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-});
-
 const sarabun = Sarabun({
-  weight: ["400", "500", "600"],
+  weight: ["500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-sarabun",
 });
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="th"
       suppressHydrationWarning
-      className={`${thasadith.variable} ${plusJakarta.variable} ${sarabun.variable} h-full antialiased`}
+      className={`${googleSans.variable} ${thasadith.variable} ${sarabun.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bg-primary text-text-primary">
         <AppProvider>

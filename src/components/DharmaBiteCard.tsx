@@ -56,19 +56,19 @@ export function DharmaBiteCard({
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border-hairline bg-bg-primary p-3.5">
             <div className="text-xs text-text-muted">ความเร็ว (WPM)</div>
-            <div className="mt-1 font-[family-name:var(--font-jakarta)] text-2xl font-bold text-gold-accent">
+            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-gold-accent">
               {wpm ?? 0}
             </div>
           </div>
           <div className="rounded-xl border border-border-hairline bg-bg-primary p-3.5">
             <div className="text-xs text-text-muted">ความแม่นยำ</div>
-            <div className="mt-1 font-[family-name:var(--font-jakarta)] text-2xl font-bold text-text-primary">
+            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-text-primary">
               {accuracy ?? 100}%
             </div>
           </div>
           <div className="col-span-2 rounded-xl border border-border-hairline bg-bg-primary p-3.5 sm:col-span-1">
             <div className="text-xs text-text-muted">เวลาที่ใช้</div>
-            <div className="mt-1 font-[family-name:var(--font-jakarta)] text-2xl font-bold text-text-primary">
+            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-text-primary">
               {elapsedSeconds ?? 0}s
             </div>
           </div>

@@ -140,8 +140,8 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const nextChar = targetText[typed.length] ?? "";
   const typingFontClass =
     settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)]"
-      : "font-[family-name:var(--font-thasadith)]";
+      ? "font-[family-name:var(--font-sarabun)] font-medium"
+      : "font-[family-name:var(--font-thasadith)] font-bold";
 
   if (completed) {
     return (
@@ -193,7 +193,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         <div className="flex items-center gap-4 text-xs">
           <span className="text-text-muted">
             ท่อนที่{" "}
-            <strong className="font-[family-name:var(--font-jakarta)] text-text-primary">
+            <strong className="font-[family-name:var(--font-google-sans)] text-text-primary">
               {lineIndex + 1}/{chant.lines.length}
             </strong>
           </span>
@@ -201,13 +201,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             <>
               <span className="text-text-muted">
                 WPM:{" "}
-                <strong className="font-[family-name:var(--font-jakarta)] text-gold-accent">
+                <strong className="font-[family-name:var(--font-google-sans)] text-gold-accent">
                   {currentWpm}
                 </strong>
               </span>
               <span className="text-text-muted">
                 แม่นยำ:{" "}
-                <strong className="font-[family-name:var(--font-jakarta)] text-text-primary">
+                <strong className="font-[family-name:var(--font-google-sans)] text-text-primary">
                   {currentAccuracy}%
                 </strong>
               </span>

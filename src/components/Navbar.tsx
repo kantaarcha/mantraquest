@@ -49,7 +49,7 @@ export function Navbar() {
             </svg>
           </span>
           <div className="flex flex-col">
-            <span className="font-[family-name:var(--font-jakarta)] text-base font-semibold tracking-tight">
+            <span className="font-[family-name:var(--font-google-sans)] text-base font-semibold tracking-tight">
               MantraQuest
             </span>
             <span className="hidden text-[11px] leading-none text-text-muted sm:block">

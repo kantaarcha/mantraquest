@@ -66,9 +66,9 @@
   --color-status-error: var(--status-error);
   --color-status-error-bg: var(--status-error-bg);
 
-  --font-sans: var(--font-thasadith), var(--font-jakarta), sans-serif;
-  --font-latin: var(--font-jakarta), sans-serif;
-  --font-typing-sarabun: var(--font-sarabun), var(--font-jakarta), sans-serif;
+  --font-sans: var(--font-google-sans), sans-serif;
+  --font-display: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  --font-typing-sarabun: var(--font-sarabun), var(--font-google-sans), sans-serif;
 }
 
 html {
@@ -78,8 +78,21 @@ html {
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: var(--font-thasadith), var(--font-jakarta), sans-serif;
+  font-family: var(--font-google-sans), sans-serif;
+  font-weight: 500;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-weight: 700;
+}
+
+label {
+  font-family: var(--font-google-sans), sans-serif;
+  font-weight: 700;
 }
 
 /* Subtle cursor blink for typing studio */

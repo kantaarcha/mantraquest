@@ -35,7 +35,7 @@ export default function GuidePage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft text-2xl font-bold text-gold-accent">
                   {item.char === "ฺ" || item.char === "ํ" ? `อ${item.char}` : item.char}
                 </span>
-                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-[family-name:var(--font-jakarta)] text-xs font-medium text-text-primary">
+                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-medium text-text-primary">
                   {item.keyHint}
                 </span>
               </div>

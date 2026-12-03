@@ -142,7 +142,7 @@ export default function HomePage() {
 
             <div className="mt-4 space-y-4">
               <div>
-                <div className="font-[family-name:var(--font-jakarta)] text-3xl font-bold text-gold-accent">
+                <div className="font-[family-name:var(--font-google-sans)] text-3xl font-bold text-gold-accent">
                   {mounted ? progress.streakDays : 0}{" "}
                   <span className="font-sans text-sm font-normal text-text-secondary">
                     วันต่อเนื่อง
@@ -153,13 +153,13 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-3 border-t border-border-hairline pt-4">
                 <div>
                   <div className="text-xs text-text-muted">บทที่ฝึกแล้ว</div>
-                  <div className="mt-0.5 font-[family-name:var(--font-jakarta)] text-xl font-bold text-text-primary">
+                  <div className="mt-0.5 font-[family-name:var(--font-google-sans)] text-xl font-bold text-text-primary">
                     {mounted ? completedChantsCount : 0}/{CHANTS.length}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-text-muted">รอบที่ฝึกจบ</div>
-                  <div className="mt-0.5 font-[family-name:var(--font-jakarta)] text-xl font-bold text-text-primary">
+                  <div className="mt-0.5 font-[family-name:var(--font-google-sans)] text-xl font-bold text-text-primary">
                     {mounted ? totalSessions : 0}
                   </div>
                 </div>
