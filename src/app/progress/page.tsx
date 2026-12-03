@@ -1,15 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Flame, Keyboard, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, Flame, Keyboard, Sparkles, UserCheck } from "lucide-react";
 import { CHANTS } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { ACHIEVEMENT_BADGES, AchievementBadge } from "@/lib/achievements";
+
+const BADGE_CATEGORIES: ("ทั้งหมด" | AchievementBadge["category"])[] = [
+  "ทั้งหมด",
+  "เริ่มต้น",
+  "สม่ำเสมอ",
+  "คลังบทสวด",
+  "ทักษะ",
+];
 
 export default function ProgressPage() {
-  const { progress, mounted } = useApp();
+  const { progress, profile, mounted } = useApp();
+  const [badgeCategory, setBadgeCategory] = useState<
+    "ทั้งหมด" | AchievementBadge["category"]
+  >("ทั้งหมด");
 
   const entries = Object.entries(progress.chants);
   const completedCount = entries.filter(
@@ -26,54 +38,51 @@ export default function ProgressPage() {
     0
   );
 
-  const badges = [
-    {
-      id: "first-step",
-      title: "ผู้เริ่มต้นแห่งสติ",
-      desc: "ฝึกพิมพ์หรือท่องจำจบอย่างน้อย ๑ บท",
-      unlocked: mounted && completedCount >= 1,
-    },
-    {
-      id: "ceremony-ready",
-      title: "พร้อมร่วมพิธีสงฆ์",
-      desc: "ฝึกบทสวด\u200Bตาม\u200Bพระครบอย่างน้อย ๓ บท",
-      unlocked:
-        mounted &&
-        [
-          "arathana-sila",
-          "arathana-dhamma",
-          "arathana-paritta",
-          "sanghadana",
-          "kruat-nam",
-        ].filter(
-          (slug) =>
-            (progress.chants[slug]?.completedTyping ?? 0) > 0 ||
-            (progress.chants[slug]?.completedMemorize ?? 0) > 0
-        ).length >= 3,
-    },
-    {
-      id: "streak-3",
-      title: "ความเพียรต่อเนื่อง ๓ วัน",
-      desc: "เข้ามาฝึกสวดต่อเนื่อง ๓ วันติดกัน",
-      unlocked: mounted && progress.streakDays >= 3,
-    },
-    {
-      id: "master-5",
-      title: "ผู้ทรงจำบทสวด",
-      desc: "ฝึกบทสวดครบ ๕ บทขึ้นไป",
-      unlocked: mounted && completedCount >= 5,
-    },
-  ];
+  const badgeStatuses = useMemo(() => {
+    return ACHIEVEMENT_BADGES.map((badge) => ({
+      ...badge,
+      unlocked: mounted && badge.checkUnlocked(progress),
+    }));
+  }, [progress, mounted]);
+
+  const unlockedCount = badgeStatuses.filter((b) => b.unlocked).length;
+  const totalPoints = badgeStatuses
+    .filter((b) => b.unlocked)
+    .reduce((sum, b) => sum + b.rewardPoint, 0);
+
+  const filteredBadges =
+    badgeCategory === "ทั้งหมด"
+      ? badgeStatuses
+      : badgeStatuses.filter((b) => b.category === badgeCategory);
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
-          สถิติและความคืบหน้า
-        </h1>
-        <p className="text-sm text-text-secondary">
-          ติดตามความสม่ำเสมอ ความเร็วในการพิมพ์ และป้ายความสำเร็จของคุณ (บันทึกไว้ในเครื่องอัตโนมัติ)
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
+            สถิติและความคืบหน้า
+          </h1>
+          <p className="text-balance-thai text-sm text-text-secondary">
+            ติดตามความสม่ำเสมอ ความเร็วในการพิมพ์ แต้มสติ และป้ายความสำเร็จของคุณ (บันทึกไว้ในเครื่องอัตโนมัติ)
+          </p>
+        </div>
+
+        {mounted && profile && (
+          <div className="flex items-center gap-3 rounded-2xl border border-gold-accent/40 bg-gold-soft px-4 py-2.5">
+            <UserCheck className="h-5 w-5 text-gold-accent" />
+            <div className="text-xs">
+              <div className="font-bold text-text-primary">
+                คุณ{profile.firstName} {profile.lastName}
+              </div>
+              <Link
+                href="/welcome"
+                className="font-bold text-gold-accent hover:underline"
+              >
+                เปลี่ยนชื่อ–นามสกุล
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Summary Cards */}
@@ -112,46 +121,86 @@ export default function ProgressPage() {
         <div className="card-surface p-5">
           <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Sparkles className="h-4 w-4 text-gold-accent" />
-            รอบฝึกทั้งหมด
+            แต้มสติ • รอบฝึก
           </label>
-          <div className="mt-2 font-label text-3xl font-bold text-text-primary">
-            {toThaiDigits(mounted ? totalTyping + totalMemorize : 0)}
+          <div className="mt-2 flex items-baseline gap-2 font-label text-2xl font-bold text-gold-accent sm:text-3xl">
+            <span>{toThaiDigits(mounted ? totalPoints : 0)}</span>
+            <span className="text-xs text-text-muted">
+              ({toThaiDigits(mounted ? totalTyping + totalMemorize : 0)} รอบ)
+            </span>
           </div>
         </div>
       </div>
 
       {/* Badges */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-base font-bold text-text-primary">
-          <Award className="h-4 w-4 text-gold-accent" />
-          <h2>ป้ายความสำเร็จ (Quests)</h2>
+      <section id="badges" className="space-y-4 scroll-mt-20">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-base font-bold text-text-primary">
+            <Award className="h-5 w-5 text-gold-accent" />
+            <h2>
+              ป้ายความสำเร็จ (ปลดล็อกแล้ว {toThaiDigits(unlockedCount)} /{" "}
+              {toThaiDigits(badgeStatuses.length)})
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {BADGE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setBadgeCategory(cat)}
+                className={`btn-tactile-secondary px-3 py-1 text-xs ${
+                  badgeCategory === cat ? "btn-tactile-active" : ""
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {badges.map((b) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredBadges.map((b) => (
             <div
               key={b.id}
-              className={`rounded-2xl border p-5 transition-colors ${
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
                 b.unlocked
-                  ? "border-gold-accent/50 bg-gold-soft"
+                  ? "border-gold-accent/55 bg-gold-soft"
                   : "border-border-hairline bg-bg-surface opacity-75"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-text-primary">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-bg-primary px-2 py-0.5 text-[11px] font-bold text-text-muted">
+                    {b.category}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-label text-[11px] ${
+                      b.unlocked
+                        ? "bg-gold-accent text-white dark:text-[#141210]"
+                        : "bg-bg-subtle text-text-muted"
+                    }`}
+                  >
+                    {b.unlocked ? "ปลดล็อกแล้ว" : "ยังไม่ปลดล็อก"}
+                  </span>
+                </div>
+
+                <h3 className="mt-2.5 text-base font-bold text-text-primary">
                   {b.title}
                 </h3>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 font-label text-[11px] ${
-                    b.unlocked
-                      ? "bg-gold-accent text-white dark:text-[#141210]"
-                      : "bg-bg-subtle text-text-muted"
-                  }`}
-                >
-                  {b.unlocked ? "ปลดล็อกแล้ว" : "ยังไม่ปลดล็อก"}
+                <p className="mt-1 text-xs leading-relaxed text-text-secondary text-balance-thai">
+                  {b.desc}
+                </p>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-border-hairline/60 pt-2.5 text-[11px] font-bold">
+                <span className="text-gold-accent">
+                  รางวัล +{toThaiDigits(b.rewardPoint)} แต้มสติ
+                </span>
+                <span className="text-text-muted">
+                  {b.unlocked ? "ได้รับแล้ว" : "รอปลดล็อก"}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-text-secondary">{b.desc}</p>
             </div>
           ))}
         </div>
@@ -160,7 +209,7 @@ export default function ProgressPage() {
       {/* Per-Chant Table */}
       <section className="space-y-4">
         <h2 className="text-base font-bold text-text-primary">
-          รายละเอียดรายบทสวด
+          รายละเอียดรายบทสวด ({toThaiDigits(CHANTS.length)} บท)
         </h2>
         <div className="card-surface overflow-x-auto">
           <table className="w-full text-left text-sm">

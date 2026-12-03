@@ -1,16 +1,28 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { PracticeMode, UserProgress, UserSettings } from "@/types/chant";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  PracticeMode,
+  UserProfile,
+  UserProgress,
+  UserSettings,
+} from "@/types/chant";
 import {
   DEFAULT_PROGRESS,
   DEFAULT_SETTINGS,
   getTodayDateString,
+  loadProfile,
   loadProgress,
   loadSettings,
+  saveProfile,
   saveProgress,
   saveSettings,
 } from "@/lib/storage";
+import {
+  ACHIEVEMENT_BADGES,
+  AchievementBadge,
+  evaluateUnlockedBadgeIds,
+} from "@/lib/achievements";
 
 interface AppContextValue {
   settings: UserSettings;
@@ -24,6 +36,10 @@ interface AppContextValue {
     wpm?: number;
     accuracy?: number;
   }) => void;
+  profile: UserProfile | null;
+  updateProfile: (profile: UserProfile) => void;
+  recentUnlockedBadges: AchievementBadge[];
+  dismissAchievementToast: (badgeId: string) => void;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
   mounted: boolean;
@@ -34,14 +50,35 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [progress, setProgress] = useState<UserProgress>(DEFAULT_PROGRESS);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [recentUnlockedBadges, setRecentUnlockedBadges] = useState<
+    AchievementBadge[]
+  >([]);
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  const unlockedBaselineRef = useRef<Set<string>>(new Set());
+  const baselineReadyRef = useRef(false);
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      setSettings(loadSettings());
-      setProgress(loadProgress());
+      const loadedSettings = loadSettings();
+      const loadedProgress = loadProgress();
+      const evaluated = evaluateUnlockedBadgeIds(loadedProgress);
+      const syncedProgress: UserProgress = {
+        ...loadedProgress,
+        unlockedBadges: evaluated,
+      };
+      if (evaluated.length !== (loadedProgress.unlockedBadges?.length ?? 0)) {
+        saveProgress(syncedProgress);
+      }
+      unlockedBaselineRef.current = new Set(evaluated);
+      baselineReadyRef.current = true;
+
+      setSettings(loadedSettings);
+      setProgress(syncedProgress);
+      setProfile(loadProfile());
       setMounted(true);
     }, 0);
     return () => clearTimeout(timer);
@@ -76,12 +113,59 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [settings.theme, mounted]);
 
+  // Watch for newly unlocked achievements after initial hydration
+  useEffect(() => {
+    if (!mounted || !baselineReadyRef.current) return;
+    const currentUnlockedIds = evaluateUnlockedBadgeIds(progress);
+    const newlyUnlocked = ACHIEVEMENT_BADGES.filter(
+      (b) =>
+        currentUnlockedIds.includes(b.id) &&
+        !unlockedBaselineRef.current.has(b.id)
+    );
+
+    if (newlyUnlocked.length > 0) {
+      for (const b of newlyUnlocked) {
+        unlockedBaselineRef.current.add(b.id);
+      }
+      const nextProgress: UserProgress = {
+        ...progress,
+        unlockedBadges: currentUnlockedIds,
+      };
+      saveProgress(nextProgress);
+      const toastTimer = setTimeout(() => {
+        setProgress(nextProgress);
+        setRecentUnlockedBadges((prev) => {
+          const existingIds = new Set(prev.map((x) => x.id));
+          return [
+            ...prev,
+            ...newlyUnlocked.filter((b) => !existingIds.has(b.id)),
+          ];
+        });
+      }, 150);
+      return () => clearTimeout(toastTimer);
+    }
+  }, [progress, mounted]);
+
   const updateSettings = (patch: Partial<UserSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
       return next;
     });
+  };
+
+  const updateProfile = (nextProfile: UserProfile) => {
+    const cleaned: UserProfile = {
+      firstName: nextProfile.firstName.trim(),
+      lastName: nextProfile.lastName.trim(),
+      createdAt: nextProfile.createdAt ?? new Date().toISOString(),
+    };
+    saveProfile(cleaned);
+    setProfile(cleaned);
+  };
+
+  const dismissAchievementToast = (badgeId: string) => {
+    setRecentUnlockedBadges((prev) => prev.filter((b) => b.id !== badgeId));
   };
 
   const toggleTheme = () => {
@@ -112,12 +196,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const updatedChant = {
         ...existing,
         completedTyping:
-          mode === "typing" ? existing.completedTyping + 1 : existing.completedTyping,
+          mode === "typing"
+            ? existing.completedTyping + 1
+            : existing.completedTyping,
         completedMemorize:
           mode === "memorize"
             ? existing.completedMemorize + 1
             : existing.completedMemorize,
-        bestWpm: mode === "typing" ? Math.max(existing.bestWpm, wpm) : existing.bestWpm,
+        bestWpm:
+          mode === "typing" ? Math.max(existing.bestWpm, wpm) : existing.bestWpm,
         bestAccuracy:
           mode === "typing"
             ? Math.max(existing.bestAccuracy, accuracy)
@@ -144,6 +231,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev.chants,
           [slug]: updatedChant,
         },
+        unlockedBadges: prev.unlockedBadges ?? [],
       };
       saveProgress(next);
       return next;
@@ -159,6 +247,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toggleTheme,
         progress,
         recordPractice,
+        profile,
+        updateProfile,
+        recentUnlockedBadges,
+        dismissAchievementToast,
         isSettingsOpen,
         setIsSettingsOpen,
         mounted,

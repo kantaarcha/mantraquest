@@ -17,6 +17,7 @@ export type ChantCategory =
   | "beginner"
   | "tri-ratana"
   | "ceremony"
+  | "sutta"
   | "katha"
   | "belief"
   | "metta";
@@ -85,6 +86,12 @@ export interface UserSettings {
   fontSize: FontSizeOption;
 }
 
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  createdAt?: string;
+}
+
 export interface ChantProgress {
   completedTyping: number;
   completedMemorize: number;
@@ -97,4 +104,5 @@ export interface UserProgress {
   streakDays: number;
   lastActiveDate: string | null;
   chants: Record<string, ChantProgress>;
+  unlockedBadges?: string[];
 }

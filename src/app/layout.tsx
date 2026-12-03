@@ -1,10 +1,12 @@
 import React, { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Sarabun, Thasadith } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { Navbar } from "@/components/Navbar";
 import { SettingsModal } from "@/components/SettingsModal";
+import { AchievementToast } from "@/components/AchievementToast";
+import { WelcomeGate } from "@/components/WelcomeGate";
 
 const thasadith = Thasadith({
   weight: ["700"],
@@ -18,10 +20,34 @@ const sarabun = Sarabun({
   variable: "--font-sarabun",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9f6ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#141210" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "MantraQuests (มนตราเควส) — ฝึกพิมพ์และท่องบทสวดทางพระพุทธศาสนา",
   description:
-    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย–บาลี ท่องจำบทสวดมนต์ พิธีสงฆ์ คาถาสำคัญ และคำแปลศัพท์ทีละคำ",
+    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย–บาลี ท่องจำบทสวดมนต์ พระสูตร พิธีสงฆ์ คาถาสำคัญ และคำแปลศัพท์ทีละคำ",
+  applicationName: "MantraQuests",
+  appleWebApp: {
+    capable: true,
+    title: "MantraQuests",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -40,15 +66,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <Navbar />
           </Suspense>
-          <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+          <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
             {children}
           </main>
           <footer className="border-t border-border-hairline bg-bg-surface/60 py-6 text-center text-xs text-text-muted">
             <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๖
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๑.๗
             </div>
           </footer>
           <SettingsModal />
+          <AchievementToast />
+          <Suspense fallback={null}>
+            <WelcomeGate />
+          </Suspense>
         </AppProvider>
       </body>
     </html>

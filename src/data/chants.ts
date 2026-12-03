@@ -2,6 +2,7 @@ import { Chant } from "@/types/chant";
 import { BEGINNER_CHANTS } from "./chants/beginner";
 import { TRI_RATANA_CHANTS } from "./chants/tri-ratana";
 import { CEREMONY_CHANTS } from "./chants/ceremony";
+import { SUTTA_CHANTS } from "./chants/sutta";
 import { KATHA_CHANTS } from "./chants/katha";
 import { BELIEF_CHANTS } from "./chants/belief";
 
@@ -9,6 +10,7 @@ export const CHANTS: Chant[] = [
   ...BEGINNER_CHANTS,
   ...TRI_RATANA_CHANTS,
   ...CEREMONY_CHANTS,
+  ...SUTTA_CHANTS,
   ...KATHA_CHANTS,
   ...BELIEF_CHANTS,
 ];

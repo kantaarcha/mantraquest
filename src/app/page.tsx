@@ -59,7 +59,7 @@ function padTwo(n: number): string {
 }
 
 export default function HomePage() {
-  const { settings, progress, mounted, setIsSettingsOpen } = useApp();
+  const { settings, progress, profile, mounted, setIsSettingsOpen } = useApp();
 
   const [dailyIndex, setDailyIndex] = React.useState(0);
   const [proverbIndex, setProverbIndex] = React.useState(0);
@@ -100,9 +100,14 @@ export default function HomePage() {
       ? dailyChant.lines[0].pali
       : dailyChant.lines[0].thai;
 
-  const greetingText = nowDate
+  const baseGreeting = nowDate
     ? getGreetingByHour(nowDate.getHours())
     : "สวัสดีผู้ใฝ่ธรรม";
+
+  const greetingText =
+    mounted && profile?.firstName
+      ? `${baseGreeting} คุณ${profile.firstName} ${profile.lastName}`
+      : baseGreeting;
 
   const formattedThaiDate = nowDate
     ? `${THAI_DAYS[nowDate.getDay()]}ที่ ${toThaiDigits(nowDate.getDate())} ${
@@ -121,79 +126,9 @@ export default function HomePage() {
       <GoldFlakesBackground />
 
       <div className="relative z-10 space-y-8">
-        {/* Device Greeting, Date/Time & Daily Buddhist Proverb */}
-        <section className="card-surface overflow-hidden border-gold-accent/35 p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">
-                <Sun className="h-3.5 w-3.5" />
-                <span>{greetingText} • ยินดีต้อนรับสู่ MantraQuests</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-text-primary">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4 text-gold-accent" />
-                  <span>{formattedThaiDate}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-gold-accent">
-                  <Clock className="h-4 w-4" />
-                  <span>{formattedThaiTime}</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setProverbIndex((prev) => (prev + 1) % BUDDHIST_PROVERBS.length)
-                }
-                className="btn-tactile-secondary px-3 py-1.5 text-xs"
-                title="สุ่มเปลี่ยนพุทธสุภาษิต"
-              >
-                <RefreshCw className="h-3.5 w-3.5 text-gold-accent" />
-                เปลี่ยนพุทธสุภาษิต
-              </button>
-              <Link
-                href="/proverbs"
-                className="btn-tactile-secondary px-3 py-1.5 text-xs"
-              >
-                <BookMarked className="h-3.5 w-3.5 text-gold-accent" />
-                คลังพุทธสุภาษิต (๒๐ บท)
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-4 rounded-xl border border-border-hairline bg-bg-primary/90 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-muted">
-              <span className="text-gold-accent">
-                พุทธสุภาษิตประจำวัน (บทที่ {toThaiDigits(activeProverb.order)} / ๒๐)
-              </span>
-              <span className="rounded-md border border-border-hairline bg-bg-surface px-2 py-0.5 text-text-primary">
-                ที่มา: {activeProverb.reference}
-              </span>
-            </div>
-            <p className="text-balance-thai mt-2 text-lg font-bold text-text-primary sm:text-xl">
-              “
-              {settings.scriptMode === "pali"
-                ? activeProverb.pali
-                : activeProverb.thai}
-              ”
-            </p>
-            <p className="text-balance-thai mt-1 text-sm text-gold-accent">
-              แปล: {activeProverb.meaning}
-            </p>
-          </div>
-        </section>
-
         {/* Hero Section */}
         <section className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-hairline bg-bg-surface/90 px-3.5 py-1 font-label text-xs text-text-secondary">
-              <span className="h-2 w-2 rounded-full bg-gold-accent" />
-              <span>MantraQuests (มนตราเควส) • ฝึกสติผ่านบทสวดมนต์</span>
-            </div>
-
             <h1 className="text-balance-thai max-w-2xl text-3xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
               ฝึกพิมพ์อย่างมีสติ{" "}
               <span className="text-gold-accent">ซึมซับคำสอน</span>{" "}
@@ -201,9 +136,9 @@ export default function HomePage() {
             </h1>
 
             <p className="text-balance-thai max-w-xl text-base leading-relaxed text-text-secondary">
-              ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา ชัยมงคลคาถาฉบับเต็ม{" "}
-              พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ชินบัญชร ๑๕ บท ยันต์เกราะเพชร และท้าวเวสสุวรรณ{" "}
-              พร้อมคำแปลใต้แต่ละคำแบบ ๑ ต่อ ๑
+              ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา บทถวายพรพระ
+              ธัมมจักกัปปวัตตนสูตร อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ{" "}
+              ป้องกันภัย ๑๐ ทิศ อิติปิโส นพเคราะห์ และคำแปลศัพท์ใต้แต่ละคำ
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -241,6 +176,82 @@ export default function HomePage() {
               alt="MantraQuests ดอกบัวสีทอง"
               className="h-40 w-40 object-contain drop-shadow-sm"
             />
+          </div>
+        </section>
+
+        {/* Device Greeting, Date/Time & Daily Buddhist Proverb (Below Hero) */}
+        <section className="card-surface overflow-hidden border-gold-accent/35 p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>{greetingText} • ยินดีต้อนรับสู่ MantraQuests</span>
+                </div>
+                {mounted && profile && (
+                  <Link
+                    href="/welcome"
+                    className="text-xs font-bold text-text-muted underline-offset-2 hover:text-gold-accent hover:underline"
+                  >
+                    แก้ไขชื่อ
+                  </Link>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm text-text-primary">
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-4 w-4 text-gold-accent" />
+                  <span>{formattedThaiDate}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-gold-accent">
+                  <Clock className="h-4 w-4" />
+                  <span>{formattedThaiTime}</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setProverbIndex((prev) => (prev + 1) % BUDDHIST_PROVERBS.length)
+                }
+                className="btn-tactile-secondary px-3 py-1.5 text-xs"
+                title="สุ่มเปลี่ยนพุทธสุภาษิต"
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-gold-accent" />
+                เปลี่ยนพุทธสุภาษิต
+              </button>
+              <Link
+                href="/proverbs"
+                className="btn-tactile-secondary px-3 py-1.5 text-xs"
+              >
+                <BookMarked className="h-3.5 w-3.5 text-gold-accent" />
+                คลังพุทธสุภาษิต ({toThaiDigits(BUDDHIST_PROVERBS.length)} บท)
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-border-hairline bg-bg-primary/90 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-muted">
+              <span className="text-gold-accent">
+                พุทธสุภาษิตประจำวัน (บทที่ {toThaiDigits(activeProverb.order)} /{" "}
+                {toThaiDigits(BUDDHIST_PROVERBS.length)})
+              </span>
+              <span className="rounded-md border border-border-hairline bg-bg-surface px-2 py-0.5 text-text-primary">
+                ที่มา: {activeProverb.reference}
+              </span>
+            </div>
+            <p className="text-balance-thai mt-2 text-lg font-bold text-text-primary sm:text-xl">
+              “
+              {settings.scriptMode === "pali"
+                ? activeProverb.pali
+                : activeProverb.thai}
+              ”
+            </p>
+            <p className="text-balance-thai mt-1 text-sm text-gold-accent">
+              แปล: {activeProverb.meaning}
+            </p>
           </div>
         </section>
 
@@ -421,10 +432,10 @@ export default function HomePage() {
             <div>
               <Keyboard className="h-5 w-5 text-gold-accent" />
               <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
-                ชัยมงคลคาถา (บทยาก)
+                บทถวายพรพระ (ครบชุด)
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                ชุดใหญ่ครบสมบูรณ์: นะโม ไตรสรณคมน์ อิติปิโส ๓ ห้อง พาหุง และมหากาฯ
+                ชุดใหญ่ครบสมบูรณ์: นะโม ไตรสรณคมน์ อิติปิโส ๓ ห้อง ต่อด้วยพาหุงและมหากาฯ
               </p>
             </div>
             <span className="mt-4 font-label text-xs text-gold-accent">

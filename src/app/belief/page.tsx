@@ -19,6 +19,10 @@ import { toThaiDigits } from "@/lib/thai-digits";
 const BELIEF_SLUGS_RELATED = new Set([
   "phaya-nak-naga",
   "luang-por-samret-saksit",
+  "khandha-paritta",
+  "pongkan-phai-10-thit",
+  "mongkol-chakkawan-8-thit",
+  "itipiso-noppakhro",
   "thao-wessuwan",
   "yant-krophet",
 ]);
@@ -58,11 +62,13 @@ export default function BeliefPage() {
           บทสวดตามความเชื่อ ({toThaiDigits(beliefChants.length)} บท)
         </h1>
         <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
-          รวมคาถาบูชาตามความเชื่อศรัทธาที่ชาวพุทธไทยนิยมสวดขอพรและเสริมขวัญกำลังใจ
+          รวมคาถาบูชาและพระปริตรคุ้มครองตามความเชื่อศรัทธาไทย
           อาทิ <strong className="text-gold-accent">คาถาบูชาพญานาคราช (นะติตัง พญามะ)</strong>,{" "}
-          <strong className="text-gold-accent">คาถาบูชาหลวงพ่อสำเร็จศักดิ์สิทธิ์ (พุทธังสำเร็จศักดิ์สิทธิ์)</strong>,{" "}
-          <strong className="text-gold-accent">ท้าวเวสสุวรรณ</strong> และ{" "}
-          <strong className="text-gold-accent">ยันต์เกราะเพชร</strong>
+          <strong className="text-gold-accent">ขันธปริตร (วิรูปักเขหิ เม เมตตัง)</strong>,{" "}
+          <strong className="text-gold-accent">คาถาบูชาหลวงพ่อสำเร็จศักดิ์สิทธิ์</strong>,{" "}
+          <strong className="text-gold-accent">ป้องกันภัย ๑๐ ทิศ</strong>,{" "}
+          <strong className="text-gold-accent">มงคลจักรวาฬ ๘ ทิศ</strong> และ{" "}
+          <strong className="text-gold-accent">อิติปิโส นพเคราะห์</strong>
         </p>
       </div>
 
@@ -73,7 +79,7 @@ export default function BeliefPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหาบทสวดตามความเชื่อ (เช่น พญานาค, หลวงพ่อสำเร็จ, นะติตัง)..."
+          placeholder="ค้นหาบทสวดตามความเชื่อ (เช่น พญานาค, วิรูปักเข, นพเคราะห์, ๑๐ ทิศ)..."
           className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
         />
         {query && (

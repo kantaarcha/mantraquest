@@ -1,7 +1,8 @@
-import { UserProgress, UserSettings } from "@/types/chant";
+import { UserProfile, UserProgress, UserSettings } from "@/types/chant";
 
 const SETTINGS_KEY = "mantraquest_settings_v2";
 const PROGRESS_KEY = "mantraquest_progress_v1";
+const PROFILE_KEY = "mantraquest_profile_v1";
 
 export const DEFAULT_SETTINGS: UserSettings = {
   theme: "light",
@@ -17,6 +18,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   streakDays: 0,
   lastActiveDate: null,
   chants: {},
+  unlockedBadges: [],
 };
 
 export function loadSettings(): UserSettings {
@@ -44,7 +46,13 @@ export function loadProgress(): UserProgress {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return DEFAULT_PROGRESS;
-    return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    return {
+      ...DEFAULT_PROGRESS,
+      ...parsed,
+      chants: parsed.chants ?? {},
+      unlockedBadges: parsed.unlockedBadges ?? [],
+    };
   } catch {
     return DEFAULT_PROGRESS;
   }
@@ -54,6 +62,28 @@ export function saveProgress(progress: UserProgress): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function loadProfile(): UserProfile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserProfile;
+    if (!parsed.firstName?.trim()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveProfile(profile: UserProfile): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   } catch {
     // ignore storage quota errors
   }
