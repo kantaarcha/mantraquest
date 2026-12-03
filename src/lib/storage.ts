@@ -1,6 +1,6 @@
 import { UserProgress, UserSettings } from "@/types/chant";
 
-const SETTINGS_KEY = "mantraquest_settings_v1";
+const SETTINGS_KEY = "mantraquest_settings_v2";
 const PROGRESS_KEY = "mantraquest_progress_v1";
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -8,13 +8,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   scriptMode: "thai",
   typingFont: "thasadith",
   showTranslation: true,
-  translationMode: "both",
+  translationMode: "word",
   showKeyboard: true,
   fontSize: "normal",
-  ambientAudio: false,
-  ambientTrack: "tanpura",
-  ambientVolume: 0.35,
-  keystrokeSound: false,
 };
 
 export const DEFAULT_PROGRESS: UserProgress = {

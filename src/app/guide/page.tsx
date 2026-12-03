@@ -12,8 +12,8 @@ export default function GuidePage() {
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
           บทสวดมนต์ฉบับบาลีมักใช้อักขระพิเศษที่ไม่ได้พิมพ์บ่อยในชีวิตประจำวัน เช่น{" "}
-          <strong className="text-gold-accent">พินทุ (ฺ)</strong> และ{" "}
-          <strong className="text-gold-accent">นิคหิต (ํ)</strong>{" "}
+          <strong className="font-label text-gold-accent">พินทุ (ฺ)</strong> และ{" "}
+          <strong className="font-label text-gold-accent">นิคหิต (ํ)</strong>{" "}
           หน้านี้รวบรวมตำแหน่งแป้นพิมพ์เกษมณีและความหมายของคำศัพท์ที่พบบ่อยครับ
         </p>
       </div>
@@ -27,15 +27,12 @@ export default function GuidePage() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PALI_SPECIAL_CHARS.map((item) => (
-            <div
-              key={item.name}
-              className="rounded-2xl border border-border-hairline bg-bg-surface p-5"
-            >
+            <div key={item.name} className="card-surface p-5">
               <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft text-2xl font-bold text-gold-accent">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft font-[family-name:var(--font-thasadith)] text-2xl font-bold text-gold-accent">
                   {item.char === "ฺ" || item.char === "ํ" ? `อ${item.char}` : item.char}
                 </span>
-                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-medium text-text-primary">
+                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-bold text-text-primary">
                   {item.keyHint}
                 </span>
               </div>
@@ -48,7 +45,7 @@ export default function GuidePage() {
               </p>
               <div className="mt-3 border-t border-border-hairline pt-2.5 text-xs text-text-muted">
                 ตัวอย่าง:{" "}
-                <span className="font-medium text-text-primary">
+                <span className="font-label text-text-primary">
                   {item.example}
                 </span>
               </div>
@@ -64,19 +61,19 @@ export default function GuidePage() {
           <h2>คำศัพท์บาลีที่พบบ่อยในบทสวด</h2>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-border-hairline bg-bg-surface">
+        <div className="card-surface overflow-hidden">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border-hairline bg-bg-primary text-xs text-text-muted">
               <tr>
-                <th className="px-4 py-3 font-semibold">คำบาลี</th>
-                <th className="px-4 py-3 font-semibold">คำอ่าน</th>
-                <th className="px-4 py-3 font-semibold">ความหมาย</th>
+                <th className="px-4 py-3 font-label">คำบาลี</th>
+                <th className="px-4 py-3 font-label">คำอ่าน</th>
+                <th className="px-4 py-3 font-label">ความหมาย</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-hairline">
               {PALI_VOCABULARY.map((v) => (
                 <tr key={v.pali} className="hover:bg-bg-primary/60">
-                  <td className="px-4 py-3 font-semibold text-gold-accent">
+                  <td className="px-4 py-3 font-label text-gold-accent">
                     {v.pali}
                   </td>
                   <td className="px-4 py-3 text-text-secondary">{v.thaiRead}</td>
@@ -90,10 +87,7 @@ export default function GuidePage() {
 
       {/* CTA */}
       <div className="flex justify-end">
-        <Link
-          href="/library"
-          className="inline-flex items-center gap-2 rounded-xl bg-gold-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
-        >
+        <Link href="/library" className="btn-tactile-primary px-5 py-2.5 text-sm">
           ไปเลือกบทสวดเพื่อเริ่มฝึก
           <ArrowRight className="h-4 w-4" />
         </Link>

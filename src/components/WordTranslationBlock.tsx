@@ -22,20 +22,19 @@ export function WordTranslationBlock({
     <div className="mt-5 space-y-3 border-t border-border-hairline pt-4">
       {showWords && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold tracking-wide text-gold-accent">
-            แปลความหมายคำต่อคำ (๑ คำ : ๑ แปล)
+          <div className="font-label text-xs text-gold-accent">
+            คำแปลศัพท์ทีละคำ (๑ คำ : ๑ แปล)
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {line.wordMeanings!.map((wm, idx) => (
               <div
                 key={`${wm.word}-${idx}`}
-                className="rounded-xl border border-border-hairline bg-bg-primary px-3 py-1.5"
+                className="flex flex-col rounded-xl border border-border-hairline bg-bg-primary px-3 py-2"
               >
-                <span className="text-xs font-bold text-text-primary">
+                <span className="font-[family-name:var(--font-thasadith)] text-sm font-bold text-text-primary">
                   {wm.word}
                 </span>
-                <span className="mx-1.5 text-xs text-gold-accent">→</span>
-                <span className="text-xs text-text-secondary">
+                <span className="mt-0.5 text-xs text-text-secondary">
                   {wm.meaning}
                 </span>
               </div>
@@ -46,14 +45,14 @@ export function WordTranslationBlock({
 
       {showSentence && (
         <p className="text-sm leading-relaxed text-text-secondary">
-          <span className="font-bold text-gold-accent">คำแปลรวม: </span>
+          <span className="font-label text-gold-accent">คำแปลรวม: </span>
           {line.meaning}
         </p>
       )}
 
       {line.note && (
         <p className="text-xs text-text-muted">
-          <span className="font-bold text-text-secondary">เกร็ด: </span>
+          <span className="font-label text-text-secondary">เกร็ด: </span>
           {line.note}
         </p>
       )}

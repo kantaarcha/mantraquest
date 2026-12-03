@@ -1,11 +1,12 @@
 export type ScriptMode = "thai" | "pali";
 export type PracticeMode = "typing" | "memorize" | "words";
 export type TypingSubMode = "relax" | "timed";
+export type TypingScopeMode = "partial" | "full";
 export type ThemePreference = "light" | "dark" | "system";
 export type TypingFont = "thasadith" | "sarabun";
 export type TranslationMode = "word" | "sentence" | "both";
+export type HintMode = "off" | "word" | "sentence";
 export type FontSizeOption = "normal" | "large" | "xlarge";
-export type AmbientTrack = "tanpura" | "bowl" | "raga";
 
 export type ChantCategory =
   | "beginner"
@@ -14,7 +15,7 @@ export type ChantCategory =
   | "katha"
   | "metta";
 
-export type ChantDifficulty = "ง่าย" | "ปานกลาง" | "ท้าทาย";
+export type ChantDifficulty = "ง่าย" | "ปานกลาง" | "ท้าทาย" | "ยาก";
 
 export interface WordMeaning {
   word: string;
@@ -24,6 +25,9 @@ export interface WordMeaning {
 export interface DayColorInfo {
   id: string;
   day: string;
+  direction: string;
+  japaCount: number;
+  stanzaName: string;
   colorName: string;
   hex: string;
   darkHex: string;
@@ -68,10 +72,6 @@ export interface UserSettings {
   translationMode: TranslationMode;
   showKeyboard: boolean;
   fontSize: FontSizeOption;
-  ambientAudio: boolean;
-  ambientTrack: AmbientTrack;
-  ambientVolume: number;
-  keystrokeSound: boolean;
 }
 
 export interface ChantProgress {

@@ -4,46 +4,48 @@
 
 :root {
   /* Light Mode: Warm Parchment & Antique Gold */
-  --bg-primary: #faf7f2;
+  --bg-primary: #f9f6ef;
   --bg-surface: #ffffff;
-  --bg-subtle: #f3ede2;
-  --bg-highlight: #f3ebd8;
-  --border-hairline: #e6dfd3;
-  --border-strong: #d4c9b5;
+  --bg-subtle: #efe9dc;
+  --bg-highlight: #f3ead4;
+  --border-hairline: #e2d9c8;
+  --border-strong: #c8bca4;
 
-  --text-primary: #221f1b;
-  --text-secondary: #5c554b;
-  --text-muted: #7a7267;
+  --text-primary: #1f1c18;
+  --text-secondary: #534c42;
+  --text-muted: #766e62;
 
-  --gold-accent: #9e741f;
-  --gold-hover: #856016;
-  --gold-soft: rgba(158, 116, 31, 0.12);
+  --gold-accent: #9c6f18;
+  --gold-hover: #835c10;
+  --gold-lip: #6e4c0b;
+  --gold-soft: rgba(156, 111, 24, 0.11);
 
-  --status-correct: #2d6a4f;
-  --status-error: #b23a48;
-  --status-error-bg: rgba(178, 58, 72, 0.1);
+  --status-correct: #256847;
+  --status-error: #b43442;
+  --status-error-bg: rgba(180, 52, 66, 0.1);
 }
 
 .dark {
   /* Dark Mode: Obsidian Teak & Gold Leaf */
   --bg-primary: #141210;
   --bg-surface: #1d1a17;
-  --bg-subtle: #25211d;
-  --bg-highlight: #2b2418;
-  --border-hairline: #2e2924;
-  --border-strong: #423b32;
+  --bg-subtle: #26221d;
+  --bg-highlight: #2d2518;
+  --border-hairline: #322c26;
+  --border-strong: #4a4137;
 
-  --text-primary: #efeae1;
-  --text-secondary: #c2b9ac;
-  --text-muted: #9a9185;
+  --text-primary: #f2ece3;
+  --text-secondary: #c7beb0;
+  --text-muted: #9b9286;
 
-  --gold-accent: #d6b25e;
-  --gold-hover: #e3c375;
-  --gold-soft: rgba(214, 178, 94, 0.14);
+  --gold-accent: #d9b45a;
+  --gold-hover: #e5c36f;
+  --gold-lip: #9e7e30;
+  --gold-soft: rgba(217, 180, 90, 0.14);
 
-  --status-correct: #68b08a;
-  --status-error: #e06c75;
-  --status-error-bg: rgba(224, 108, 117, 0.14);
+  --status-correct: #68b88d;
+  --status-error: #e5737d;
+  --status-error-bg: rgba(229, 115, 125, 0.14);
 }
 
 @theme inline {
@@ -60,6 +62,7 @@
 
   --color-gold-accent: var(--gold-accent);
   --color-gold-hover: var(--gold-hover);
+  --color-gold-lip: var(--gold-lip);
   --color-gold-soft: var(--gold-soft);
 
   --color-status-correct: var(--status-correct);
@@ -83,16 +86,87 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Thasadith Bold strictly for all headings and labels */
 h1,
 h2,
-h3 {
+h3,
+h4,
+label,
+.font-label {
   font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
   font-weight: 700;
 }
 
-label {
-  font-family: var(--font-google-sans), sans-serif;
+/* Tactile, unmistakable clickable button system */
+.btn-tactile-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  background-color: var(--gold-accent);
+  color: #ffffff;
+  border: 1px solid var(--gold-lip);
+  border-bottom-width: 3px;
+  border-radius: 0.75rem;
+  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
   font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dark .btn-tactile-primary {
+  color: #141210;
+}
+.btn-tactile-primary:hover {
+  background-color: var(--gold-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.btn-tactile-primary:active {
+  transform: translateY(1.5px);
+  border-bottom-width: 1px;
+  box-shadow: none;
+}
+
+.btn-tactile-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 3px;
+  border-radius: 0.75rem;
+  font-family: var(--font-thasadith), var(--font-google-sans), sans-serif;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.btn-tactile-secondary:hover {
+  border-color: var(--gold-accent);
+  background-color: var(--bg-primary);
+  transform: translateY(-1px);
+}
+.btn-tactile-secondary:active {
+  transform: translateY(1.5px);
+  border-bottom-width: 1px;
+  box-shadow: none;
+}
+
+.btn-tactile-active {
+  border-color: var(--gold-accent) !important;
+  background-color: var(--gold-soft) !important;
+  color: var(--gold-accent) !important;
+}
+
+/* Tactile card lift */
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(20, 18, 16, 0.04);
 }
 
 /* Subtle cursor blink for typing studio */

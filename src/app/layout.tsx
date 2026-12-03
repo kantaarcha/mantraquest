@@ -27,7 +27,7 @@ const sarabun = Sarabun({
 export const metadata: Metadata = {
   title: "MantraQuests (มนตราเควส) — ฝึกพิมพ์และท่องบทสวดทางพระพุทธศาสนา",
   description:
-    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย-บาลี ท่องจำบทสวดมนต์ พิธีสงฆ์ และคำแปลศัพท์ 1 ต่อ 1 พร้อมเสียงดนตรีคลอแนวอินเดีย-พุทธ",
+    "พื้นที่สงบสำหรับฝึกพิมพ์สัมผัสภาษาไทย–บาลี ท่องจำบทสวดมนต์ พิธีสงฆ์ คาถาสำคัญ และคำแปลศัพท์ทีละคำ",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,12 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <Navbar />
           </Suspense>
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+          <main className="relative mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
             {children}
           </main>
-          <footer className="border-t border-border-hairline py-6 text-center text-xs text-text-muted">
-            <div className="mx-auto max-w-5xl px-4">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • Patch 1.1
+          <footer className="border-t border-border-hairline bg-bg-surface/60 py-6 text-center text-xs text-text-muted">
+            <div className="mx-auto max-w-5xl px-4 font-label">
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • Patch 1.2
             </div>
           </footer>
           <SettingsModal />

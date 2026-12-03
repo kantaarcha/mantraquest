@@ -33,10 +33,10 @@ export default function LibraryPage() {
         </h1>
         <p className="text-sm text-text-secondary">
           เลือกหมวดหมู่ที่ต้องการฝึก — รองรับทั้ง{" "}
-          <span className="font-bold text-gold-accent">
+          <span className="font-label text-gold-accent">
             {settings.scriptMode === "pali" ? "บาลีมีพินทุ" : "คำอ่านไทย"}
           </span>{" "}
-          และคำแปล ๑ คำต่อ ๑ แปล
+          การฝึกบางส่วน/ทั้งบท และคำแปลใต้แต่ละคำแบบ ๑ ต่อ ๑
         </p>
       </div>
 
@@ -49,10 +49,8 @@ export default function LibraryPage() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                active
-                  ? "border-gold-accent bg-gold-soft text-gold-accent"
-                  : "border-border-hairline bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
+              className={`btn-tactile-secondary px-3.5 py-2 text-xs ${
+                active ? "btn-tactile-active" : ""
               }`}
             >
               {CATEGORY_LABELS[cat]}
@@ -76,15 +74,26 @@ export default function LibraryPage() {
           return (
             <div
               key={chant.slug}
-              className="flex flex-col justify-between rounded-2xl border border-border-hairline bg-bg-surface p-5 transition-colors hover:border-gold-accent/40"
+              className="card-surface flex flex-col justify-between p-5 transition-colors hover:border-gold-accent/45"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-md border border-border-hairline bg-bg-primary px-2 py-0.5 text-[11px] font-bold text-text-muted">
-                    {CATEGORY_LABELS[chant.category]} • {chant.difficulty}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md border border-border-hairline bg-bg-primary px-2 py-0.5 font-label text-[11px] text-text-muted">
+                      {CATEGORY_LABELS[chant.category]}
+                    </span>
+                    <span
+                      className={`rounded-md border px-2 py-0.5 font-label text-[11px] ${
+                        chant.difficulty === "ยาก"
+                          ? "border-gold-accent/50 bg-gold-soft text-gold-accent"
+                          : "border-border-hairline bg-bg-primary text-text-muted"
+                      }`}
+                    >
+                      ระดับ: {chant.difficulty}
+                    </span>
+                  </div>
                   {isCompleted && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-status-correct">
+                    <span className="inline-flex items-center gap-1 font-label text-xs text-status-correct">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       ฝึกแล้ว
                     </span>
@@ -105,9 +114,9 @@ export default function LibraryPage() {
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-hairline pt-4">
                 <div className="flex items-center gap-3 text-xs text-text-muted">
-                  <span className="inline-flex items-center gap-1 font-bold">
+                  <span className="inline-flex items-center gap-1 font-label">
                     <Clock className="h-3.5 w-3.5" />
-                    {chant.estimatedMinutes} นาที
+                    {chant.estimatedMinutes} นาที ({chant.lines.length} ท่อน)
                   </span>
                   {chantProg && chantProg.bestWpm > 0 && (
                     <span className="font-[family-name:var(--font-google-sans)] font-bold text-gold-accent">
@@ -119,7 +128,7 @@ export default function LibraryPage() {
                 <div className="flex items-center gap-1.5">
                   <Link
                     href={`/practice/${chant.slug}?mode=words`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:border-gold-accent/50 hover:text-text-primary"
+                    className="btn-tactile-secondary px-2.5 py-1.5 text-xs"
                     title="แปลคำต่อคำ"
                   >
                     <BookOpen className="h-3.5 w-3.5 text-gold-accent" />
@@ -127,14 +136,14 @@ export default function LibraryPage() {
                   </Link>
                   <Link
                     href={`/practice/${chant.slug}?mode=memorize`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-primary transition-colors hover:border-gold-accent/50"
+                    className="btn-tactile-secondary px-2.5 py-1.5 text-xs"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-gold-accent" />
                     ท่องจำ
                   </Link>
                   <Link
                     href={`/practice/${chant.slug}?mode=typing`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-gold-accent px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
+                    className="btn-tactile-primary px-3 py-1.5 text-xs"
                   >
                     <Keyboard className="h-3.5 w-3.5" />
                     ฝึกพิมพ์

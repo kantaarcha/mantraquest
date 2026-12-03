@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Volume2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
-  AmbientTrack,
   FontSizeOption,
   ScriptMode,
   ThemePreference,
@@ -13,13 +12,7 @@ import {
 } from "@/types/chant";
 
 export function SettingsModal() {
-  const {
-    settings,
-    updateSettings,
-    toggleAmbientAudio,
-    isSettingsOpen,
-    setIsSettingsOpen,
-  } = useApp();
+  const { settings, updateSettings, isSettingsOpen, setIsSettingsOpen } = useApp();
 
   useEffect(() => {
     if (!isSettingsOpen) return;
@@ -34,33 +27,33 @@ export function SettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       onClick={() => setIsSettingsOpen(false)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border-hairline bg-bg-surface p-6 shadow-sm"
+        className="card-surface max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between border-b border-border-hairline pb-3">
           <div>
             <h2
               id="settings-modal-title"
-              className="text-lg font-bold text-text-primary"
+              className="text-xl font-bold text-text-primary"
             >
               ตั้งค่าการฝึกฝน — MantraQuests
             </h2>
             <p className="text-xs text-text-muted">
-              ปรับแต่งรูปแบบอักขระ คำแปล เสียงดนตรีคลอ และสภาพแวดล้อม
+              ปรับแต่งรูปแบบอักขระ การแปลใต้คำ ขนาดตัวอักษร และโหมดสีหน้าจอ
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsSettingsOpen(false)}
             aria-label="ปิดหน้าต่างตั้งค่า"
-            className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-bg-subtle hover:text-text-primary"
+            className="btn-tactile-secondary h-9 w-9 px-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -72,7 +65,7 @@ export function SettingsModal() {
             <label className="mb-2 block text-sm font-bold text-text-primary">
               รูปแบบอักขระบทสวด
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {(
                 [
                   {
@@ -93,20 +86,14 @@ export function SettingsModal() {
                     key={opt.value}
                     type="button"
                     onClick={() => updateSettings({ scriptMode: opt.value })}
-                    className={`rounded-xl border p-3 text-left transition-colors ${
-                      active
-                        ? "border-gold-accent bg-gold-soft"
-                        : "border-border-hairline bg-bg-primary hover:border-border-strong"
+                    className={`btn-tactile-secondary flex-col items-start p-3 text-left ${
+                      active ? "btn-tactile-active" : ""
                     }`}
                   >
-                    <div
-                      className={`text-sm font-bold ${
-                        active ? "text-gold-accent" : "text-text-primary"
-                      }`}
-                    >
-                      {opt.title}
+                    <div className="text-sm font-bold">{opt.title}</div>
+                    <div className="text-xs font-normal text-text-muted">
+                      {opt.desc}
                     </div>
-                    <div className="mt-0.5 text-xs text-text-muted">{opt.desc}</div>
                   </button>
                 );
               })}
@@ -116,13 +103,13 @@ export function SettingsModal() {
           {/* Translation Mode */}
           <div>
             <label className="mb-2 block text-sm font-bold text-text-primary">
-              รูปแบบการแปลคำศัพท์
+              การแสดงคำแปลขณะฝึกพิมพ์
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { value: "word", label: "คำต่อคำ (๑:๑)" },
-                  { value: "sentence", label: "ประโยคเต็ม" },
+                  { value: "word", label: "แปลใต้แต่ละคำ" },
+                  { value: "sentence", label: "แปลทั้งบรรทัด" },
                   { value: "both", label: "ทั้งสองแบบ" },
                 ] as { value: TranslationMode; label: string }[]
               ).map((opt) => {
@@ -132,10 +119,8 @@ export function SettingsModal() {
                     key={opt.value}
                     type="button"
                     onClick={() => updateSettings({ translationMode: opt.value })}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                      active
-                        ? "border-gold-accent bg-gold-soft text-gold-accent"
-                        : "border-border-hairline bg-bg-primary text-text-secondary hover:border-border-strong"
+                    className={`btn-tactile-secondary px-3 py-2 text-xs ${
+                      active ? "btn-tactile-active" : ""
                     }`}
                   >
                     {opt.label}
@@ -149,7 +134,7 @@ export function SettingsModal() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-bold text-text-primary">
-                ฟอนต์กล่องฝึกพิมพ์
+                ฟอนต์ในกล่องฝึกพิมพ์
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {(
@@ -164,10 +149,8 @@ export function SettingsModal() {
                       key={opt.value}
                       type="button"
                       onClick={() => updateSettings({ typingFont: opt.value })}
-                      className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                        active
-                          ? "border-gold-accent bg-gold-soft text-gold-accent"
-                          : "border-border-hairline bg-bg-primary text-text-secondary hover:border-border-strong"
+                      className={`btn-tactile-secondary px-3 py-2 text-xs ${
+                        active ? "btn-tactile-active" : ""
                       }`}
                     >
                       {opt.label}
@@ -179,7 +162,7 @@ export function SettingsModal() {
 
             <div>
               <label className="mb-2 block text-sm font-bold text-text-primary">
-                ขนาดตัวอักษร
+                ขนาดตัวอักษรฝึกพิมพ์
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(
@@ -195,10 +178,8 @@ export function SettingsModal() {
                       key={opt.value}
                       type="button"
                       onClick={() => updateSettings({ fontSize: opt.value })}
-                      className={`rounded-xl border px-2 py-2 text-xs font-bold transition-colors ${
-                        active
-                          ? "border-gold-accent bg-gold-soft text-gold-accent"
-                          : "border-border-hairline bg-bg-primary text-text-secondary hover:border-border-strong"
+                      className={`btn-tactile-secondary px-2 py-2 text-xs ${
+                        active ? "btn-tactile-active" : ""
                       }`}
                     >
                       {opt.label}
@@ -206,70 +187,6 @@ export function SettingsModal() {
                   );
                 })}
               </div>
-            </div>
-          </div>
-
-          {/* Ambient Audio Controls */}
-          <div className="rounded-xl border border-border-hairline bg-bg-primary p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Volume2 className="h-4 w-4 text-gold-accent" />
-                <span className="text-sm font-bold text-text-primary">
-                  ดนตรีคลอแนวอินเดีย–พุทธ
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={toggleAmbientAudio}
-                className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                  settings.ambientAudio
-                    ? "bg-gold-accent text-white dark:text-[#141210]"
-                    : "border border-border-hairline bg-bg-surface text-text-secondary"
-                }`}
-              >
-                {settings.ambientAudio ? "เปิดอยู่" : "ปิดอยู่"}
-              </button>
-            </div>
-
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {(
-                [
-                  { value: "tanpura", label: "ตัมปุระ (Tanpura)" },
-                  { value: "bowl", label: "ขันทิเบต (Bowl)" },
-                  { value: "raga", label: "ภารตะ (Raga)" },
-                ] as { value: AmbientTrack; label: string }[]
-              ).map((t) => {
-                const active = settings.ambientTrack === t.value;
-                return (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => updateSettings({ ambientTrack: t.value })}
-                    className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors ${
-                      active
-                        ? "border-gold-accent bg-gold-soft text-gold-accent"
-                        : "border-border-hairline bg-bg-surface text-text-secondary"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-3 flex items-center gap-3">
-              <span className="text-xs text-text-muted">ความดัง</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={settings.ambientVolume}
-                onChange={(e) =>
-                  updateSettings({ ambientVolume: parseFloat(e.target.value) })
-                }
-                className="w-full accent-[var(--gold-accent)]"
-              />
             </div>
           </div>
 
@@ -292,10 +209,8 @@ export function SettingsModal() {
                     key={opt.value}
                     type="button"
                     onClick={() => updateSettings({ theme: opt.value })}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                      active
-                        ? "border-gold-accent bg-gold-soft text-gold-accent"
-                        : "border-border-hairline bg-bg-primary text-text-secondary hover:border-border-strong"
+                    className={`btn-tactile-secondary px-3 py-2 text-xs ${
+                      active ? "btn-tactile-active" : ""
                     }`}
                   >
                     {opt.label}
@@ -306,44 +221,27 @@ export function SettingsModal() {
           </div>
 
           {/* Default Toggles */}
-          <div className="space-y-2.5 border-t border-border-hairline pt-4">
-            <label className="flex cursor-pointer items-center justify-between">
-              <span className="text-sm font-medium text-text-primary">
-                แสดงคำแปลภาษาไทยระหว่างฝึก
-              </span>
+          <div className="space-y-3 border-t border-border-hairline pt-4">
+            <label className="flex cursor-pointer items-center justify-between text-sm">
+              <span>แสดงคำแปลระหว่างฝึกพิมพ์</span>
               <input
                 type="checkbox"
                 checked={settings.showTranslation}
                 onChange={(e) =>
                   updateSettings({ showTranslation: e.target.checked })
                 }
-                className="h-4 w-4 accent-[var(--gold-accent)]"
+                className="h-4 w-4 cursor-pointer accent-[var(--gold-accent)]"
               />
             </label>
-            <label className="flex cursor-pointer items-center justify-between">
-              <span className="text-sm font-medium text-text-primary">
-                แสดงคีย์บอร์ดจำลองด้านล่าง
-              </span>
+            <label className="flex cursor-pointer items-center justify-between text-sm">
+              <span>แสดงคีย์บอร์ดจำลองด้านล่าง</span>
               <input
                 type="checkbox"
                 checked={settings.showKeyboard}
                 onChange={(e) =>
                   updateSettings({ showKeyboard: e.target.checked })
                 }
-                className="h-4 w-4 accent-[var(--gold-accent)]"
-              />
-            </label>
-            <label className="flex cursor-pointer items-center justify-between">
-              <span className="text-sm font-medium text-text-primary">
-                เสียงเคาะเบาๆ เมื่อพิมพ์ถูกตัว (Zen Chime)
-              </span>
-              <input
-                type="checkbox"
-                checked={settings.keystrokeSound}
-                onChange={(e) =>
-                  updateSettings({ keystrokeSound: e.target.checked })
-                }
-                className="h-4 w-4 accent-[var(--gold-accent)]"
+                className="h-4 w-4 cursor-pointer accent-[var(--gold-accent)]"
               />
             </label>
           </div>

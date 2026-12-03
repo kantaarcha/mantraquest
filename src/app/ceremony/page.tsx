@@ -11,7 +11,7 @@ const CEREMONY_HINTS: Record<number, string> = {
   2: "ใช้กล่าวเมื่อจะนิมนต์พระสงฆ์ขึ้นแสดงพระธรรมเทศนา",
   3: "ใช้กล่าวในงานมงคล (เช่น ขึ้นบ้านใหม่ วันเกิด) เพื่อนิมนต์พระสงฆ์เจริญพระพุทธมนต์",
   4: "ใช้กล่าวพร้อมกันเมื่อน้อมถวายภัตตาหารและเครื่องไทยธรรมแด่พระสงฆ์",
-  5: "ใช้ตั้งจิตกรวดน้ำอุทิศส่วนกุศลในขณะที่พระสงฆ์เริ่มสวดอนุโมทนา (ยะถา วาริวะหา...)",
+  5: "ใช้ตั้งจิตกรวดน้ำอุทิศส่วนกุศลฉบับเต็มในขณะที่พระสงฆ์สวดอนุโมทนา (ยะถา วาริวะหา...)",
 };
 
 export default function CeremonyPage() {
@@ -20,7 +20,7 @@ export default function CeremonyPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">
+        <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-xs text-gold-accent">
           โหมดแยก: พิธีสงฆ์ & สวดตามพระ (เรียงตามลำดับ)
         </div>
         <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
@@ -46,13 +46,10 @@ export default function CeremonyPage() {
               : chant.lines[0].thai;
 
           return (
-            <div
-              key={chant.slug}
-              className="rounded-2xl border border-border-hairline bg-bg-surface p-5 sm:p-6"
-            >
+            <div key={chant.slug} className="card-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft font-[family-name:var(--font-google-sans)] text-sm font-bold text-gold-accent">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft font-[family-name:var(--font-google-sans)] text-sm font-bold text-gold-accent">
                     {order}
                   </span>
                   <div>
@@ -61,7 +58,7 @@ export default function CeremonyPage() {
                         {chant.title}
                       </h2>
                       {done && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-status-correct">
+                        <span className="inline-flex items-center gap-1 font-label text-xs text-status-correct">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           ฝึกแล้ว
                         </span>
@@ -81,21 +78,21 @@ export default function CeremonyPage() {
               <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
                 <Link
                   href={`/practice/${chant.slug}?mode=words`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-primary px-3 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:border-gold-accent/50 hover:text-text-primary"
+                  className="btn-tactile-secondary px-3 py-1.5 text-xs"
                 >
                   <BookOpen className="h-3.5 w-3.5 text-gold-accent" />
                   แปลคำต่อคำ
                 </Link>
                 <Link
                   href={`/practice/${chant.slug}?mode=memorize`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-primary px-3 py-1.5 text-xs font-bold text-text-primary transition-colors hover:border-gold-accent/50"
+                  className="btn-tactile-secondary px-3 py-1.5 text-xs"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-gold-accent" />
                   ฝึกท่องจำ
                 </Link>
                 <Link
                   href={`/practice/${chant.slug}?mode=typing`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gold-accent px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
+                  className="btn-tactile-primary px-3.5 py-1.5 text-xs"
                 >
                   <Keyboard className="h-3.5 w-3.5" />
                   ฝึกพิมพ์

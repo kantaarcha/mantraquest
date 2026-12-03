@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, Eye, EyeOff, Layers, RotateCcw } from "lucide-react";
-import { Chant } from "@/types/chant";
+import { Check, Eye, EyeOff, HelpCircle, Layers, RotateCcw } from "lucide-react";
+import { Chant, HintMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
-import { WordTranslationBlock } from "@/components/WordTranslationBlock";
+import { findWordMeaning } from "@/lib/word-gloss";
 
 interface MemorizeStudioProps {
   chant: Chant;
@@ -26,6 +26,7 @@ function shouldHideWord(
 export function MemorizeStudio({ chant }: MemorizeStudioProps) {
   const { settings, recordPractice, resolvedTheme } = useApp();
   const [clozeLevel, setClozeLevel] = useState<ClozeLevel>(50);
+  const [hintMode, setHintMode] = useState<HintMode>("word");
   const [chunkMode, setChunkMode] = useState<boolean>(true);
   const [chunkIndex, setChunkIndex] = useState<number>(0);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
@@ -77,75 +78,124 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-hairline bg-bg-surface px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-bold text-text-muted">
-            ระดับการปิดคำ:
-          </span>
-          {([25, 50, 80, 100] as ClozeLevel[]).map((lvl) => (
+      <div className="card-surface flex flex-col gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Cloze Level */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="mr-1 text-xs text-text-muted">ระดับการปิดคำ:</label>
+            {([25, 50, 80, 100] as ClozeLevel[]).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => {
+                  setClozeLevel(lvl);
+                  setRevealedKeys({});
+                }}
+                className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
+                  clozeLevel === lvl ? "btn-tactile-active" : ""
+                }`}
+              >
+                {lvl === 100 ? "ปิดหมด" : `${lvl}%`}
+              </button>
+            ))}
+          </div>
+
+          {/* Chunk / Peek / Restart */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={lvl}
               type="button"
               onClick={() => {
-                setClozeLevel(lvl);
+                setChunkMode((prev) => !prev);
+                setChunkIndex(0);
                 setRevealedKeys({});
               }}
-              className={`rounded-lg px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-bold transition-colors ${
-                clozeLevel === lvl
-                  ? "bg-gold-accent text-white dark:text-[#141210]"
-                  : "border border-border-hairline bg-bg-primary text-text-secondary hover:text-text-primary"
+              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+                chunkMode ? "btn-tactile-active" : ""
               }`}
             >
-              {lvl === 100 ? "ปิดหมด" : `${lvl}%`}
+              <Layers className="h-3.5 w-3.5" />
+              {chunkMode ? "ท่องทีละท่อน" : "แสดงทั้งบท"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPeekAll((prev) => !prev)}
+              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+                peekAll ? "btn-tactile-active" : ""
+              }`}
+            >
+              {peekAll ? (
+                <EyeOff className="h-3.5 w-3.5" />
+              ) : (
+                <Eye className="h-3.5 w-3.5" />
+              )}
+              {peekAll ? "ซ่อนเฉลย" : "เปิดเฉลย"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRestart}
+              title="เริ่มใหม่"
+              className="btn-tactile-secondary px-3 py-1.5 text-xs"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Hint Mode Selector (Translation acts as Hint!) */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-border-hairline pt-3">
+          <label className="inline-flex items-center gap-1 text-xs text-text-muted">
+            <HelpCircle className="h-3.5 w-3.5 text-gold-accent" />
+            คำใบ้ (จากคำแปล):
+          </label>
+          {(
+            [
+              { value: "off", label: "ปิดคำใบ้" },
+              { value: "word", label: "คำใบ้ทีละคำ" },
+              { value: "sentence", label: "คำใบ้ทั้งบรรทัด" },
+            ] as { value: HintMode; label: string }[]
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setHintMode(opt.value)}
+              className={`btn-tactile-secondary px-3 py-1 text-xs ${
+                hintMode === opt.value ? "btn-tactile-active" : ""
+              }`}
+            >
+              {opt.label}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setChunkMode((prev) => !prev);
-              setChunkIndex(0);
-              setRevealedKeys({});
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-              chunkMode
-                ? "border-gold-accent/40 bg-gold-soft text-gold-accent"
-                : "border-border-hairline bg-bg-primary text-text-secondary"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            {chunkMode ? "ทีละท่อน" : "ทั้งบท"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPeekAll((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:border-gold-accent/50 hover:text-text-primary"
-          >
-            {peekAll ? (
-              <EyeOff className="h-3.5 w-3.5" />
-            ) : (
-              <Eye className="h-3.5 w-3.5" />
-            )}
-            {peekAll ? "ซ่อนเฉลย" : "แอบดูเฉลย"}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRestart}
-            className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1.5 text-xs font-bold text-text-secondary transition-colors hover:text-text-primary"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        {/* Quick verse jump when chunkMode is on and chant is long */}
+        {chunkMode && chant.lines.length > 1 && (
+          <div className="flex flex-wrap gap-1.5 border-t border-border-hairline pt-3">
+            {chant.lines.map((l, idx) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => {
+                  setChunkIndex(idx);
+                  setRevealedKeys({});
+                  setPeekAll(false);
+                }}
+                className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
+                  chunkIndex === idx ? "btn-tactile-active" : ""
+                }`}
+              >
+                {l.dayColor ? l.dayColor.day : `บท/ท่อน ${idx + 1}`}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Memorize Canvas */}
-      <div className="rounded-2xl border border-border-hairline bg-bg-surface p-6 sm:p-8">
+      <div className="card-surface p-6 sm:p-8">
         <div className="mb-4 flex items-center justify-between text-xs text-text-muted">
-          <span>คลิกที่ช่องว่างเพื่อเปิดดูคำตอบทีละคำ</span>
+          <span>คลิกที่ปุ่มช่องว่างเพื่อเปิดดูคำตอบทีละคำ</span>
           {chunkMode && (
             <span className="font-[family-name:var(--font-google-sans)] font-bold text-gold-accent">
               ท่อนที่ {chunkIndex + 1} / {chant.lines.length}
@@ -174,12 +224,12 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                 }
               >
                 {line.section && (
-                  <div className="mb-3 text-xs font-bold text-gold-accent">
+                  <div className="mb-3 font-label text-xs text-gold-accent">
                     {line.section}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 font-[family-name:var(--font-thasadith)] text-xl font-bold leading-relaxed sm:text-2xl">
+                <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
                   {words.map((word, wIdx) => {
                     const key = `${originalIndex}-${wIdx}`;
                     const hidden = shouldHideWord(
@@ -188,40 +238,56 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
                       clozeLevel
                     );
                     const isRevealed = peekAll || revealedKeys[key];
-
-                    if (!hidden) {
-                      return (
-                        <span key={key} className="text-text-primary">
-                          {word}
-                        </span>
-                      );
-                    }
+                    const wordHint =
+                      hintMode === "word"
+                        ? findWordMeaning(
+                            word,
+                            line.wordMeanings,
+                            wIdx,
+                            words.length
+                          )
+                        : null;
 
                     return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => toggleRevealWord(key)}
-                        className={`rounded-lg border px-2.5 py-0.5 transition-all ${
-                          isRevealed
-                            ? "border-gold-accent/40 bg-gold-soft text-gold-accent"
-                            : "border-border-strong bg-bg-subtle text-transparent hover:border-gold-accent/60"
-                        }`}
-                        title={isRevealed ? "คลิกเพื่อซ่อน" : "คลิกเพื่อดูคำตอบ"}
-                      >
-                        <span className={isRevealed ? "" : "select-none"}>
-                          {word}
-                        </span>
-                      </button>
+                      <div key={key} className="flex flex-col items-start">
+                        {!hidden ? (
+                          <span className="font-[family-name:var(--font-thasadith)] text-xl font-bold text-text-primary sm:text-2xl">
+                            {word}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => toggleRevealWord(key)}
+                            className={`btn-tactile-secondary px-3 py-0.5 font-[family-name:var(--font-thasadith)] text-xl font-bold sm:text-2xl ${
+                              isRevealed
+                                ? "btn-tactile-active"
+                                : "bg-bg-subtle text-transparent"
+                            }`}
+                            title={isRevealed ? "คลิกเพื่อซ่อน" : "คลิกเพื่อดูคำตอบ"}
+                          >
+                            <span className={isRevealed ? "" : "select-none"}>
+                              {word}
+                            </span>
+                          </button>
+                        )}
+
+                        {wordHint && (
+                          <span className="mt-1 rounded-md border border-border-hairline bg-bg-surface px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                            คำใบ้: {wordHint}
+                          </span>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
 
-                {settings.showTranslation && (
-                  <WordTranslationBlock
-                    line={line}
-                    mode={settings.translationMode}
-                  />
+                {hintMode === "sentence" && (
+                  <p className="mt-4 border-t border-border-hairline pt-3 text-xs leading-relaxed text-text-secondary sm:text-sm">
+                    <strong className="font-label text-gold-accent">
+                      คำใบ้ทั้งบรรทัด:{" "}
+                    </strong>
+                    {line.meaning}
+                  </p>
                 )}
               </div>
             );
@@ -233,7 +299,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           <button
             type="button"
             onClick={handleNextOrFinish}
-            className="inline-flex items-center gap-2 rounded-xl bg-gold-accent px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-gold-hover dark:text-[#141210]"
+            className="btn-tactile-primary px-5 py-2.5 text-sm"
           >
             <Check className="h-4 w-4" />
             {chunkMode && chunkIndex < chant.lines.length - 1

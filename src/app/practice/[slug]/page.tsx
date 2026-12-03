@@ -29,14 +29,14 @@ function PracticeContent() {
 
   if (!chant) {
     return (
-      <div className="rounded-2xl border border-border-hairline bg-bg-surface p-8 text-center">
+      <div className="card-surface p-8 text-center">
         <h1 className="text-xl font-bold text-text-primary">ไม่พบบทสวดนี้</h1>
         <p className="mt-2 text-sm text-text-secondary">
           บทสวดที่คุณค้นหาอาจยังไม่ได้เพิ่มเข้าในคลัง
         </p>
         <Link
           href="/library"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gold-accent px-4 py-2 text-sm font-bold text-white dark:text-[#141210]"
+          className="btn-tactile-primary mt-5 px-4 py-2 text-sm"
         >
           กลับไปคลังบทสวด
         </Link>
@@ -51,30 +51,35 @@ function PracticeContent() {
         <div className="space-y-1.5">
           <Link
             href={chant.category === "ceremony" ? "/ceremony" : "/library"}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-text-muted transition-colors hover:text-gold-accent"
+            className="btn-tactile-secondary mb-1 px-3 py-1 text-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {chant.category === "ceremony"
-              ? "กลับไปหน้าพิธีสงฆ์ (สวดตามพระ)"
+              ? "กลับไปหน้าพิธีสงฆ์"
               : "กลับไปคลังบทสวด"}
           </Link>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
-            {chant.title}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
+              {chant.title}
+            </h1>
+            {chant.difficulty === "ยาก" && (
+              <span className="rounded-md border border-gold-accent/50 bg-gold-soft px-2.5 py-0.5 font-label text-xs text-gold-accent">
+                บทยาก (ฉบับสมบูรณ์)
+              </span>
+            )}
+          </div>
           <p className="text-sm text-text-secondary">{chant.subtitle}</p>
         </div>
 
-        {/* Mode & Script Controls */}
+        {/* Mode & Script Tactile Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Script Mode Quick Switch */}
-          <div className="flex items-center rounded-xl border border-border-hairline bg-bg-surface p-1 text-xs">
+          {/* Script Mode Switch */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => updateSettings({ scriptMode: "thai" })}
-              className={`rounded-lg px-2.5 py-1.5 font-bold transition-colors ${
-                settings.scriptMode === "thai"
-                  ? "bg-gold-soft text-gold-accent"
-                  : "text-text-secondary hover:text-text-primary"
+              className={`btn-tactile-secondary px-3 py-2 text-xs ${
+                settings.scriptMode === "thai" ? "btn-tactile-active" : ""
               }`}
             >
               คำอ่านไทย
@@ -82,25 +87,23 @@ function PracticeContent() {
             <button
               type="button"
               onClick={() => updateSettings({ scriptMode: "pali" })}
-              className={`rounded-lg px-2.5 py-1.5 font-bold transition-colors ${
-                settings.scriptMode === "pali"
-                  ? "bg-gold-soft text-gold-accent"
-                  : "text-text-secondary hover:text-text-primary"
+              className={`btn-tactile-secondary px-3 py-2 text-xs ${
+                settings.scriptMode === "pali" ? "btn-tactile-active" : ""
               }`}
             >
               บาลี (พินทุ)
             </button>
           </div>
 
-          {/* 3 Functional Tabs: ฝึกพิมพ์ / ฝึกท่องจำ / แปลคำต่อคำ */}
-          <div className="flex items-center rounded-xl border border-border-hairline bg-bg-surface p-1 text-xs">
+          {/* 3 Functional Tabs */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setMode("typing")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold transition-colors ${
+              className={`px-3.5 py-2 text-xs ${
                 mode === "typing"
-                  ? "bg-gold-accent text-white dark:text-[#141210]"
-                  : "text-text-secondary hover:text-text-primary"
+                  ? "btn-tactile-primary"
+                  : "btn-tactile-secondary"
               }`}
             >
               <Keyboard className="h-3.5 w-3.5" />
@@ -109,10 +112,10 @@ function PracticeContent() {
             <button
               type="button"
               onClick={() => setMode("memorize")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold transition-colors ${
+              className={`px-3.5 py-2 text-xs ${
                 mode === "memorize"
-                  ? "bg-gold-accent text-white dark:text-[#141210]"
-                  : "text-text-secondary hover:text-text-primary"
+                  ? "btn-tactile-primary"
+                  : "btn-tactile-secondary"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -121,10 +124,10 @@ function PracticeContent() {
             <button
               type="button"
               onClick={() => setMode("words")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold transition-colors ${
+              className={`px-3.5 py-2 text-xs ${
                 mode === "words"
-                  ? "bg-gold-accent text-white dark:text-[#141210]"
-                  : "text-text-secondary hover:text-text-primary"
+                  ? "btn-tactile-primary"
+                  : "btn-tactile-secondary"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -156,7 +159,7 @@ export default function PracticePage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl border border-border-hairline bg-bg-surface p-8 text-center text-sm text-text-muted">
+        <div className="card-surface p-8 text-center text-sm text-text-muted">
           กำลังเตรียมบทสวด...
         </div>
       }

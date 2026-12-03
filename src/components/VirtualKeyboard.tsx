@@ -11,18 +11,18 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
   const match = findThaiKeyForChar(nextChar);
 
   return (
-    <div className="rounded-2xl border border-border-hairline bg-bg-surface p-3 sm:p-4">
+    <div className="card-surface p-3.5 sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-text-muted">แป้นพิมพ์ไทย (เกษมณี)</span>
+        <label className="text-text-muted">แป้นพิมพ์ไทย (เกษมณี)</label>
         {match ? (
-          <div className="flex items-center gap-1.5 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-medium text-gold-accent">
+          <div className="flex items-center gap-1.5 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-gold-accent">
             <span>ปุ่มถัดไป:</span>
-            <span className="font-[family-name:var(--font-google-sans)] font-semibold">
+            <span className="font-[family-name:var(--font-google-sans)] font-bold">
               {match.label}
             </span>
           </div>
         ) : (
-          <span className="text-text-muted">พร้อมพิมพ์</span>
+          <span className="font-label text-text-muted">พร้อมพิมพ์</span>
         )}
       </div>
 
@@ -47,14 +47,14 @@ export function VirtualKeyboard({ nextChar }: VirtualKeyboardProps) {
               return (
                 <div
                   key={key.id}
-                  className={`flex h-10 ${widthClass} flex-col items-center justify-center rounded-lg border text-xs transition-all ${
+                  className={`flex h-10 ${widthClass} flex-col items-center justify-center rounded-lg border border-b-2 text-xs transition-all ${
                     isActive
-                      ? "border-gold-accent bg-gold-accent text-white shadow-xs dark:text-[#141210]"
-                      : "border-border-hairline bg-bg-primary text-text-secondary"
+                      ? "translate-y-[1px] border-gold-lip bg-gold-accent text-white shadow-xs dark:text-[#141210]"
+                      : "border-border-strong bg-bg-primary text-text-secondary"
                   }`}
                 >
                   {isShiftKey || isSpaceKey ? (
-                    <span className="font-[family-name:var(--font-google-sans)] text-[11px] font-medium">
+                    <span className="font-[family-name:var(--font-google-sans)] text-[11px] font-bold">
                       {key.normal}
                     </span>
                   ) : (

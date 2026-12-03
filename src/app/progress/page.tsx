@@ -37,7 +37,13 @@ export default function ProgressPage() {
       desc: "ฝึกบทสวดตามพระครบอย่างน้อย ๓ บท",
       unlocked:
         mounted &&
-        ["arathana-sila", "arathana-dhamma", "arathana-paritta", "sanghadana", "kruat-nam"].filter(
+        [
+          "arathana-sila",
+          "arathana-dhamma",
+          "arathana-paritta",
+          "sanghadana",
+          "kruat-nam",
+        ].filter(
           (slug) =>
             (progress.chants[slug]?.completedTyping ?? 0) > 0 ||
             (progress.chants[slug]?.completedMemorize ?? 0) > 0
@@ -70,41 +76,41 @@ export default function ProgressPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border-hairline bg-bg-surface p-5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
+        <div className="card-surface p-5">
+          <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Flame className="h-4 w-4 text-gold-accent" />
             วันต่อเนื่อง (Streak)
-          </div>
+          </label>
           <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-gold-accent">
             {mounted ? progress.streakDays : 0}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border-hairline bg-bg-surface p-5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
+        <div className="card-surface p-5">
+          <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <CheckCircle2 className="h-4 w-4 text-gold-accent" />
             บทที่ฝึกแล้ว
-          </div>
+          </label>
           <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
             {mounted ? completedCount : 0}/{CHANTS.length}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border-hairline bg-bg-surface p-5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
+        <div className="card-surface p-5">
+          <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Keyboard className="h-4 w-4 text-gold-accent" />
             ความเร็วสูงสุด (WPM)
-          </div>
+          </label>
           <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
             {mounted ? bestWpmOverall : 0}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border-hairline bg-bg-surface p-5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
+        <div className="card-surface p-5">
+          <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Sparkles className="h-4 w-4 text-gold-accent" />
             รอบฝึกทั้งหมด
-          </div>
+          </label>
           <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
             {mounted ? totalTyping + totalMemorize : 0}
           </div>
@@ -125,7 +131,7 @@ export default function ProgressPage() {
               className={`rounded-2xl border p-5 transition-colors ${
                 b.unlocked
                   ? "border-gold-accent/50 bg-gold-soft"
-                  : "border-border-hairline bg-bg-surface opacity-70"
+                  : "border-border-hairline bg-bg-surface opacity-75"
               }`}
             >
               <div className="flex items-center justify-between">
@@ -133,7 +139,7 @@ export default function ProgressPage() {
                   {b.title}
                 </h3>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-2.5 py-0.5 font-label text-[11px] ${
                     b.unlocked
                       ? "bg-gold-accent text-white dark:text-[#141210]"
                       : "bg-bg-subtle text-text-muted"
@@ -153,15 +159,15 @@ export default function ProgressPage() {
         <h2 className="text-base font-bold text-text-primary">
           รายละเอียดรายบทสวด
         </h2>
-        <div className="overflow-x-auto rounded-2xl border border-border-hairline bg-bg-surface">
+        <div className="card-surface overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border-hairline bg-bg-primary text-xs text-text-muted">
               <tr>
-                <th className="px-4 py-3 font-bold">บทสวด</th>
-                <th className="px-4 py-3 font-bold">ฝึกพิมพ์</th>
-                <th className="px-4 py-3 font-bold">ฝึกท่องจำ</th>
-                <th className="px-4 py-3 font-bold">WPM สูงสุด</th>
-                <th className="px-4 py-3 font-bold">จัดการ</th>
+                <th className="px-4 py-3 font-label">บทสวด</th>
+                <th className="px-4 py-3 font-label">ฝึกพิมพ์</th>
+                <th className="px-4 py-3 font-label">ฝึกท่องจำ</th>
+                <th className="px-4 py-3 font-label">WPM สูงสุด</th>
+                <th className="px-4 py-3 font-label">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-hairline">
@@ -169,7 +175,7 @@ export default function ProgressPage() {
                 const p = mounted ? progress.chants[c.slug] : undefined;
                 return (
                   <tr key={c.slug} className="hover:bg-bg-primary/60">
-                    <td className="px-4 py-3 font-bold text-text-primary">
+                    <td className="px-4 py-3 font-label text-text-primary">
                       {c.title}
                     </td>
                     <td className="px-4 py-3 text-text-secondary">
@@ -184,7 +190,7 @@ export default function ProgressPage() {
                     <td className="px-4 py-3">
                       <Link
                         href={`/practice/${c.slug}`}
-                        className="text-xs font-bold text-gold-accent hover:underline"
+                        className="btn-tactile-secondary px-3 py-1 text-xs"
                       >
                         เข้าฝึก →
                       </Link>
