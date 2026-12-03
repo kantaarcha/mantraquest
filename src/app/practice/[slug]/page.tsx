@@ -10,6 +10,7 @@ import { useApp } from "@/context/AppContext";
 import { TypingStudio } from "@/components/TypingStudio";
 import { MemorizeStudio } from "@/components/MemorizeStudio";
 import { WordStudyStudio } from "@/components/WordStudyStudio";
+import { DifficultyBadge } from "@/components/DifficultyBadge";
 
 function PracticeContent() {
   const params = useParams<{ slug: string }>();
@@ -48,7 +49,7 @@ function PracticeContent() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Link
             href={chant.category === "ceremony" ? "/ceremony" : "/library"}
             className="btn-tactile-secondary mb-1 px-3 py-1 text-xs"
@@ -58,17 +59,20 @@ function PracticeContent() {
               ? "กลับไปหน้าพิธีสงฆ์"
               : "กลับไปคลังบทสวด"}
           </Link>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
               {chant.title}
             </h1>
-            {chant.difficulty === "ยาก" && (
-              <span className="rounded-md border border-gold-accent/50 bg-gold-soft px-2.5 py-0.5 font-label text-xs text-gold-accent">
-                บทยาก (ฉบับสมบูรณ์)
-              </span>
-            )}
+            <DifficultyBadge
+              difficulty={chant.difficulty}
+              rating={chant.rating}
+            />
           </div>
           <p className="text-sm text-text-secondary">{chant.subtitle}</p>
+          <p className="rounded-xl border border-border-hairline bg-bg-surface px-3.5 py-2 text-xs text-text-secondary">
+            <strong className="font-label text-gold-accent">สวดเพื่ออะไร: </strong>
+            {chant.purpose}
+          </p>
         </div>
 
         {/* Mode & Script Tactile Controls */}

@@ -5,8 +5,11 @@ import {
   BookOpenCheck,
   Eye,
   EyeOff,
+  EyeClosed,
   Keyboard,
   Layers,
+  List,
+  LayoutGrid,
   RotateCcw,
   Timer,
   Wind,
@@ -16,6 +19,7 @@ import { useApp } from "@/context/AppContext";
 import { VirtualKeyboard } from "@/components/VirtualKeyboard";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { findWordMeaning } from "@/lib/word-gloss";
+import { toThaiDigits } from "@/lib/thai-digits";
 
 interface TypingStudioProps {
   chant: Chant;
@@ -31,10 +35,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const { settings, updateSettings, recordPractice, resolvedTheme } = useApp();
   const [subMode, setSubMode] = useState<TypingSubMode>("relax");
   const [scopeMode, setScopeMode] = useState<TypingScopeMode>("full");
+  const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
   const [selectedPartIndex, setSelectedPartIndex] = useState(0);
   const [lineIndex, setLineIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [peekBlind, setPeekBlind] = useState(false);
 
   const [startTime, setStartTime] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -54,29 +60,35 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const currentLine = activeLines[lineIndex] ?? activeLines[0];
 
+  const upcomingLines = useMemo(() => {
+    if (scopeMode === "partial" || subMode === "blind") return [];
+    return activeLines.slice(lineIndex + 1, lineIndex + 5);
+  }, [activeLines, lineIndex, scopeMode, subMode]);
+
   const targetText = useMemo(() => {
     if (!currentLine) return "";
     return settings.scriptMode === "pali" ? currentLine.pali : currentLine.thai;
   }, [currentLine, settings.scriptMode]);
 
-  // Build word tokens with exact character start indices + 1-to-1 meaning
   const wordTokens = useMemo<WordToken[]>(() => {
     if (!targetText || !currentLine) return [];
     const rawWords = targetText.split(" ");
     const tokens: WordToken[] = [];
     let cursor = 0;
     rawWords.forEach((word, i) => {
-      const meaning = findWordMeaning(
-        word,
-        currentLine.wordMeanings,
-        i,
-        rawWords.length
-      );
+      const meaning = currentLine.isCipher
+        ? null
+        : findWordMeaning(word, currentLine.wordMeanings, i);
       tokens.push({ word, startIdx: cursor, meaning });
-      cursor += word.length + 1; // +1 for space
+      cursor += word.length + 1;
     });
     return tokens;
   }, [targetText, currentLine]);
+
+  const hasAnyWordGloss = useMemo(
+    () => wordTokens.some((t) => Boolean(t.meaning)),
+    [wordTokens]
+  );
 
   const totalCharsAllLines = useMemo(() => {
     return activeLines.reduce((acc, l) => {
@@ -94,6 +106,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     setCorrectKeystrokes(0);
     setMistypedChars({});
     setCompleted(false);
+    setPeekBlind(false);
     setTimeout(() => inputRef.current?.focus(), 50);
   }, []);
 
@@ -203,10 +216,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   const showInterlinearWordGloss =
     settings.showTranslation &&
+    hasAnyWordGloss &&
     (settings.translationMode === "word" || settings.translationMode === "both");
   const showSentenceTranslation =
     settings.showTranslation &&
-    (settings.translationMode === "sentence" || settings.translationMode === "both");
+    (settings.translationMode === "sentence" ||
+      settings.translationMode === "both" ||
+      !hasAnyWordGloss);
 
   if (completed) {
     return (
@@ -224,12 +240,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
 
   return (
     <div className="space-y-4">
-      {/* Scope & Part Selector Bar */}
+      {/* Scope & Submode Controls */}
       <div className="card-surface flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Partial vs Full Chant */}
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-text-muted">ขอบเขตการฝึก:</label>
+            <label className="text-xs text-text-muted">ขอบเขต:</label>
             <button
               type="button"
               onClick={() => {
@@ -243,7 +259,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              พิมพ์บางส่วน (เลือกท่อน)
+              พิมพ์บางส่วน (เลือกบรรทัด)
             </button>
             <button
               type="button"
@@ -258,12 +274,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               }`}
             >
               <BookOpenCheck className="h-3.5 w-3.5" />
-              พิมพ์ทั้งบท ({chant.lines.length} ท่อน • บทยาก)
+              พิมพ์ทั้งบท ({toThaiDigits(chant.lines.length)} บรรทัด • ยาก)
             </button>
           </div>
 
-          {/* Relax vs Timed */}
-          <div className="flex items-center gap-1.5">
+          {/* Relax / Timed / Blind Recall */}
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSubMode("relax")}
@@ -282,96 +298,171 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               }`}
             >
               <Timer className="h-3.5 w-3.5" />
-              จับเวลา (WPM)
+              จับเวลา
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubMode("blind")}
+              className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+                subMode === "blind" ? "btn-tactile-active" : ""
+              }`}
+              title="ปิดข้อความบทสวดเพื่อทดสอบพิมพ์จากความจำ"
+            >
+              <EyeClosed className="h-3.5 w-3.5" />
+              จำพิมพ์เอง
             </button>
           </div>
         </div>
 
-        {/* Specific Part Picker when Partial or Day-Color Chant */}
-        {(scopeMode === "partial" || chant.hasDayColors) && (
+        {/* Specific Verse/Line Picker (Row or Chip View) */}
+        {(scopeMode === "partial" || chant.hasDayColors || chant.lines.length > 3) && (
           <div className="border-t border-border-hairline pt-3">
-            <label className="mb-2 block text-xs text-text-muted">
-              {chant.hasDayColors
-                ? "เลือกวันเกิดประจำคาถา (๗ วัน รวมพุธกลางคืน):"
-                : "เลือกท่อน / บทที่ต้องการฝึก:"}
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {chant.lines.map((l, idx) => {
-                const isSelected =
-                  scopeMode === "partial"
-                    ? selectedPartIndex === idx
-                    : lineIndex === idx;
-                const cHex = l.dayColor
-                  ? resolvedTheme === "dark"
-                    ? l.dayColor.darkHex
-                    : l.dayColor.hex
-                  : undefined;
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs text-text-muted">
+                {chant.hasDayColors
+                  ? "เลือกวันเกิดประจำคาถา (๗ วัน รวมพุธกลางคืน):"
+                  : "กดเลือกบรรทัดที่ต้องการฝึกได้ทันที:"}
+              </label>
 
-                return (
+              {!chant.hasDayColors && (
+                <div className="flex items-center gap-1">
                   <button
-                    key={l.id}
                     type="button"
-                    onClick={() => {
-                      if (scopeMode === "partial") {
-                        setSelectedPartIndex(idx);
-                        setLineIndex(0);
-                      } else {
-                        setLineIndex(idx);
-                      }
-                      setTyped("");
-                      setTimeout(() => inputRef.current?.focus(), 30);
-                    }}
-                    className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
-                      isSelected ? "btn-tactile-active" : ""
+                    onClick={() => setPickerStyle("row")}
+                    className={`btn-tactile-secondary px-2 py-1 text-[11px] ${
+                      pickerStyle === "row" ? "btn-tactile-active" : ""
                     }`}
-                    style={
-                      isSelected && cHex
-                        ? { borderColor: cHex, color: cHex }
-                        : undefined
-                    }
                   >
-                    {l.dayColor ? (
-                      <>
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: cHex }}
-                        />
-                        {l.dayColor.day} ({l.dayColor.japaCount} จบ)
-                      </>
-                    ) : (
-                      <span>
-                        ท่อน {idx + 1}
-                        {l.section ? `: ${l.section.split(":")[0]}` : ""}
-                      </span>
-                    )}
+                    <List className="h-3 w-3" />
+                    แบบแถว
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => setPickerStyle("chip")}
+                    className={`btn-tactile-secondary px-2 py-1 text-[11px] ${
+                      pickerStyle === "chip" ? "btn-tactile-active" : ""
+                    }`}
+                  >
+                    <LayoutGrid className="h-3 w-3" />
+                    แบบปุ่ม
+                  </button>
+                </div>
+              )}
             </div>
+
+            {pickerStyle === "row" && !chant.hasDayColors ? (
+              <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
+                {chant.lines.map((l, idx) => {
+                  const isSelected =
+                    scopeMode === "partial"
+                      ? selectedPartIndex === idx
+                      : lineIndex === idx;
+                  const txt = settings.scriptMode === "pali" ? l.pali : l.thai;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        if (scopeMode === "partial") {
+                          setSelectedPartIndex(idx);
+                          setLineIndex(0);
+                        } else {
+                          setLineIndex(idx);
+                        }
+                        setTyped("");
+                        setTimeout(() => inputRef.current?.focus(), 30);
+                      }}
+                      className={`btn-tactile-secondary w-full justify-between px-3 py-2 text-left text-xs ${
+                        isSelected ? "btn-tactile-active" : ""
+                      }`}
+                    >
+                      <span className="line-clamp-1 font-[family-name:var(--font-thasadith)] text-sm font-bold">
+                        {l.section ? `${l.section} — ` : ""}
+                        <span className="font-normal opacity-80">{txt}</span>
+                      </span>
+                      <span className="shrink-0 pl-2 font-label text-[11px]">
+                        {isSelected ? "กำลังฝึก" : "กดฝึก →"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {chant.lines.map((l, idx) => {
+                  const isSelected =
+                    scopeMode === "partial"
+                      ? selectedPartIndex === idx
+                      : lineIndex === idx;
+                  const cHex = l.dayColor
+                    ? resolvedTheme === "dark"
+                      ? l.dayColor.darkHex
+                      : l.dayColor.hex
+                    : undefined;
+
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => {
+                        if (scopeMode === "partial") {
+                          setSelectedPartIndex(idx);
+                          setLineIndex(0);
+                        } else {
+                          setLineIndex(idx);
+                        }
+                        setTyped("");
+                        setTimeout(() => inputRef.current?.focus(), 30);
+                      }}
+                      className={`btn-tactile-secondary px-2.5 py-1 text-xs ${
+                        isSelected ? "btn-tactile-active" : ""
+                      }`}
+                      style={
+                        isSelected && cHex
+                          ? { borderColor: cHex, color: cHex }
+                          : undefined
+                      }
+                    >
+                      {l.dayColor ? (
+                        <>
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: cHex }}
+                          />
+                          {l.dayColor.day} ({toThaiDigits(l.dayColor.japaCount)} จบ)
+                        </>
+                      ) : (
+                        <span>{l.section ?? `บรรทัดที่ ${toThaiDigits(idx + 1)}`}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Secondary Toolbar: Stats + Helper Toggles */}
+        {/* Secondary Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-hairline pt-3">
           <div className="flex items-center gap-4 text-xs">
             <span className="text-text-muted">
-              ความคืบหน้า:{" "}
-              <strong className="font-[family-name:var(--font-google-sans)] text-text-primary">
-                {lineIndex + 1}/{activeLines.length}
+              ลำดับ:{" "}
+              <strong className="font-label text-text-primary">
+                {toThaiDigits(lineIndex + 1)}/{toThaiDigits(activeLines.length)}
               </strong>
             </span>
             {subMode === "timed" && (
               <>
                 <span className="text-text-muted">
                   WPM:{" "}
-                  <strong className="font-[family-name:var(--font-google-sans)] text-gold-accent">
-                    {currentWpm}
+                  <strong className="font-label text-gold-accent">
+                    {toThaiDigits(currentWpm)}
                   </strong>
                 </span>
                 <span className="text-text-muted">
                   แม่นยำ:{" "}
-                  <strong className="font-[family-name:var(--font-google-sans)] text-text-primary">
-                    {currentAccuracy}%
+                  <strong className="font-label text-text-primary">
+                    {toThaiDigits(currentAccuracy)}%
                   </strong>
                 </span>
               </>
@@ -379,6 +470,26 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            {subMode === "blind" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPeekBlind((p) => !p);
+                  inputRef.current?.focus();
+                }}
+                className={`btn-tactile-secondary px-3 py-1.5 text-xs ${
+                  peekBlind ? "btn-tactile-active" : ""
+                }`}
+              >
+                {peekBlind ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+                {peekBlind ? "ซ่อนบทสวด" : "แอบดูบท"}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() =>
@@ -393,7 +504,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               ) : (
                 <EyeOff className="h-3.5 w-3.5" />
               )}
-              แปลใต้คำ
+              คำแปล
             </button>
 
             <button
@@ -444,7 +555,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         />
       </div>
 
-      {/* Typing Canvas with Interlinear Word-by-Word Translation directly beneath each word */}
+      {/* Typing Canvas */}
       <div
         onClick={() => inputRef.current?.focus()}
         className={`card-surface relative cursor-text p-6 transition-colors sm:p-9 ${
@@ -503,6 +614,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           </div>
         )}
 
+        {subMode === "blind" && !peekBlind && (
+          <div className="mb-4 rounded-xl border border-gold-accent/30 bg-gold-soft/50 px-3.5 py-2 text-xs text-text-secondary">
+            <strong className="font-label text-gold-accent">โหมดจำพิมพ์เอง:</strong>{" "}
+            พิมพ์บทสวดจากความจำ (ตัวอักษรจะปรากฏเมื่อพิมพ์ หรือกดปุ่ม “แอบดูบท” ด้านบน)
+          </div>
+        )}
+
         {/* Word-by-word interlinear typing flow */}
         <div className="flex flex-wrap items-start gap-x-3.5 gap-y-5 select-none">
           {wordTokens.map((tok, wIdx) => {
@@ -522,6 +640,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                     const isCurrent = globalIdx === typed.length;
                     const isCorrect = isTyped && typed[globalIdx] === char;
                     const isWrong = isTyped && typed[globalIdx] !== char;
+
+                    const isHiddenInBlind =
+                      subMode === "blind" && !peekBlind && !isTyped;
 
                     return (
                       <span
@@ -543,11 +664,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                             style={{ backgroundColor: dayAccent ?? "var(--gold-accent)" }}
                           />
                         )}
-                        {char}
+                        {isHiddenInBlind ? "•" : isWrong ? typed[globalIdx] : char}
                       </span>
                     );
                   })}
-                  {/* Space indicator after word */}
                   {hasSpaceAfter && (
                     <span
                       className={`relative inline-block w-2 ${
@@ -566,10 +686,16 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                   )}
                 </div>
 
-                {/* Inline Word Meaning directly underneath the word (NO arrow) */}
-                {showInterlinearWordGloss && tok.meaning && (
-                  <span className="mt-1 rounded-md border border-border-hairline bg-bg-primary px-2 py-0.5 text-[11px] font-medium leading-tight text-text-secondary">
-                    {tok.meaning}
+                {/* Equal-height translation block under every word (no arrows) */}
+                {showInterlinearWordGloss && (
+                  <span
+                    className={`mt-1 min-h-[26px] rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight ${
+                      tok.meaning
+                        ? "border-border-hairline bg-bg-primary text-text-secondary"
+                        : "border-dashed border-border-hairline/70 bg-bg-primary/40 text-text-muted/60"
+                    }`}
+                  >
+                    {tok.meaning ?? "—"}
                   </span>
                 )}
               </div>
@@ -577,12 +703,47 @@ export function TypingStudio({ chant }: TypingStudioProps) {
           })}
         </div>
 
-        {/* Full Sentence Translation & Note */}
-        {(showSentenceTranslation || currentLine?.note) && (
+        {/* Upcoming lines (2, 3, 4, 5) preview */}
+        {upcomingLines.length > 0 && (
           <div className="mt-6 space-y-2 border-t border-border-hairline pt-4">
+            <label className="block text-[11px] text-text-muted">
+              บรรทัดถัดไป (คลิกเพื่อข้ามไปฝึกบรรทัดนั้น):
+            </label>
+            {upcomingLines.map((nextL, offset) => {
+              const targetLineIdx = lineIndex + 1 + offset;
+              const txt =
+                settings.scriptMode === "pali" ? nextL.pali : nextL.thai;
+              return (
+                <button
+                  key={nextL.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLineIndex(targetLineIdx);
+                    setTyped("");
+                    inputRef.current?.focus();
+                  }}
+                  className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-bg-primary"
+                >
+                  <span
+                    className={`${typingFontClass} text-base text-text-muted/75 sm:text-lg`}
+                  >
+                    {txt}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Sentence Translation & Note */}
+        {(showSentenceTranslation || currentLine?.note) && (
+          <div className="mt-5 space-y-2 border-t border-border-hairline pt-4">
             {showSentenceTranslation && currentLine && (
               <p className="text-sm leading-relaxed text-text-secondary">
-                <strong className="font-label text-gold-accent">คำแปลรวม: </strong>
+                <strong className="font-label text-gold-accent">
+                  {currentLine.isCipher ? "คำแปลภาพรวม: " : "คำแปลรวม: "}
+                </strong>
                 {currentLine.meaning}
               </p>
             )}
@@ -596,8 +757,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         )}
       </div>
 
-      {/* Virtual Keyboard */}
-      {settings.showKeyboard && <VirtualKeyboard nextChar={nextChar} />}
+      {/* Virtual Keyboard (hide key hint in blind mode unless peeking) */}
+      {settings.showKeyboard && (
+        <VirtualKeyboard
+          nextChar={subMode === "blind" && !peekBlind ? "" : nextChar}
+        />
+      )}
     </div>
   );
 }

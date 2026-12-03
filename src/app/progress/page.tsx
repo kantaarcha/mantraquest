@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Award, CheckCircle2, Flame, Keyboard, Sparkles } from "lucide-react";
 import { CHANTS } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
+import { toThaiDigits } from "@/lib/thai-digits";
+import { DifficultyBadge } from "@/components/DifficultyBadge";
 
 export default function ProgressPage() {
   const { progress, mounted } = useApp();
@@ -81,8 +83,8 @@ export default function ProgressPage() {
             <Flame className="h-4 w-4 text-gold-accent" />
             วันต่อเนื่อง (Streak)
           </label>
-          <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-gold-accent">
-            {mounted ? progress.streakDays : 0}
+          <div className="mt-2 font-label text-3xl font-bold text-gold-accent">
+            {toThaiDigits(mounted ? progress.streakDays : 0)}
           </div>
         </div>
 
@@ -91,8 +93,9 @@ export default function ProgressPage() {
             <CheckCircle2 className="h-4 w-4 text-gold-accent" />
             บทที่ฝึกแล้ว
           </label>
-          <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
-            {mounted ? completedCount : 0}/{CHANTS.length}
+          <div className="mt-2 font-label text-3xl font-bold text-text-primary">
+            {toThaiDigits(mounted ? completedCount : 0)}/
+            {toThaiDigits(CHANTS.length)}
           </div>
         </div>
 
@@ -101,8 +104,8 @@ export default function ProgressPage() {
             <Keyboard className="h-4 w-4 text-gold-accent" />
             ความเร็วสูงสุด (WPM)
           </label>
-          <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
-            {mounted ? bestWpmOverall : 0}
+          <div className="mt-2 font-label text-3xl font-bold text-text-primary">
+            {toThaiDigits(mounted ? bestWpmOverall : 0)}
           </div>
         </div>
 
@@ -111,8 +114,8 @@ export default function ProgressPage() {
             <Sparkles className="h-4 w-4 text-gold-accent" />
             รอบฝึกทั้งหมด
           </label>
-          <div className="mt-2 font-[family-name:var(--font-google-sans)] text-3xl font-bold text-text-primary">
-            {mounted ? totalTyping + totalMemorize : 0}
+          <div className="mt-2 font-label text-3xl font-bold text-text-primary">
+            {toThaiDigits(mounted ? totalTyping + totalMemorize : 0)}
           </div>
         </div>
       </div>
@@ -164,6 +167,7 @@ export default function ProgressPage() {
             <thead className="border-b border-border-hairline bg-bg-primary text-xs text-text-muted">
               <tr>
                 <th className="px-4 py-3 font-label">บทสวด</th>
+                <th className="px-4 py-3 font-label">ระดับ</th>
                 <th className="px-4 py-3 font-label">ฝึกพิมพ์</th>
                 <th className="px-4 py-3 font-label">ฝึกท่องจำ</th>
                 <th className="px-4 py-3 font-label">WPM สูงสุด</th>
@@ -178,14 +182,23 @@ export default function ProgressPage() {
                     <td className="px-4 py-3 font-label text-text-primary">
                       {c.title}
                     </td>
-                    <td className="px-4 py-3 text-text-secondary">
-                      {p?.completedTyping ?? 0} รอบ
+                    <td className="px-4 py-3">
+                      <DifficultyBadge
+                        difficulty={c.difficulty}
+                        rating={c.rating}
+                        compact
+                      />
                     </td>
                     <td className="px-4 py-3 text-text-secondary">
-                      {p?.completedMemorize ?? 0} รอบ
+                      {toThaiDigits(p?.completedTyping ?? 0)} รอบ
                     </td>
-                    <td className="px-4 py-3 font-bold text-gold-accent">
-                      {p && p.bestWpm > 0 ? `${p.bestWpm} WPM` : "—"}
+                    <td className="px-4 py-3 text-text-secondary">
+                      {toThaiDigits(p?.completedMemorize ?? 0)} รอบ
+                    </td>
+                    <td className="px-4 py-3 font-label text-gold-accent">
+                      {p && p.bestWpm > 0
+                        ? `${toThaiDigits(p.bestWpm)} WPM`
+                        : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <Link

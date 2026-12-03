@@ -103,12 +103,12 @@ export function SettingsModal() {
           {/* Translation Mode */}
           <div>
             <label className="mb-2 block text-sm font-bold text-text-primary">
-              การแสดงคำแปลขณะฝึกพิมพ์
+              การแสดงคำแปล (ใช้ได้ทั้งโหมดพิมพ์และโหมดอ่าน)
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { value: "word", label: "แปลใต้แต่ละคำ" },
+                  { value: "word", label: "แปลใต้คำ (๑:๑)" },
                   { value: "sentence", label: "แปลทั้งบรรทัด" },
                   { value: "both", label: "ทั้งสองแบบ" },
                 ] as { value: TranslationMode; label: string }[]

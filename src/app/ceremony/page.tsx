@@ -5,14 +5,8 @@ import Link from "next/link";
 import { BookOpen, CheckCircle2, Keyboard, Sparkles } from "lucide-react";
 import { CEREMONY_SEQUENCE } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
-
-const CEREMONY_HINTS: Record<number, string> = {
-  1: "ใช้กล่าวนำก่อนพระสงฆ์ให้ศีล ๕ ในงานทำบุญบ้าน งานมงคล หรือก่อนฟังธรรม",
-  2: "ใช้กล่าวเมื่อจะนิมนต์พระสงฆ์ขึ้นแสดงพระธรรมเทศนา",
-  3: "ใช้กล่าวในงานมงคล (เช่น ขึ้นบ้านใหม่ วันเกิด) เพื่อนิมนต์พระสงฆ์เจริญพระพุทธมนต์",
-  4: "ใช้กล่าวพร้อมกันเมื่อน้อมถวายภัตตาหารและเครื่องไทยธรรมแด่พระสงฆ์",
-  5: "ใช้ตั้งจิตกรวดน้ำอุทิศส่วนกุศลฉบับเต็มในขณะที่พระสงฆ์สวดอนุโมทนา (ยะถา วาริวะหา...)",
-};
+import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { toThaiDigits } from "@/lib/thai-digits";
 
 export default function CeremonyPage() {
   const { settings, progress, mounted } = useApp();
@@ -28,7 +22,7 @@ export default function CeremonyPage() {
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
           รวบรวมบทสวดที่ฆราวาสมักต้องกล่าวนำหรือสวดตามพระในงานบุญเรียงตามลำดับขั้นตอน
-          ตั้งแต่ต้นจนจบพิธี พร้อมคำแปลศัพท์ ๑ คำต่อ ๑ แปล
+          ตั้งแต่ต้นจนจบพิธี พร้อมจุดประสงค์ของการสวดและคำแปลศัพท์ ๑ คำต่อ ๑ แปล
         </p>
       </div>
 
@@ -49,14 +43,19 @@ export default function CeremonyPage() {
             <div key={chant.slug} className="card-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft font-[family-name:var(--font-google-sans)] text-sm font-bold text-gold-accent">
-                    {order}
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft font-label text-sm font-bold text-gold-accent">
+                    {toThaiDigits(order)}
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg font-bold text-text-primary">
                         {chant.title}
                       </h2>
+                      <DifficultyBadge
+                        difficulty={chant.difficulty}
+                        rating={chant.rating}
+                        compact
+                      />
                       {done && (
                         <span className="inline-flex items-center gap-1 font-label text-xs text-status-correct">
                           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -65,7 +64,10 @@ export default function CeremonyPage() {
                       )}
                     </div>
                     <p className="mt-1 text-xs text-text-secondary">
-                      {CEREMONY_HINTS[order] ?? chant.subtitle}
+                      <strong className="font-label text-gold-accent">
+                        สวดเพื่อ:{" "}
+                      </strong>
+                      {chant.purpose}
                     </p>
                   </div>
                 </div>

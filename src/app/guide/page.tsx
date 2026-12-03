@@ -1,9 +1,20 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Keyboard } from "lucide-react";
 import { PALI_SPECIAL_CHARS, PALI_VOCABULARY } from "@/data/pali-guide";
+import { toThaiDigits } from "@/lib/thai-digits";
+import { useApp } from "@/context/AppContext";
 
 export default function GuidePage() {
+  const { settings } = useApp();
+
+  const fontClass =
+    settings.typingFont === "sarabun"
+      ? "font-[family-name:var(--font-sarabun)] font-medium"
+      : "font-[family-name:var(--font-thasadith)] font-bold";
+
   return (
     <div className="space-y-10">
       <div className="space-y-2">
@@ -32,8 +43,8 @@ export default function GuidePage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold-accent/40 bg-gold-soft font-[family-name:var(--font-thasadith)] text-2xl font-bold text-gold-accent">
                   {item.char === "ฺ" || item.char === "ํ" ? `อ${item.char}` : item.char}
                 </span>
-                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-[family-name:var(--font-google-sans)] text-xs font-bold text-text-primary">
-                  {item.keyHint}
+                <span className="rounded-lg border border-border-hairline bg-bg-primary px-2.5 py-1 font-label text-xs font-bold text-text-primary">
+                  {toThaiDigits(item.keyHint)}
                 </span>
               </div>
 
@@ -45,7 +56,7 @@ export default function GuidePage() {
               </p>
               <div className="mt-3 border-t border-border-hairline pt-2.5 text-xs text-text-muted">
                 ตัวอย่าง:{" "}
-                <span className="font-label text-text-primary">
+                <span className={`${fontClass} text-text-primary`}>
                   {item.example}
                 </span>
               </div>
@@ -73,7 +84,7 @@ export default function GuidePage() {
             <tbody className="divide-y divide-border-hairline">
               {PALI_VOCABULARY.map((v) => (
                 <tr key={v.pali} className="hover:bg-bg-primary/60">
-                  <td className="px-4 py-3 font-label text-gold-accent">
+                  <td className={`px-4 py-3 ${fontClass} text-gold-accent`}>
                     {v.pali}
                   </td>
                   <td className="px-4 py-3 text-text-secondary">{v.thaiRead}</td>

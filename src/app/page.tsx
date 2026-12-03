@@ -6,6 +6,8 @@ import { ArrowRight, BookOpen, Flame, Keyboard, Shield, Sparkles } from "lucide-
 import { CHANTS } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
 import { GoldFlakesBackground } from "@/components/GoldFlakesBackground";
+import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { toThaiDigits } from "@/lib/thai-digits";
 
 export default function HomePage() {
   const { settings, progress, mounted, setIsSettingsOpen } = useApp();
@@ -77,7 +79,7 @@ export default function HomePage() {
                 href="/library"
                 className="btn-tactile-secondary px-5 py-3 text-sm"
               >
-                คลังบทสวด ({CHANTS.length} บท)
+                คลังบทสวด ({toThaiDigits(CHANTS.length)} บท)
               </Link>
               <Link
                 href="/ceremony"
@@ -104,16 +106,22 @@ export default function HomePage() {
               <label className="text-xs tracking-wide text-gold-accent">
                 บทสวดแนะนำประจำวัน (Daily Quest)
               </label>
-              <span className="rounded-md border border-border-hairline bg-bg-primary px-2.5 py-0.5 font-label text-xs text-text-muted">
-                ระดับ: {dailyChant.difficulty} • ~{dailyChant.estimatedMinutes} นาที
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <DifficultyBadge
+                  difficulty={dailyChant.difficulty}
+                  rating={dailyChant.rating}
+                />
+                <span className="rounded-md border border-border-hairline bg-bg-primary px-2.5 py-0.5 font-label text-xs text-text-muted">
+                  ~{toThaiDigits(dailyChant.estimatedMinutes)} นาที
+                </span>
+              </div>
             </div>
 
             <h2 className="mt-3 text-xl font-bold text-text-primary">
               {dailyChant.title}
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
-              {dailyChant.subtitle}
+              {dailyChant.purpose}
             </p>
 
             <div className="mt-4 rounded-xl border border-border-hairline bg-bg-primary p-4">
@@ -169,9 +177,9 @@ export default function HomePage() {
 
               <div className="mt-4 space-y-4">
                 <div>
-                  <div className="font-[family-name:var(--font-google-sans)] text-3xl font-bold text-gold-accent">
-                    {mounted ? progress.streakDays : 0}{" "}
-                    <span className="font-label text-sm text-text-secondary">
+                  <div className="font-label text-3xl font-bold text-gold-accent">
+                    {toThaiDigits(mounted ? progress.streakDays : 0)}{" "}
+                    <span className="text-sm text-text-secondary">
                       วันต่อเนื่อง
                     </span>
                   </div>
@@ -180,14 +188,15 @@ export default function HomePage() {
                 <div className="grid grid-cols-2 gap-3 border-t border-border-hairline pt-4">
                   <div>
                     <label className="text-xs text-text-muted">บทที่ฝึกแล้ว</label>
-                    <div className="mt-0.5 font-[family-name:var(--font-google-sans)] text-xl font-bold text-text-primary">
-                      {mounted ? completedChantsCount : 0}/{CHANTS.length}
+                    <div className="mt-0.5 font-label text-xl font-bold text-text-primary">
+                      {toThaiDigits(mounted ? completedChantsCount : 0)}/
+                      {toThaiDigits(CHANTS.length)}
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-text-muted">รอบที่ฝึกจบ</label>
-                    <div className="mt-0.5 font-[family-name:var(--font-google-sans)] text-xl font-bold text-text-primary">
-                      {mounted ? totalSessions : 0}
+                    <div className="mt-0.5 font-label text-xl font-bold text-text-primary">
+                      {toThaiDigits(mounted ? totalSessions : 0)}
                     </div>
                   </div>
                 </div>

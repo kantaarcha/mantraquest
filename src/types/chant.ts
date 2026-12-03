@@ -1,12 +1,13 @@
 export type ScriptMode = "thai" | "pali";
 export type PracticeMode = "typing" | "memorize" | "words";
-export type TypingSubMode = "relax" | "timed";
+export type TypingSubMode = "relax" | "timed" | "blind";
 export type TypingScopeMode = "partial" | "full";
 export type ThemePreference = "light" | "dark" | "system";
 export type TypingFont = "thasadith" | "sarabun";
 export type TranslationMode = "word" | "sentence" | "both";
 export type HintMode = "off" | "word" | "sentence";
 export type FontSizeOption = "normal" | "large" | "xlarge";
+export type LayoutViewMode = "card" | "row";
 
 export type ChantCategory =
   | "beginner"
@@ -41,6 +42,7 @@ export interface ChantLine {
   pali: string;
   meaning: string;
   wordMeanings?: WordMeaning[];
+  isCipher?: boolean;
   note?: string;
 }
 
@@ -55,8 +57,10 @@ export interface Chant {
   title: string;
   paliTitle: string;
   subtitle: string;
+  purpose: string;
   category: ChantCategory;
   difficulty: ChantDifficulty;
+  rating: 1 | 2 | 3 | 4 | 5;
   estimatedMinutes: number;
   ceremonyOrder?: number;
   hasDayColors?: boolean;

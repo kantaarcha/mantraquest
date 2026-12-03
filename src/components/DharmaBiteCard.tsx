@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, RotateCcw, Sparkles } from "lucide-react";
 import { Chant, PracticeMode } from "@/types/chant";
 import { getNextChant } from "@/data/chants";
+import { toThaiDigits } from "@/lib/thai-digits";
 
 interface DharmaBiteCardProps {
   chant: Chant;
@@ -51,25 +52,25 @@ export function DharmaBiteCard({
         </div>
       </div>
 
-      {/* Typing Stats */}
+      {/* Typing Stats in Thai Numerals */}
       {mode === "typing" && (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border-hairline bg-bg-primary p-3.5">
             <label className="text-xs text-text-muted">ความเร็ว (WPM)</label>
-            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-gold-accent">
-              {wpm ?? 0}
+            <div className="mt-1 font-label text-2xl font-bold text-gold-accent">
+              {toThaiDigits(wpm ?? 0)}
             </div>
           </div>
           <div className="rounded-xl border border-border-hairline bg-bg-primary p-3.5">
             <label className="text-xs text-text-muted">ความแม่นยำ</label>
-            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-text-primary">
-              {accuracy ?? 100}%
+            <div className="mt-1 font-label text-2xl font-bold text-text-primary">
+              {toThaiDigits(accuracy ?? 100)}%
             </div>
           </div>
           <div className="col-span-2 rounded-xl border border-border-hairline bg-bg-primary p-3.5 sm:col-span-1">
             <label className="text-xs text-text-muted">เวลาที่ใช้</label>
-            <div className="mt-1 font-[family-name:var(--font-google-sans)] text-2xl font-bold text-text-primary">
-              {elapsedSeconds ?? 0}s
+            <div className="mt-1 font-label text-2xl font-bold text-text-primary">
+              {toThaiDigits(elapsedSeconds ?? 0)} วินาที
             </div>
           </div>
         </div>
@@ -84,7 +85,7 @@ export function DharmaBiteCard({
               key={ch}
               className="rounded-lg border border-border-hairline bg-bg-subtle px-2.5 py-1 font-bold text-text-primary"
             >
-              {ch === " " ? "Space" : ch} ({count} ครั้ง)
+              {ch === " " ? "Space" : ch} ({toThaiDigits(count)} ครั้ง)
             </span>
           ))}
         </div>
@@ -97,6 +98,10 @@ export function DharmaBiteCard({
           <span>เกร็ดความรู้และแก่นธรรม (Dharma Bite)</span>
         </div>
         <div className="space-y-2.5 text-sm leading-relaxed text-text-secondary">
+          <p>
+            <strong className="font-label text-text-primary">สวดเพื่อ:</strong>{" "}
+            {chant.purpose}
+          </p>
           <p>
             <strong className="font-label text-text-primary">ที่มา:</strong>{" "}
             {chant.dharmaBite.origin}
