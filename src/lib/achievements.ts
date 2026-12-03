@@ -41,6 +41,7 @@ const GUARDIAN_KATHA_SLUGS = [
   "pongkan-phai-10-thit",
   "mongkol-chakkawan-8-thit",
   "itipiso-noppakhro",
+  "kaew-saraphat-nuek",
 ];
 
 const BELIEF_SLUGS = [

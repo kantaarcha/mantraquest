@@ -340,6 +340,26 @@ const SLUG_CHECKPOINT_GROUPS: Record<string, RangeGroupSpec[]> = {
       end: 8,
     },
   ],
+  "kaew-saraphat-nuek": [
+    {
+      id: "ksn-cp-1",
+      title: "ช่วงที่ ๑: ตั้งสรณคมน์ & พระพุทธเจ้า ๑–๗",
+      start: 0,
+      end: 1,
+    },
+    {
+      id: "ksn-cp-2",
+      title: "ช่วงที่ ๒: พระพุทธเจ้า ๘–๒๑",
+      start: 2,
+      end: 3,
+    },
+    {
+      id: "ksn-cp-3",
+      title: "ช่วงที่ ๓: พระพุทธเจ้า ๒๒–๒๘ & อธิษฐานพร",
+      start: 4,
+      end: 6,
+    },
+  ],
 };
 
 /**

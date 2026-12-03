@@ -104,7 +104,7 @@ export default function LibraryPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหาบทสวด (เช่น อิติปิโส, พาหุง, ธัมมจักร, ป้องกันภัย ๑๐ ทิศ, นพเคราะห์)..."
+          placeholder="ค้นหาบทสวด (เช่น อิติปิโส, แก้วสารพัดนึก, พาหุง, ธัมมจักร, นพเคราะห์)..."
           className="w-full rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
         />
         {query && (
