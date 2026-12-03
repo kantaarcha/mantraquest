@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Light Mode: Warm Parchment & Antique Gold */
+  --bg-primary: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3ede2;
+  --bg-highlight: #f3ebd8;
+  --border-hairline: #e6dfd3;
+  --border-strong: #d4c9b5;
+
+  --text-primary: #221f1b;
+  --text-secondary: #5c554b;
+  --text-muted: #7a7267;
+
+  --gold-accent: #9e741f;
+  --gold-hover: #856016;
+  --gold-soft: rgba(158, 116, 31, 0.12);
+
+  --status-correct: #2d6a4f;
+  --status-error: #b23a48;
+  --status-error-bg: rgba(178, 58, 72, 0.1);
+}
+
+.dark {
+  /* Dark Mode: Obsidian Teak & Gold Leaf */
+  --bg-primary: #141210;
+  --bg-surface: #1d1a17;
+  --bg-subtle: #25211d;
+  --bg-highlight: #2b2418;
+  --border-hairline: #2e2924;
+  --border-strong: #423b32;
+
+  --text-primary: #efeae1;
+  --text-secondary: #c2b9ac;
+  --text-muted: #9a9185;
+
+  --gold-accent: #d6b25e;
+  --gold-hover: #e3c375;
+  --gold-soft: rgba(214, 178, 94, 0.14);
+
+  --status-correct: #68b08a;
+  --status-error: #e06c75;
+  --status-error-bg: rgba(224, 108, 117, 0.14);
+}
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-highlight: var(--bg-highlight);
+  --color-border-hairline: var(--border-hairline);
+  --color-border-strong: var(--border-strong);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-gold-accent: var(--gold-accent);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-soft: var(--gold-soft);
+
+  --color-status-correct: var(--status-correct);
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+
+  --font-sans: var(--font-thasadith), var(--font-jakarta), sans-serif;
+  --font-latin: var(--font-jakarta), sans-serif;
+  --font-typing-sarabun: var(--font-sarabun), var(--font-jakarta), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-thasadith), var(--font-jakarta), sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Subtle cursor blink for typing studio */
+@keyframes zen-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.animate-zen-cursor {
+  animation: zen-blink 1.1s ease-in-out infinite;
+}
