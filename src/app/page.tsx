@@ -6,8 +6,11 @@ import {
   ArrowRight,
   CalendarCheck2,
   Flame,
+  History,
   Keyboard,
   Landmark,
+  MapPin,
+  ScrollText,
   Shield,
   ShoppingBag,
   Sparkles,
@@ -374,6 +377,63 @@ export default function HomePage() {
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">
               ท้าทายพิมพ์ทั้งบท →
+            </span>
+          </Link>
+        </section>
+
+        {/* New Cultural & Knowledge Explorations */}
+        <section className="grid gap-3.5 sm:grid-cols-3 sm:gap-4">
+          <Link
+            href="/siamsi"
+            className="card-surface flex flex-col justify-between border-gold-accent/35 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div>
+              <ScrollText className="h-5 w-5 text-gold-accent" />
+              <h3 className="mt-3 text-base font-bold text-text-primary">
+                เสี่ยงเซียมซี (ครบ ๓๐ ใบ)
+              </h3>
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                เขย่ากระบอกไม้ไผ่รับกลอนทำนาย พร้อมบทสวดเสริมสิริมงคลประจำใบ
+              </p>
+            </div>
+            <span className="mt-3 font-label text-xs text-gold-accent">
+              ไปเสี่ยงเซียมซี →
+            </span>
+          </Link>
+
+          <Link
+            href="/temple"
+            className="card-surface flex flex-col justify-between border-gold-accent/35 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div>
+              <MapPin className="h-5 w-5 text-gold-accent" />
+              <h3 className="mt-3 text-base font-bold text-text-primary">
+                องค์ประกอบวัด & แผนผังวัด
+              </h3>
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                เรียนรู้ส่วนประกอบ ๑๐ ส่วนในวัด พร้อมแผนที่ชี้จุดของวัดโพธิ์ วัดใหญ่ และดอยสุเทพ
+              </p>
+            </div>
+            <span className="mt-3 font-label text-xs text-gold-accent">
+              เปิดดูแผนผังวัด →
+            </span>
+          </Link>
+
+          <Link
+            href="/legends"
+            className="card-surface flex flex-col justify-between border-gold-accent/35 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div>
+              <History className="h-5 w-5 text-gold-accent" />
+              <h3 className="mt-3 text-base font-bold text-text-primary">
+                ตำนานเกจิ & พุทธตำนาน
+              </h3>
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                ตำนานเกจิไสไม้ ภูเขาควาย ดงพญาเย็น หลวงตาดำ หลวงปู่ทวด และพระพุทธรูปลอยน้ำ
+              </p>
+            </div>
+            <span className="mt-3 font-label text-xs text-gold-accent">
+              อ่านตำนานทั้ง ๑๒ เรื่อง →
             </span>
           </Link>
         </section>

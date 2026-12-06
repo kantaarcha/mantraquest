@@ -11,6 +11,7 @@ import {
   HelpCircle,
   Puzzle,
   RefreshCw,
+  ScrollText,
   ShoppingBag,
   Sparkles,
   Sun,
@@ -282,14 +283,23 @@ export default function ActivitiesPage() {
           </p>
         </div>
 
-        <Link
-          href="/shop"
-          className="btn-tactile-primary px-4 py-2.5 text-xs sm:text-sm"
-        >
-          <ShoppingBag className="h-4 w-4" />
-          ร้านค้าธรรมะ ({toThaiDigits(mounted ? wallet.availablePoints : 0)} แต้ม)
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/siamsi"
+            className="btn-tactile-secondary px-4 py-2.5 text-xs sm:text-sm"
+          >
+            <ScrollText className="h-4 w-4 text-gold-accent" />
+            เสี่ยงเซียมซี (๓๐ ใบ)
+          </Link>
+          <Link
+            href="/shop"
+            className="btn-tactile-primary px-4 py-2.5 text-xs sm:text-sm"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            ร้านค้าธรรมะ ({toThaiDigits(mounted ? wallet.availablePoints : 0)} แต้ม)
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
 
       {/* Daily Progress Strip with Progress Bar */}

@@ -5,11 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   CalendarCheck2,
+  History,
   Home,
   Keyboard,
   Landmark,
+  MapPin,
   Menu,
   Moon,
   Scale,
@@ -33,15 +36,37 @@ const PRIMARY_NAV_ITEMS = [
   { href: "/shop", label: "ร้านค้าธรรมะ" },
 ];
 
-const MORE_MENU_ITEMS = [
-  { href: "/proverbs", label: "พุทธสุภาษิต (๑๐๐ บท)", icon: ScrollText },
-  { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Landmark },
-  { href: "/belief", label: "บทสวดตามความเชื่อ", icon: Sparkles },
-  { href: "/guide", label: "คู่มือพิมพ์บาลี", icon: Keyboard },
-  { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
-  { href: "/achievements", label: "ป้ายความสำเร็จ (๒๔ ป้าย)", icon: Trophy },
-  { href: "/welcome", label: "ตั้งค่าชื่อ–นามสกุล", icon: UserCheck },
+const MORE_MENU_GROUPS = [
+  {
+    groupLabel: "สวดมนต์ & กิจกรรมมงคล",
+    items: [
+      { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Landmark },
+      { href: "/belief", label: "บทสวดตามความเชื่อ", icon: Sparkles },
+      { href: "/siamsi", label: "เสี่ยงเซียมซี (๓๐ ใบ)", icon: ScrollText },
+    ],
+  },
+  {
+    groupLabel: "ความรู้ วัด & ตำนานไทย",
+    items: [
+      { href: "/temple", label: "องค์ประกอบ & แผนผังวัด", icon: MapPin },
+      { href: "/legends", label: "ตำนานเกจิ & พุทธตำนาน", icon: History },
+      { href: "/proverbs", label: "พุทธสุภาษิต (๑๐๐ บท)", icon: BookMarked },
+      { href: "/guide", label: "คู่มือพิมพ์บาลี", icon: Keyboard },
+    ],
+  },
+  {
+    groupLabel: "สถิติ & บัญชีผู้ใช้",
+    items: [
+      { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
+      { href: "/achievements", label: "ป้ายความสำเร็จ (๒๔ ป้าย)", icon: Trophy },
+      { href: "/welcome", label: "ตั้งค่าชื่อ–นามสกุล", icon: UserCheck },
+    ],
+  },
 ];
+
+const ALL_MORE_HREFS = MORE_MENU_GROUPS.flatMap((g) =>
+  g.items.map((i) => i.href)
+);
 
 const MOBILE_BOTTOM_TABS = [
   { href: "/", label: "หน้าแรก", icon: Home },
@@ -85,8 +110,8 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const isMoreRouteActive = MORE_MENU_ITEMS.some((item) =>
-    pathname.startsWith(item.href)
+  const isMoreRouteActive = ALL_MORE_HREFS.some((href) =>
+    pathname.startsWith(href)
   );
 
   return (
@@ -112,7 +137,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Primary Desktop Tabs (5 core destinations) */}
+        {/* Primary Desktop Tabs (5 core destinations - never overflows or wraps) */}
         <nav
           className="hidden items-center gap-1 md:flex"
           aria-label="เมนูหลัก"
@@ -138,7 +163,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: Wallet Pill, Settings, Theme, and 3-Line Menu Drawer */}
+        {/* Right Controls: Wallet Pill, Settings, Theme, and Grouped 3-Line Menu Drawer */}
         <div
           ref={menuContainerRef}
           className="relative flex shrink-0 items-center gap-1.5 sm:gap-2"
@@ -181,14 +206,14 @@ export function Navbar() {
             )}
           </button>
 
-          {/* 3-line Menu for Secondary & Reference Tabs */}
+          {/* 3-line Grouped Drawer for all Secondary, Temple, Legends, Siamsi & Stats pages */}
           <button
             type="button"
             id="more-menu-btn"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
-            aria-label="เมนูเพิ่มเติม (พุทธสุภาษิต พิธีสงฆ์ ความเชื่อ คู่มือบาลี สถิติ ความสำเร็จ)"
-            title="เมนูเพิ่มเติม"
+            aria-label="คลังเมนูเพิ่มเติมทั้งหมด"
+            title="เมนูเพิ่มเติม (เซียมซี ผังวัด ตำนาน พุทธสุภาษิต พิธีสงฆ์ สถิติ)"
             className={`btn-tactile-secondary h-9 w-9 px-0 sm:h-10 sm:w-10 ${
               menuOpen || isMoreRouteActive ? "btn-tactile-active" : ""
             }`}
@@ -203,39 +228,53 @@ export function Navbar() {
           {menuOpen && (
             <div
               role="menu"
-              aria-label="เมนูเพิ่มเติมทั้งหมด"
-              className="card-surface absolute top-12 right-0 z-50 w-64 border-border-strong p-2 shadow-xl sm:top-13"
+              aria-label="เมนูเพิ่มเติมแบ่งตามหมวดหมู่"
+              className="card-surface fixed top-[4.25rem] right-3 z-50 max-h-[calc(100dvh-5.5rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto border-border-strong p-3 shadow-2xl sm:absolute sm:top-13 sm:right-0 sm:w-[440px]"
             >
               {mounted && profile && (
-                <div className="mb-1.5 flex items-center gap-2 rounded-xl border border-gold-accent/35 bg-gold-soft/60 px-3 py-2 text-xs">
-                  <UserCheck className="h-4 w-4 shrink-0 text-gold-accent" />
-                  <span className="truncate font-bold text-text-primary">
-                    คุณ{profile.firstName} {profile.lastName}
+                <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gold-accent/35 bg-gold-soft/60 px-3 py-2 text-xs">
+                  <span className="inline-flex min-w-0 items-center gap-2 font-bold text-text-primary">
+                    <UserCheck className="h-4 w-4 shrink-0 text-gold-accent" />
+                    <span className="truncate">
+                      คุณ{profile.firstName} {profile.lastName}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-label text-[11px] text-gold-accent">
+                    {toThaiDigits(wallet.availablePoints)} แต้ม
                   </span>
                 </div>
               )}
 
-              <div className="space-y-1">
-                {MORE_MENU_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      role="menuitem"
-                      onClick={() => setMenuOpen(false)}
-                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                        active
-                          ? "bg-gold-soft text-gold-accent"
-                          : "text-text-primary hover:bg-bg-subtle"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0 text-gold-accent" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
+              <div className="space-y-3">
+                {MORE_MENU_GROUPS.map((group) => (
+                  <div key={group.groupLabel} className="space-y-1.5">
+                    <div className="px-1 text-[11px] font-bold tracking-wide text-text-muted">
+                      {group.groupLabel}
+                    </div>
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = pathname.startsWith(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                            className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-bold transition-colors ${
+                              active
+                                ? "border-gold-accent/60 bg-gold-soft text-gold-accent"
+                                : "border-border-hairline/70 bg-bg-primary/50 text-text-primary hover:border-gold-accent/45 hover:bg-bg-subtle"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4 shrink-0 text-gold-accent" />
+                            <span className="truncate">{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
