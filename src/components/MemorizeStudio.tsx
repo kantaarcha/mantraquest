@@ -13,6 +13,7 @@ import {
 import { Chant, HintMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
+import { getTypingFontClass } from "@/lib/typing-fonts";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 
@@ -74,10 +75,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
     }
   };
 
-  const fontClass =
-    settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-bold"
-      : "font-[family-name:var(--font-thasadith)] font-bold";
+  const fontClass = getTypingFontClass(settings.typingFont);
 
   const fontSizeClass =
     settings.fontSize === "xlarge"

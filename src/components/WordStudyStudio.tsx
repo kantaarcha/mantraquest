@@ -5,6 +5,7 @@ import { LayoutGrid, List } from "lucide-react";
 import { Chant } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { getTypingFontClass } from "@/lib/typing-fonts";
 
 interface WordStudyStudioProps {
   chant: Chant;
@@ -15,10 +16,7 @@ export function WordStudyStudio({ chant }: WordStudyStudioProps) {
   const [viewLayout, setViewLayout] = useState<"card" | "row">("card");
   const [selectedLineIdx, setSelectedLineIdx] = useState<number | null>(null);
 
-  const fontClass =
-    settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-bold"
-      : "font-[family-name:var(--font-thasadith)] font-bold";
+  const fontClass = getTypingFontClass(settings.typingFont);
 
   const fontSizeClass =
     settings.fontSize === "xlarge"

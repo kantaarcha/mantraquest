@@ -6,14 +6,12 @@ import { ArrowRight, BookOpen, Keyboard } from "lucide-react";
 import { PALI_SPECIAL_CHARS, PALI_VOCABULARY } from "@/data/pali-guide";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { useApp } from "@/context/AppContext";
+import { getTypingFontClass } from "@/lib/typing-fonts";
 
 export default function GuidePage() {
   const { settings } = useApp();
 
-  const fontClass =
-    settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-medium"
-      : "font-[family-name:var(--font-thasadith)] font-bold";
+  const fontClass = getTypingFontClass(settings.typingFont);
 
   return (
     <div className="space-y-10">

@@ -3,7 +3,15 @@ export type PracticeMode = "typing" | "memorize" | "words";
 export type TypingSubMode = "relax" | "timed" | "blind";
 export type TypingScopeMode = "partial" | "full";
 export type ThemePreference = "light" | "dark" | "system";
-export type TypingFont = "thasadith" | "sarabun";
+export type TypingFont =
+  | "thasadith"
+  | "sarabun"
+  | "chulacharas"
+  | "google-sans-thai"
+  | "noto-serif-thai"
+  | "noto-sans-thai-looped"
+  | "ibm-plex-thai"
+  | "prompt";
 export type TranslationMode = "word" | "sentence" | "both";
 export type HintMode = "off" | "word" | "sentence";
 export type FontSizeOption = "normal" | "large" | "xlarge";

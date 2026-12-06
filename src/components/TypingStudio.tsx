@@ -5,6 +5,7 @@ import {
   AlertCircle,
   BookOpenCheck,
   CheckCircle2,
+  ChevronDown,
   Eye,
   EyeClosed,
   EyeOff,
@@ -15,14 +16,16 @@ import {
   RotateCcw,
   Save,
   Timer,
+  Type,
   Wind,
 } from "lucide-react";
-import { Chant, TypingScopeMode, TypingSubMode } from "@/types/chant";
+import { Chant, TypingFont, TypingScopeMode, TypingSubMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
 import { VirtualKeyboard } from "@/components/VirtualKeyboard";
 import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
+import { getTypingFontClass, TYPING_FONT_OPTIONS } from "@/lib/typing-fonts";
 import {
   clearTypingDraft,
   loadTypingDraft,
@@ -370,10 +373,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   };
 
   const nextChar = targetText[typed.length] ?? "";
-  const typingFontClass =
-    settings.typingFont === "sarabun"
-      ? "font-[family-name:var(--font-sarabun)] font-bold"
-      : "font-[family-name:var(--font-thasadith)] font-bold";
+  const typingFontClass = getTypingFontClass(settings.typingFont);
 
   const fontSizeClass =
     settings.fontSize === "xlarge"
@@ -678,6 +678,27 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               )}
               คำแปล
             </button>
+
+            <div className="relative inline-flex items-center">
+              <Type className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-text-muted" />
+              <select
+                aria-label="เลือกฟอนต์ในกล่องฝึกพิมพ์"
+                title="ฟอนต์ในกล่องฝึกพิมพ์"
+                value={settings.typingFont}
+                onChange={(e) => {
+                  updateSettings({ typingFont: e.target.value as TypingFont });
+                  setTimeout(() => focusInputSafely(), 30);
+                }}
+                className="btn-tactile-secondary appearance-none py-1.5 pr-7 pl-7 text-xs focus:border-gold-accent focus:outline-none"
+              >
+                {TYPING_FONT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.shortLabel}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-text-muted" />
+            </div>
 
             <button
               type="button"

@@ -253,3 +253,37 @@ li {
   transform: translateY(1.5px);
   border-bottom-width: 1px;
 }
+
+/* Typing practice box font options */
+.typing-font-thasadith {
+  font-family: var(--font-thasadith), sans-serif;
+  font-weight: 700;
+}
+.typing-font-sarabun {
+  font-family: var(--font-sarabun), var(--font-thasadith), sans-serif;
+  font-weight: 700;
+}
+.typing-font-chulacharas {
+  font-family: var(--font-chulacharas), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}
+.typing-font-google-sans-thai {
+  font-family: var(--font-google-sans-thai), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}
+.typing-font-noto-serif-thai {
+  font-family: var(--font-noto-serif-thai), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}
+.typing-font-noto-sans-thai-looped {
+  font-family: var(--font-noto-sans-thai-looped), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}
+.typing-font-ibm-plex-thai {
+  font-family: var(--font-ibm-plex-thai), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}
+.typing-font-prompt {
+  font-family: var(--font-prompt), var(--font-sarabun), sans-serif;
+  font-weight: 700;
+}

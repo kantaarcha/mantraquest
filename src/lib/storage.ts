@@ -1,4 +1,5 @@
 import { UserProfile, UserProgress, UserSettings } from "@/types/chant";
+import { resolveTypingFont } from "@/lib/typing-fonts";
 
 const SETTINGS_KEY = "mantraquest_settings_v2";
 const PROGRESS_KEY = "mantraquest_progress_v1";
@@ -26,7 +27,11 @@ export function loadSettings(): UserSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    return {
+      ...merged,
+      typingFont: resolveTypingFont(merged.typingFont),
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }

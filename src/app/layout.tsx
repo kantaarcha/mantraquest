@@ -1,6 +1,15 @@
 import React, { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Sarabun, Thasadith } from "next/font/google";
+import localFont from "next/font/local";
+import {
+  Google_Sans,
+  IBM_Plex_Sans_Thai,
+  Noto_Sans_Thai_Looped,
+  Noto_Serif_Thai,
+  Prompt,
+  Sarabun,
+  Thasadith,
+} from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { MobileBottomNav, Navbar } from "@/components/Navbar";
@@ -17,7 +26,53 @@ const thasadith = Thasadith({
 const sarabun = Sarabun({
   weight: ["700"],
   subsets: ["thai", "latin"],
+  preload: false,
   variable: "--font-sarabun",
+});
+
+const chulacharas = localFont({
+  src: [
+    { path: "../fonts/ChulaCharasNew-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ChulaCharasNew-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  preload: false,
+  variable: "--font-chulacharas",
+});
+
+const googleSansThai = Google_Sans({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["thai", "latin"],
+  preload: false,
+  adjustFontFallback: false,
+  variable: "--font-google-sans-thai",
+});
+
+const notoSerifThai = Noto_Serif_Thai({
+  weight: ["400", "600", "700"],
+  subsets: ["thai", "latin"],
+  preload: false,
+  variable: "--font-noto-serif-thai",
+});
+
+const notoSansThaiLooped = Noto_Sans_Thai_Looped({
+  weight: ["400", "600", "700"],
+  subsets: ["thai", "latin"],
+  preload: false,
+  variable: "--font-noto-sans-thai-looped",
+});
+
+const ibmPlexThai = IBM_Plex_Sans_Thai({
+  weight: ["400", "600", "700"],
+  subsets: ["thai", "latin"],
+  preload: false,
+  variable: "--font-ibm-plex-thai",
+});
+
+const promptFont = Prompt({
+  weight: ["400", "600", "700"],
+  subsets: ["thai", "latin"],
+  preload: false,
+  variable: "--font-prompt",
 });
 
 export const viewport: Viewport = {
@@ -56,7 +111,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="th"
       suppressHydrationWarning
-      className={`${thasadith.variable} ${sarabun.variable} h-full antialiased`}
+      className={`${thasadith.variable} ${sarabun.variable} ${chulacharas.variable} ${googleSansThai.variable} ${notoSerifThai.variable} ${notoSansThaiLooped.variable} ${ibmPlexThai.variable} ${promptFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bg-primary text-text-primary">
         <AppProvider>
@@ -72,7 +127,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
             <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๒.๑
+              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๒.๒
             </div>
           </footer>
           <Suspense fallback={null}>

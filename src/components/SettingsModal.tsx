@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
   FontSizeOption,
@@ -9,6 +9,10 @@ import {
   ThemePreference,
   TypingFont,
 } from "@/types/chant";
+import {
+  getTypingFontClass,
+  TYPING_FONT_OPTIONS,
+} from "@/lib/typing-fonts";
 
 export function SettingsModal() {
   const { settings, updateSettings, isSettingsOpen, setIsSettingsOpen } = useApp();
@@ -100,32 +104,42 @@ export function SettingsModal() {
           </div>
 
           {/* Typing Font & Size */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4">
             <div>
-              <label className="mb-2 block text-sm font-bold text-text-primary">
+              <label
+                htmlFor="settings-typing-font-select"
+                className="mb-2 block text-sm font-bold text-text-primary"
+              >
                 ฟอนต์ในกล่องฝึกพิมพ์
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { value: "thasadith", label: "Thasadith หนา" },
-                    { value: "sarabun", label: "Sarabun" },
-                  ] as { value: TypingFont; label: string }[]
-                ).map((opt) => {
-                  const active = settings.typingFont === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => updateSettings({ typingFont: opt.value })}
-                      className={`btn-tactile-secondary px-3 py-2 text-xs ${
-                        active ? "btn-tactile-active" : ""
-                      }`}
-                    >
+              <div className="relative">
+                <select
+                  id="settings-typing-font-select"
+                  value={settings.typingFont}
+                  onChange={(e) =>
+                    updateSettings({ typingFont: e.target.value as TypingFont })
+                  }
+                  className="w-full cursor-pointer appearance-none rounded-xl border border-border-strong bg-bg-surface py-2.5 pr-10 pl-3.5 text-sm font-bold text-text-primary transition-colors hover:border-gold-accent focus:border-gold-accent focus:outline-none"
+                >
+                  {TYPING_FONT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
                       {opt.label}
-                    </button>
-                  );
-                })}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted" />
+              </div>
+              <div className="mt-2 rounded-xl border border-border-hairline bg-bg-subtle/60 px-3.5 py-2.5">
+                <div className="text-[11px] font-bold text-text-muted">
+                  ตัวอย่างตัวอักษรในกล่องฝึกพิมพ์
+                </div>
+                <p
+                  className={`${getTypingFontClass(
+                    settings.typingFont
+                  )} mt-1 text-base leading-relaxed text-text-primary`}
+                >
+                  นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ
+                </p>
               </div>
             </div>
 
@@ -133,7 +147,7 @@ export function SettingsModal() {
               <label className="mb-2 block text-sm font-bold text-text-primary">
                 ขนาดตัวอักษรฝึกพิมพ์
               </label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-2">
                 {(
                   [
                     { value: "normal", label: "ปกติ" },
