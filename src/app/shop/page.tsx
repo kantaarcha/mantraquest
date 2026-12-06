@@ -208,13 +208,13 @@ function ShopItemPreview({
     );
   }
 
-  // Cumulative Relic Preview (including secret Easter Eggs)
+  // Cumulative Relic Preview (including Himmapan Forest offerings)
   return (
     <div className="mt-3 space-y-2">
       <div className="flex items-center gap-3 rounded-xl border border-gold-accent/35 bg-gradient-to-r from-bg-primary to-gold-soft/45 p-3 text-xs">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-accent/40 bg-bg-surface shadow-xs">
           {item.isSecret && !isOwned ? (
-            <Lock className="h-5 w-5 text-gold-accent" />
+            <HelpCircle className="h-5 w-5 text-gold-accent" />
           ) : (
             <RelicVisualGlyph relicId={itemId} sizeClass="h-6 w-6" />
           )}
@@ -223,8 +223,8 @@ function ShopItemPreview({
           <div className="text-[11px] text-text-muted">
             {item.isSecret
               ? isOwned
-                ? "ค้นพบความลับมงคลแล้ว • วางถาวรบนแท่นบูชา"
-                : "ของบูชาลับประจำแท่น (ไม่วางขายด้วยแต้ม)"
+                ? "ได้มาจากป่าหิมพานต์แล้ว • วางถาวรบนแท่นบูชา"
+                : "ของสะสมจากป่าหิมพานต์ (ไม่วางขายด้วยแต้ม)"
               : "วางบนแท่นบูชาร่วมกับชิ้นอื่นถาวร"}
           </div>
           <div className="font-bold text-gold-accent text-balance-thai">
@@ -291,7 +291,7 @@ export default function DharmaShopPage() {
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
             นำ <strong className="text-gold-accent">แต้มสติ</strong>{" "}
             มาแลก <strong className="text-gold-accent">ของสะสมสั่งสมบารมี</strong>{" "}
-            ครบ ๙ ประการ (รวม ๓ ของบูชาลับ Easter Egg ที่มีคำใบ้ให้ค้นหา), กรอบและวิหารชิ้นเดียวถาวร, และสกิลฝึกพิมพ์พร้อมตัวอย่างทดลองชมก่อนซื้อ
+            ครบ ๙ ประการ (รวม ๓ ของวิเศษจากป่าหิมพานต์ที่มีคำใบ้ให้ค้นหา), กรอบและวิหารชิ้นเดียวถาวร, และสกิลฝึกพิมพ์พร้อมตัวอย่างทดลองชมก่อนซื้อ
           </p>
         </div>
 
@@ -413,7 +413,7 @@ export default function DharmaShopPage() {
                           : "กำลังใช้งาน"
                         : "เป็นเจ้าของแล้ว"
                       : item.isSecret
-                        ? "ของบูชาลับ"
+                        ? "ของจากป่าหิมพานต์"
                         : `${toThaiDigits(item.price)} แต้มสติ`}
                   </span>
                 </div>
@@ -440,7 +440,7 @@ export default function DharmaShopPage() {
                       <ShieldCheck className="h-4 w-4 shrink-0" />
                       <span>
                         {item.isSecret
-                          ? "ปลดล็อกของลับแล้ว • เปิดใช้ถาวร"
+                          ? "ได้มาจากป่าหิมพานต์แล้ว • เปิดใช้ถาวร"
                           : "เปิดใช้ถาวรตลอดชีพแล้ว (ไม่ต้องสลับ)"}
                       </span>
                     </div>
@@ -462,8 +462,8 @@ export default function DharmaShopPage() {
                   )
                 ) : item.isSecret ? (
                   <div className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-gold-accent/50 bg-bg-primary px-3 py-2.5 text-xs font-bold text-gold-accent">
-                    <Lock className="h-3.5 w-3.5 shrink-0" />
-                    <span>ปลดล็อกได้จากการปฏิบัติตามคำใบ้ลับเท่านั้น</span>
+                    <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>ได้มาตามคำใบ้จากป่าหิมพานต์</span>
                   </div>
                 ) : canAfford ? (
                   <button

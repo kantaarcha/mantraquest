@@ -194,7 +194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       unlockedBaselineRef.current = new Set(evaluatedBadges);
       unlockedRelicsBaselineRef.current = new Set(
-        evaluatedOwnedWithSecrets.filter((id) => id.startsWith("relic-secret-"))
+        evaluatedOwnedWithSecrets.filter((id) => id.startsWith("relic-himmapan-"))
       );
       baselineReadyRef.current = true;
 
@@ -235,7 +235,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [settings.theme, mounted]);
 
-  // Watch for newly unlocked achievements and secret Easter Egg relics after hydration
+  // Watch for newly unlocked achievements and Himmapan Forest offerings after hydration
   useEffect(() => {
     if (!mounted || !baselineReadyRef.current) return;
 
@@ -546,7 +546,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (item.isSecret) {
       return {
         ok: false,
-        reason: "ของบูชานี้เป็นความลับมงคล ไม่สามารถซื้อด้วยแต้มสติได้",
+        reason: "ของวิเศษจากป่าหิมพานต์ไม่สามารถซื้อด้วยแต้มสติได้ — ค้นหาวิธีได้มาจากคำใบ้",
       };
     }
 

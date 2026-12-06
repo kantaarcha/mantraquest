@@ -26,20 +26,6 @@ export interface DharmaShopItem {
   relicBonus?: RelicBonusSpec;
 }
 
-const CEREMONY_SLUG_LIST = [
-  "arathana-sila",
-  "samatana-sila-5",
-  "arathana-dhamma",
-  "arathana-paritta",
-  "chumnum-thewada",
-  "thawai-khao-phra",
-  "sanghadana",
-  "yatha-sabbhi",
-  "kruat-nam",
-  "la-khao-phra",
-  "pahung-mahaka",
-];
-
 export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
   // ==================== สกิลฝึกสติ (เปิดใช้ร่วมกันได้ทุกสกิล) ====================
   {
@@ -167,7 +153,7 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     titleText: "จอมปราชญ์อักษรบาลี",
   },
 
-  // ==================== ของสะสมสั่งสมบารมี ๙ มงคล (๖ ชิ้นแลก + ๓ ชิ้นลับ Easter Egg) ====================
+  // ==================== ของสะสมสั่งสมบารมี ๙ มงคล (๖ ชิ้นแลก + ๓ ของวิเศษจากป่าหิมพานต์) ====================
   {
     id: "relic-jasmine-garland",
     name: "พวงมาลัยดอกมะลิบูชาพระ",
@@ -241,52 +227,52 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     effectDetail: "ตั้งบูชาบนแท่นถาวร + เพิ่ม +๓ แต้มสติทุกรอบที่ฝึกจบบท",
     relicBonus: { practicePoints: 3 },
   },
-  // ==================== ๓ ของบูชาลับ (Easter Egg ประจำแท่นบูชา ๙ มงคล) ====================
+  // ==================== ๓ ของวิเศษจากป่าหิมพานต์ (ประจำแท่นบูชา ๙ มงคล) ====================
   {
-    id: "relic-secret-jade-mala",
-    name: "ประคำหยกอิติปิโสมงคล (ของบูชาลับ)",
+    id: "relic-himmapan-anodard",
+    name: "แก้วมณีแห่งสระอโนดาต",
     category: "ของสะสมสั่งสมบารมี",
     price: 0,
-    badgeLabel: "ความลับ ๗/๙ • Easter Egg",
+    badgeLabel: "ป่าหิมพานต์ ๗/๙",
     alwaysActive: true,
     isSecret: true,
     secretHint:
-      "คำใบ้: จงตั้งจิตเจริญภาวนาใน ‘โหมดลูกประคำ’ บทอิติปิโสครบ ๑๐๘ จบ หรือสวดประคำสีประจำวันในคาถายันต์เกราะเพชรจนครบตามกำลังวัน ๑ วาระ",
+      "คำใบ้: ผู้ใดหมุนสายร้อยแก้วนับคุณพระรัตนตรัยมิให้ขาดสาย ครบถ้วนหนึ่งร้อยแปดประการ น้ำทิพย์ใสจากสระกลางไพรหิมพานต์ย่อมก่อตัวเป็นมณี",
     description:
-      "สายประคำหยกเขียวมรกต ๑๐๘ เม็ดพร้อมเม็ดยอดพระเกศทองคำ ไม่สามารถใช้แต้มซื้อได้ — มอบให้เฉพาะผู้ภาวนาลูกประคำจนสัมฤทธิ์ผล",
-    effectDetail: "ปลดล็อกฟรีด้วยปณิธาน + เพิ่ม +๒ แต้มสติทุกรอบที่ฝึกจบบท",
+      "ผลึกน้ำทิพย์ใสบริสุทธิ์จากสระอโนดาตกลางป่าหิมพานต์ ไม่สามารถใช้แต้มซื้อได้ — บังเกิดแก่ผู้สั่งสมความเพียรในสายภาวนาอย่างแน่วแน่",
+    effectDetail: "ได้มาจากป่าหิมพานต์ + เพิ่ม +๒ แต้มสติทุกรอบที่ฝึกจบบท",
     relicBonus: { practicePoints: 2 },
   },
   {
-    id: "relic-secret-chulamani-mondop",
-    name: "บุษบกพระเกศแก้วจุฬามณี (ของบูชาลับ)",
+    id: "relic-himmapan-kalapapruek",
+    name: "กิ่งกัลปพฤกษ์หิมพานต์",
     category: "ของสะสมสั่งสมบารมี",
     price: 0,
-    badgeLabel: "ความลับ ๘/๙ • Easter Egg",
+    badgeLabel: "ป่าหิมพานต์ ๘/๙",
     alwaysActive: true,
     isSecret: true,
     secretHint:
-      "คำใบ้: จงสวด/พิมพ์ ‘บทสวดไหว้พระเกศแก้วจุฬามณี’ จนจบสมบูรณ์ ควบคู่กับการเปิดอ่านศึกษาหลักธรรมคำสอนในแท็บ ‘หลักธรรม’ อย่างน้อย ๙ หมวด",
+      "คำใบ้: ต้นไม้สารพัดนึกในแดนหิมพานต์จะผลิยอดอ่อน ก็ต่อเมื่อผู้ใฝ่ธรรมได้เพียรอ่านและจารึกหมวดคำสอนแห่งพุทธะสะสมครบถึงเลขมงคลเก้า",
     description:
-      "บุษบกยอดแหลมทองคำจำลองจากเจดีย์สถานบนสวรรค์ชั้นดาวดึงส์ อันเป็นเกียรติแก่ผู้เคารพพระธาตุและขวนขวายศึกษาพระธรรม",
+      "กิ่งไม้วิเศษแห่งป่าหิมพานต์อันอุดม ไม่สามารถใช้แต้มซื้อได้ — เติบโตจากรากฐานแห่งความเข้าใจในพระสัทธรรมคำสอน",
     effectDetail:
-      "ปลดล็อกฟรีจากความเพียร + เพิ่ม +๓ แต้มสติทุกรอบฝึก และ +๒ แต้ม/เช็กอิน",
+      "ได้มาจากป่าหิมพานต์ + เพิ่ม +๓ แต้มสติทุกรอบฝึก และ +๒ แต้ม/เช็กอิน",
     relicBonus: { practicePoints: 3, dailyCheckInPoints: 2 },
   },
   {
-    id: "relic-secret-holy-vessel",
-    name: "ขันน้ำพระพุทธมนต์ทองคำ (ของบูชาลับ)",
+    id: "relic-himmapan-sattabongkot",
+    name: "ปทุมสัตตบงกชหิมพานต์",
     category: "ของสะสมสั่งสมบารมี",
     price: 0,
-    badgeLabel: "ความลับ ๙/๙ • Easter Egg",
+    badgeLabel: "ป่าหิมพานต์ ๙/๙",
     alwaysActive: true,
     isSecret: true,
     secretHint:
-      "คำใบ้: ลองแตะสัมผัสที่ ‘โลโก้ดอกบัวทองคำ’ บนหน้าแรกครบ ๗ ครั้งอย่างตั้งใจ หรือฝึกบทสวดในหมวด ‘พิธีสงฆ์’ สำเร็จอย่างน้อย ๓ บท",
+      "คำใบ้: ณ ประตูเรือนแรก มีดอกบัวทองแย้มกลีบรอผู้มาเยือน หากประคองสัมผัสด้วยความตั้งใจครบเจ็ดวาระ กลีบบัวแก้วจากสระหิมพานต์จะเบ่งบานตอบรับ",
     description:
-      "บาตรขันน้ำมนต์ทองคำพร้อมหญ้าคาพรมน้ำพระพุทธมนต์ เปี่ยมด้วยสิริมงคลสำหรับผู้ค้นพบความลับแห่งดอกบัวหรือผู้คุ้นเคยในพิธีสงฆ์",
+      "ดอกบัวแก้วกลีบซ้อนสีชมพูทองจากหนองบัวทิพย์กลางป่าหิมพานต์ ไม่สามารถใช้แต้มซื้อได้ — ผลิบานตอบรับความนอบน้อมของผู้มาเยือน",
     effectDetail:
-      "ปลดล็อกฟรีเมื่อค้นพบความลับ + เพิ่ม +๒ แต้มสติทุกรอบฝึก และ +๒ แต้ม/เช็กอิน",
+      "ได้มาจากป่าหิมพานต์ + เพิ่ม +๒ แต้มสติทุกรอบฝึก และ +๒ แต้ม/เช็กอิน",
     relicBonus: { practicePoints: 2, dailyCheckInPoints: 2 },
   },
 ];
@@ -320,32 +306,19 @@ export function calculateRelicBonuses(purchasedIds: string[]): {
 export function evaluateUnlockedSecretRelicIds(progress: UserProgress): string[] {
   const existing = new Set(progress.purchasedItemIds ?? []);
 
-  // 1) Jade Mala: completed Itipiso 108 rounds OR completed at least 1 day in Yant Kroh Phet Mala
-  const hasMalaMastery =
-    (progress.malaStats?.itipiso108Count ?? 0) >= 1 ||
-    (progress.malaStats?.yantDaysCompleted?.length ?? 0) >= 1;
-  if (hasMalaMastery) {
-    existing.add("relic-secret-jade-mala");
+  // 1) แก้วมณีแห่งสระอโนดาต: เงื่อนไขเดียว — ภาวนาลูกประคำอิติปิโสครบ ๑๐๘ จบ
+  if ((progress.malaStats?.itipiso108Count ?? 0) >= 1) {
+    existing.add("relic-himmapan-anodard");
   }
 
-  // 2) Chulamani Mondop: practiced phra-ket-kaew-chulamani AND studied >= 9 dhamma topics
-  const chulamaniProg = progress.chants["phra-ket-kaew-chulamani"];
-  const chulamaniDone =
-    (chulamaniProg?.completedTyping ?? 0) > 0 ||
-    (chulamaniProg?.completedMemorize ?? 0) > 0;
-  const studiedCount = progress.secretTriggers?.dhammaStudiedCount ?? 0;
-  if (chulamaniDone && studiedCount >= 9) {
-    existing.add("relic-secret-chulamani-mondop");
+  // 2) กิ่งกัลปพฤกษ์หิมพานต์: เงื่อนไขเดียว — อ่านและบันทึกศึกษาหลักธรรมคำสอนครบ ๙ หมวด
+  if ((progress.secretTriggers?.dhammaStudiedCount ?? 0) >= 9) {
+    existing.add("relic-himmapan-kalapapruek");
   }
 
-  // 3) Holy Vessel: tapped lotus emblem 7+ times OR completed 3+ ceremony chants
-  const lotusTaps = progress.secretTriggers?.lotusTaps ?? 0;
-  const ceremonyDoneCount = CEREMONY_SLUG_LIST.filter((slug) => {
-    const c = progress.chants[slug];
-    return (c?.completedTyping ?? 0) > 0 || (c?.completedMemorize ?? 0) > 0;
-  }).length;
-  if (lotusTaps >= 7 || ceremonyDoneCount >= 3) {
-    existing.add("relic-secret-holy-vessel");
+  // 3) ปทุมสัตตบงกชหิมพานต์: เงื่อนไขเดียว — สัมผัสโลโก้ดอกบัวทองคำหน้าแรกครบ ๗ ครั้ง
+  if ((progress.secretTriggers?.lotusTaps ?? 0) >= 7) {
+    existing.add("relic-himmapan-sattabongkot");
   }
 
   return Array.from(existing);

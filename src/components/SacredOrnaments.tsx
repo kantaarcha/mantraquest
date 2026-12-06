@@ -229,47 +229,46 @@ export function RelicVisualGlyph({
         </svg>
       );
 
-    // ๗. ประคำหยกอิติปิโสมงคล (Secret Easter Egg #1: Emerald 108-Bead Mala with Gold Guru Bead)
-    case "relic-secret-jade-mala":
+    // ๗. แก้วมณีแห่งสระอโนดาต (ของจากป่าหิมพานต์ ๗/๙: Emerald-Aqua Crystal Drop above Sacred Waves)
+    case "relic-himmapan-anodard":
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={sizeClass}>
-          <circle cx="16" cy="6" r="2.2" fill="#f59e0b" stroke="#92400e" strokeWidth="1.2" />
-          <path d="M16 1.5V3.8" stroke="#d97706" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="22.5" cy="8.5" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="25.5" cy="15" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="23" cy="21.5" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="16" cy="24.5" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="9" cy="21.5" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="6.5" cy="15" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
-          <circle cx="9.5" cy="8.5" r="2" fill="#10b981" stroke="#065f46" strokeWidth="1" />
+          <path
+            d="M16 3.5C16 3.5 22.5 11.2 22.5 16C22.5 19.6 19.6 22.5 16 22.5C12.4 22.5 9.5 19.6 9.5 16C9.5 11.2 16 3.5 16 3.5Z"
+            fill="#06b6d4"
+            stroke="#0e7490"
+            strokeWidth="1.5"
+          />
+          <ellipse cx="14" cy="13.5" rx="2" ry="3.2" transform="rotate(-15 14 13.5)" fill="#cffafe" opacity="0.85" />
+          <path d="M5.5 25C8 23.2 11 26.5 16 24.8C21 23.2 24 26.5 26.5 25" stroke="#d97706" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M8 28.5C11 27.2 13.5 29.2 16 28C18.5 27 21 29.2 24 28.5" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
 
-    // ๘. บุษบกพระเกศแก้วจุฬามณี (Secret Easter Egg #2: Golden Thai Spired Pavilion with Reliquary Flame)
-    case "relic-secret-chulamani-mondop":
+    // ๘. กิ่งกัลปพฤกษ์หิมพานต์ (ของจากป่าหิมพานต์ ๘/๙: Golden Wishing Tree Branch with Jewel Leaves & Blossoms)
+    case "relic-himmapan-kalapapruek":
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={sizeClass}>
-          <path d="M16 2L19 10H13L16 2Z" fill="#fbbf24" stroke="#92400e" strokeWidth="1.3" strokeLinejoin="round" />
-          <path d="M9 14L16 9.5L23 14H9Z" fill="#d97706" stroke="#78350f" strokeWidth="1.3" strokeLinejoin="round" />
-          <rect x="10.5" y="14" width="11" height="10.5" fill="#fef3c7" stroke="#b45309" strokeWidth="1.3" />
-          <circle cx="16" cy="19.2" r="2.4" fill="#38bdf8" stroke="#0369a1" strokeWidth="1.1" />
-          <path d="M7.5 24.5H24.5L26 28.5H6L7.5 24.5Z" fill="#b45309" stroke="#78350f" strokeWidth="1.3" />
+          <path d="M6 27C10.5 23 14.5 17.5 21 10.5" stroke="#92400e" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M13 20C16 20 19.5 20.5 22.5 22" stroke="#b45309" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M16 14C13 12 10.5 9 11.5 6.5C14.5 7 16.5 10 16 14Z" fill="#10b981" stroke="#065f46" strokeWidth="1.2" />
+          <path d="M21 10.5C21.5 7 24.5 5 27 6.5C26.5 9.5 23.5 11.5 21 10.5Z" fill="#34d399" stroke="#065f46" strokeWidth="1.2" />
+          <circle cx="22.5" cy="22" r="2.6" fill="#fbbf24" stroke="#b45309" strokeWidth="1.3" />
+          <circle cx="25" cy="14" r="2.2" fill="#f43f5e" stroke="#9f1239" strokeWidth="1.1" />
+          <circle cx="17.5" cy="7.5" r="1.8" fill="#fbbf24" />
         </svg>
       );
 
-    // ๙. ขันน้ำพระพุทธมนต์ทองคำ (Secret Easter Egg #3: Golden Holy Water Bowl + Leaf Sprinkler)
-    case "relic-secret-holy-vessel":
+    // ๙. ปทุมสัตตบงกชหิมพานต์ (ของจากป่าหิมพานต์ ๙/๙: Sacred Multi-Layered Himmapan Lotus)
+    case "relic-himmapan-sattabongkot":
       return (
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={sizeClass}>
-          {/* Leaf sprinkler & water drops */}
-          <path d="M19 14L25.5 5.5" stroke="#15803d" strokeWidth="2" strokeLinecap="round" />
-          <path d="M22.5 9C24.5 7 27 7 27.5 9C25.5 10.5 23.5 10.5 22.5 9Z" fill="#22c55e" />
-          <circle cx="12" cy="7.5" r="1.3" fill="#38bdf8" />
-          <circle cx="9" cy="11" r="1.1" fill="#38bdf8" />
-          {/* Golden Blessing Bowl */}
-          <ellipse cx="15" cy="15.5" rx="8.5" ry="2.5" fill="#bae6fd" stroke="#b45309" strokeWidth="1.5" />
-          <path d="M6.5 15.5C6.5 22.5 9.8 26.5 15 26.5C20.2 26.5 23.5 22.5 23.5 15.5" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
-          <path d="M10.5 26.5H19.5L21 29H9L10.5 26.5Z" fill="#92400e" />
+          <path d="M16 5C19 9.5 19.5 14 16 19.5C12.5 14 13 9.5 16 5Z" fill="#f472b6" stroke="#be185d" strokeWidth="1.3" />
+          <path d="M10 9.5C13.5 11.5 15 15.5 14.5 20.5C10.5 18 8.5 13.5 10 9.5Z" fill="#fb7185" stroke="#be185d" strokeWidth="1.3" />
+          <path d="M22 9.5C18.5 11.5 17 15.5 17.5 20.5C21.5 18 23.5 13.5 22 9.5Z" fill="#fb7185" stroke="#be185d" strokeWidth="1.3" />
+          <path d="M5.5 15.5C9.5 15.5 12.5 18.5 13.5 22C9 22 6 19 5.5 15.5Z" fill="#fbcfe8" stroke="#be185d" strokeWidth="1.2" />
+          <path d="M26.5 15.5C22.5 15.5 19.5 18.5 18.5 22C23 22 26 19 26.5 15.5Z" fill="#fbcfe8" stroke="#be185d" strokeWidth="1.2" />
+          <path d="M7.5 23.5C10 26 22 26 24.5 23.5" stroke="#d97706" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
 

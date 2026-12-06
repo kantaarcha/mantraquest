@@ -313,7 +313,7 @@ export const ACHIEVEMENT_BADGES: AchievementBadge[] = [
   {
     id: "altar-nine-blessings",
     title: "แท่นบูชานพเคราะห์ ๙ มงคล",
-    desc: "รวบรวมของบูชาสั่งสมบารมีบนแท่นบูชาส่วนตัวครบทั้ง ๙ ชิ้น (รวมของลับ)",
+    desc: "รวบรวมของบูชาสั่งสมบารมีบนแท่นบูชาส่วนตัวครบทั้ง ๙ ชิ้น (รวมของจากป่าหิมพานต์)",
     category: "ภาวนา & บารมี",
     iconKey: "sparkles",
     rewardPoint: 100,

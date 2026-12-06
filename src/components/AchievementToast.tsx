@@ -38,7 +38,7 @@ export function AchievementToast() {
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-gold-accent">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>ค้นพบของบูชาลับ (Easter Egg)!</span>
+                <span>ได้พบของวิเศษจากป่าหิมพานต์!</span>
               </div>
               <h3 className="text-balance-thai text-base font-bold text-text-primary">
                 {relic.name}

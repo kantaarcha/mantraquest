@@ -70,6 +70,12 @@ const LEGACY_THEME_IDS = new Set([
   "theme-lotus-pond",
 ]);
 
+const LEGACY_RELIC_MAP: Record<string, string> = {
+  "relic-secret-jade-mala": "relic-himmapan-anodard",
+  "relic-secret-chulamani-mondop": "relic-himmapan-kalapapruek",
+  "relic-secret-holy-vessel": "relic-himmapan-sattabongkot",
+};
+
 function migrateShopItemList(ids: unknown): string[] {
   if (!Array.isArray(ids)) return [];
   const next = new Set<string>();
@@ -79,6 +85,8 @@ function migrateShopItemList(ids: unknown): string[] {
       next.add("frame-sacred-mandala");
     } else if (LEGACY_THEME_IDS.has(id)) {
       next.add("theme-sacred-sanctuary");
+    } else if (LEGACY_RELIC_MAP[id]) {
+      next.add(LEGACY_RELIC_MAP[id]);
     } else {
       next.add(id);
     }

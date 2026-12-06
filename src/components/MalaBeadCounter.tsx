@@ -473,7 +473,7 @@ export function MalaBeadCounter({
                 <div className="text-xs text-text-secondary">
                   ตั้งเป้าหมายจำนวนรอบ:{" "}
                   <strong className="text-gold-accent">
-                    (สวดครบ ๑๐๘ จบ รับ +๕๐ แต้มสติ & ปลดล็อกของบูชาลับ!)
+                    (สวดครบ ๑๐๘ จบ รับ +๕๐ แต้มสติ & สะสมพลังสติภาวนา!)
                   </strong>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">

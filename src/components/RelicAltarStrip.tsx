@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, HelpCircle, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, HelpCircle, Sparkles } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { DHARMA_SHOP_ITEMS } from "@/data/dharma-shop";
 import { RelicVisualGlyph } from "@/components/SacredOrnaments";
@@ -19,9 +19,9 @@ const SHORT_RELIC_NAMES: Record<string, string> = {
   "relic-phra-phuttha-lotus": "พานบัวทอง",
   "relic-dhammacakka": "ธรรมจักรแก้ว",
   "relic-naga-crystal": "แก้วพญานาค",
-  "relic-secret-jade-mala": "ประคำหยก (ลับ)",
-  "relic-secret-chulamani-mondop": "บุษบกจุฬามณี (ลับ)",
-  "relic-secret-holy-vessel": "ขันน้ำมนต์ทอง (ลับ)",
+  "relic-himmapan-anodard": "มณีอโนดาต",
+  "relic-himmapan-kalapapruek": "กิ่งกัลปพฤกษ์",
+  "relic-himmapan-sattabongkot": "บัวสัตตบงกช",
 };
 
 export function RelicAltarStrip({
@@ -83,7 +83,7 @@ export function RelicAltarStrip({
       <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-9">
         {ALL_RELIC_ITEMS.map((relic) => {
           const owned = ownedSet.has(relic.id);
-          const isSecretLocked = Boolean(relic.isSecret && !owned);
+          const isHimmapanLocked = Boolean(relic.isSecret && !owned);
           const bonusParts: string[] = [];
           if (relic.relicBonus?.practicePoints) {
             bonusParts.push(`+${toThaiDigits(relic.relicBonus.practicePoints)}/รอบ`);
@@ -97,7 +97,7 @@ export function RelicAltarStrip({
               key={relic.id}
               type="button"
               onClick={() => {
-                if (isSecretLocked) {
+                if (isHimmapanLocked) {
                   setSelectedHintId((prev) =>
                     prev === relic.id ? null : relic.id
                   );
@@ -106,15 +106,15 @@ export function RelicAltarStrip({
               title={
                 owned
                   ? `${relic.name} — ${relic.effectDetail}`
-                  : isSecretLocked
-                    ? `ของบูชาลับ — แตะเพื่ออ่านคำใบ้`
+                  : isHimmapanLocked
+                    ? `ของจากป่าหิมพานต์ — แตะเพื่ออ่านคำใบ้`
                     : `${relic.name} (${toThaiDigits(relic.price)} แต้ม)`
               }
               className={`flex flex-col items-center rounded-xl border px-2 py-2.5 text-center transition-all ${
                 owned
                   ? "border-gold-accent/60 bg-bg-surface shadow-xs ring-1 ring-gold-accent/25"
-                  : isSecretLocked
-                    ? "cursor-pointer border-dashed border-gold-accent/45 bg-bg-primary/60 opacity-80 hover:border-gold-accent hover:opacity-100"
+                  : isHimmapanLocked
+                    ? "cursor-pointer border-dashed border-gold-accent/45 bg-bg-primary/60 opacity-85 hover:border-gold-accent hover:opacity-100"
                     : "border-dashed border-border-hairline bg-bg-primary/50 opacity-55"
               }`}
             >
@@ -122,27 +122,27 @@ export function RelicAltarStrip({
                 className={`relative flex h-9 w-9 items-center justify-center rounded-full ${
                   owned
                     ? "bg-gold-soft"
-                    : isSecretLocked
+                    : isHimmapanLocked
                       ? "bg-gold-soft/45"
                       : "bg-bg-subtle"
                 }`}
               >
-                {isSecretLocked ? (
-                  <Lock className="h-4 w-4 text-gold-accent" />
+                {isHimmapanLocked ? (
+                  <HelpCircle className="h-4 w-4 text-gold-accent" />
                 ) : (
                   <RelicVisualGlyph relicId={relic.id} sizeClass="h-5 w-5" />
                 )}
               </div>
               <span className="mt-1.5 line-clamp-1 text-[11px] font-bold text-text-primary">
-                {isSecretLocked
-                  ? "ของลับมงคล"
+                {isHimmapanLocked
+                  ? "ป่าหิมพานต์"
                   : SHORT_RELIC_NAMES[relic.id] ?? relic.name}
               </span>
               <span className="text-[10px] font-bold text-gold-accent">
                 {owned
                   ? bonusParts.join(" ")
-                  : isSecretLocked
-                    ? "แตะดูคำใบ้"
+                  : isHimmapanLocked
+                    ? "ดูคำใบ้"
                     : `${toThaiDigits(relic.price)} แต้ม`}
               </span>
             </button>
@@ -153,10 +153,7 @@ export function RelicAltarStrip({
       {activeHintItem && activeHintItem.secretHint && (
         <div className="mt-3 flex items-start gap-2 rounded-xl border border-gold-accent/45 bg-bg-surface px-3.5 py-2.5 text-xs text-text-secondary">
           <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold-accent" />
-          <div className="text-balance-thai">
-            <strong className="text-gold-accent">เบาะแสของบูชาลับ: </strong>
-            {activeHintItem.secretHint}
-          </div>
+          <div className="text-balance-thai">{activeHintItem.secretHint}</div>
         </div>
       )}
     </section>
