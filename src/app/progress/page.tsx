@@ -54,6 +54,7 @@ export default function ProgressPage() {
     : undefined;
   const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
   const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
+  const hasSapphireFrame = mounted && isItemEquipped("frame-royal-sapphire");
 
   const filteredBadges =
     badgeCategory === "ทั้งหมด"
@@ -76,11 +77,13 @@ export default function ProgressPage() {
           {mounted && profile && (
             <div
               className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 ${
-                hasJadeFrame
-                  ? "border-2 border-emerald-600/70 bg-emerald-500/10"
-                  : hasGoldFrame
-                    ? "border-2 border-gold-accent bg-gold-soft"
-                    : "border-gold-accent/40 bg-gold-soft"
+                hasSapphireFrame
+                  ? "border-2 border-blue-600/70 bg-blue-500/10"
+                  : hasJadeFrame
+                    ? "border-2 border-emerald-600/70 bg-emerald-500/10"
+                    : hasGoldFrame
+                      ? "border-2 border-gold-accent bg-gold-soft"
+                      : "border-gold-accent/40 bg-gold-soft"
               }`}
             >
               <UserCheck className="h-5 w-5 text-gold-accent" />

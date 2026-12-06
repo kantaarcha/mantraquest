@@ -195,10 +195,6 @@ export default function ActivitiesPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>กิจกรรมเก็บแต้มสติ • รีเซ็ตใหม่ทุกวัน</span>
-          </div>
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
             ตอบคำถามประจำวัน & กิจกรรมเก็บแต้มสติ
           </h1>

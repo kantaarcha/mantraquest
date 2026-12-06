@@ -48,6 +48,7 @@ const BELIEF_SLUGS = [
   "phaya-nak-naga",
   "luang-por-samret-saksit",
   "khandha-paritta",
+  "phra-ket-kaew-chulamani",
 ];
 
 const SUTTA_SLUGS = ["dhammacakkappavattana", "anattalakkhana"];

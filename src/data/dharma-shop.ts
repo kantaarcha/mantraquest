@@ -47,6 +47,38 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     effectDetail: "สังเคราะห์เสียงระฆังนุ่มนวลในเบราว์เซอร์ (เปิด/ปิดสลับได้)",
   },
   {
+    id: "skill-word-jump",
+    name: "สกิล: วาร์ปคำบาลีคล่อง",
+    category: "สกิลฝึกสติ",
+    price: 35,
+    badgeLabel: "ช่วยจบคำ",
+    description:
+      "เพิ่มปุ่ม 'เติมคำนี้ให้ครบ' ในกล่องฝึกพิมพ์ สำหรับช่วยเติมคำบาลียาว ๆ ที่ติดขัดให้ผ่านไปได้ลื่นไหล",
+    effectDetail: "เพิ่มปุ่มเติมคำปัจจุบันให้จบทันทีในกล่องฝึกพิมพ์",
+  },
+  {
+    id: "skill-aura-streak",
+    name: "สกิล: ประทีปคอมโบสติ",
+    category: "สกิลฝึกสติ",
+    price: 50,
+    badgeLabel: "ตัวนับคอมโบ",
+    description:
+      "แสดงตัวนับคอมโบพิมพ์ถูกต่อเนื่องแบบเรียลไทม์พร้อมประกายสีทอง กระตุ้นสติและความแม่นยำระหว่างพิมพ์",
+    effectDetail: "แสดงป้ายคอมโบต่อเนื่องเหนือแถบความคืบหน้าขณะฝึกพิมพ์",
+  },
+  {
+    id: "title-dhamma-seeker",
+    name: "ฉายา: ผู้แสวงหาแสงธรรม",
+    category: "กรอบยศ & ฉายา",
+    price: 20,
+    badgeLabel: "ฉายาเริ่มต้น",
+    description:
+      "ฉายาเรียบง่ายราคาประหยัดสำหรับผู้เริ่มต้นเส้นทางแห่งสติและปัญญา",
+    effectDetail: "แสดงฉายา 'ผู้แสวงหาแสงธรรม' คู่กับชื่อผู้ใช้",
+    exclusiveGroup: "title",
+    titleText: "ผู้แสวงหาแสงธรรม",
+  },
+  {
     id: "title-kalyanamitta",
     name: "ฉายา: กัลยาณมิตรผู้ใฝ่ธรรม",
     category: "กรอบยศ & ฉายา",
@@ -81,6 +113,17 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     exclusiveGroup: "frame",
   },
   {
+    id: "frame-royal-sapphire",
+    name: "กรอบ: ไพลินนพรัตน์",
+    category: "กรอบยศ & ฉายา",
+    price: 75,
+    badgeLabel: "กรอบไพลินหรู",
+    description:
+      "กรอบอัญมณีสีน้ำเงินไพลินขลิบทองล้ำค่า ดุจนภาอันสงบนิ่งยามค่ำคืน",
+    effectDetail: "ประดับกรอบไพลินน้ำเงินขลิบทองรอบป้ายชื่อหน้าแรกและหน้าสถิติ",
+    exclusiveGroup: "frame",
+  },
+  {
     id: "title-mantra-pandit",
     name: "ฉายา: มหาบัณฑิตแห่งมนตรา",
     category: "กรอบยศ & ฉายา",
@@ -93,6 +136,18 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     titleText: "มหาบัณฑิตแห่งมนตรา",
   },
   {
+    id: "title-pali-master",
+    name: "ฉายา: จอมปราชญ์อักษรบาลี",
+    category: "กรอบยศ & ฉายา",
+    price: 95,
+    badgeLabel: "ฉายาสูงสุด",
+    description:
+      "ฉายาเกียรติยศสูงสุดสำหรับผู้ฝึกอักขระบาลีและศึกษาหลักธรรมถึงระดับชั้นเอก",
+    effectDetail: "แสดงฉายา 'จอมปราชญ์อักษรบาลี' คู่กับชื่อผู้ใช้",
+    exclusiveGroup: "title",
+    titleText: "จอมปราชญ์อักษรบาลี",
+  },
+  {
     id: "theme-golden-pavilion",
     name: "บรรยากาศ: เรือนไม้สักทองยามค่ำ",
     category: "บรรยากาศหรู",
@@ -101,6 +156,17 @@ export const DHARMA_SHOP_ITEMS: DharmaShopItem[] = [
     description:
       "ยกระดับกล่องฝึกพิมพ์ด้วยขอบทองสองชั้นและฉากเรืองแสงทองอ่อนละมุน ดุจสวดมนต์ในวิหารอันเงียบสงบ",
     effectDetail: "ปรับโฉมกล่องฝึกพิมพ์เป็นลายวิหารทองหรูหรา",
+    exclusiveGroup: "theme",
+  },
+  {
+    id: "theme-lotus-pond",
+    name: "บรรยากาศ: สระบัวหยกยามอรุณ",
+    category: "บรรยากาศหรู",
+    price: 65,
+    badgeLabel: "ธีมสระบัวหยก",
+    description:
+      "พื้นหลังกล่องฝึกพิมพ์โทนเขียวหยกอ่อนละมุนเย็นตา ขอบมรกตขลิบทอง เสมือนภาวนาริมสระบัวหลวง",
+    effectDetail: "ปรับโฉมกล่องฝึกพิมพ์เป็นธีมสระบัวหยกเย็นสบายตา",
     exclusiveGroup: "theme",
   },
 ];

@@ -69,8 +69,8 @@ export default function HomePage() {
 
             <p className="text-balance-thai max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
               ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา ธัมมจักกัปปวัตตนสูตร
-              อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ป้องกันภัย ๑๐ ทิศ
-              อิติปิโส นพเคราะห์ และคำแปลทั้งบรรทัด
+              อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ไหว้พระเกศแก้วจุฬามณี
+              พุทธสุภาษิต ๑๐๐ บท และหลักธรรมคำสอนถึงระดับชั้นเอก
             </p>
 
             {/* Symmetric grid on phones, wrap row on desktop */}
@@ -89,16 +89,16 @@ export default function HomePage() {
                 คลังบทสวด ({toThaiDigits(CHANTS.length)} บท)
               </Link>
               <Link
-                href="/ceremony"
+                href="/dhamma"
                 className="btn-tactile-secondary px-4 py-2.5 text-xs sm:py-3 sm:text-sm"
               >
-                โหมดพิธีสงฆ์
+                หลักธรรม (ชั้นตรี–เอก)
               </Link>
               <Link
-                href="/belief"
+                href="/ceremony"
                 className="btn-tactile-secondary col-span-2 px-4 py-2.5 text-xs sm:col-span-1 sm:py-3 sm:text-sm"
               >
-                บทสวดตามความเชื่อ
+                พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ
               </Link>
             </div>
           </div>

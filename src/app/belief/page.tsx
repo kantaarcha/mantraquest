@@ -54,20 +54,16 @@ export default function BeliefPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/40 bg-gold-soft px-3 py-1 font-label text-xs text-gold-accent">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>หมวดศรัทธาและประเพณีไทย</span>
-        </div>
         <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
           บทสวดตามความเชื่อ ({toThaiDigits(beliefChants.length)} บท)
         </h1>
         <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
           รวมคาถาบูชาและพระปริตรคุ้มครองตามความเชื่อศรัทธาไทย
-          อาทิ <strong className="text-gold-accent">คาถาบูชาพญานาคราช (นะติตัง พญามะ)</strong>,{" "}
-          <strong className="text-gold-accent">ขันธปริตร (วิรูปักเขหิ เม เมตตัง)</strong>,{" "}
-          <strong className="text-gold-accent">คาถาบูชาหลวงพ่อสำเร็จศักดิ์สิทธิ์</strong>,{" "}
-          <strong className="text-gold-accent">ป้องกันภัย ๑๐ ทิศ</strong>,{" "}
-          <strong className="text-gold-accent">มงคลจักรวาฬ ๘ ทิศ</strong> และ{" "}
+          อาทิ <strong className="text-gold-accent">บทสวดไหว้พระเกศแก้วจุฬามณี</strong>,{" "}
+          <strong className="text-gold-accent">คาถาบูชาพญานาคราช (นะติตัง พญามะ)</strong>,{" "}
+          <strong className="text-gold-accent">ขันธปริตร</strong>,{" "}
+          <strong className="text-gold-accent">หลวงพ่อสำเร็จศักดิ์สิทธิ์</strong>,{" "}
+          <strong className="text-gold-accent">ป้องกันภัย ๑๐ ทิศ</strong> และ{" "}
           <strong className="text-gold-accent">อิติปิโส นพเคราะห์</strong>
         </p>
       </div>

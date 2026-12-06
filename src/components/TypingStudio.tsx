@@ -9,6 +9,7 @@ import {
   Eye,
   EyeClosed,
   EyeOff,
+  Flame,
   Keyboard,
   Layers,
   LayoutGrid,
@@ -19,6 +20,7 @@ import {
   Type,
   Wand2,
   Wind,
+  Zap,
 } from "lucide-react";
 import { Chant, TypingFont, TypingScopeMode, TypingSubMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
@@ -124,9 +126,12 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const { settings, updateSettings, recordPractice, isItemEquipped, mounted, resolvedTheme } =
     useApp();
   const hasWisdomHint = mounted && isItemEquipped("skill-wisdom-hint");
+  const hasWordJump = mounted && isItemEquipped("skill-word-jump");
+  const hasAuraStreak = mounted && isItemEquipped("skill-aura-streak");
   const hasZenFocus = mounted && isItemEquipped("skill-zen-focus");
   const hasTempleBell = mounted && isItemEquipped("skill-temple-bell");
   const hasGoldenPavilion = mounted && isItemEquipped("theme-golden-pavilion");
+  const hasLotusPond = mounted && isItemEquipped("theme-lotus-pond");
   const [subMode, setSubMode] = useState<TypingSubMode>("relax");
   const [scopeMode, setScopeMode] = useState<TypingScopeMode>("full");
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
@@ -145,6 +150,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [totalKeystrokes, setTotalKeystrokes] = useState(0);
   const [correctKeystrokes, setCorrectKeystrokes] = useState(0);
+  const [comboStreak, setComboStreak] = useState(0);
   const [mistypedChars, setMistypedChars] = useState<Record<string, number>>({});
   const [completed, setCompleted] = useState(false);
 
@@ -246,6 +252,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     setElapsedSeconds(0);
     setTotalKeystrokes(0);
     setCorrectKeystrokes(0);
+    setComboStreak(0);
     setMistypedChars({});
     setCompleted(false);
     setPeekBlind(false);
@@ -318,6 +325,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     let deltaTotal = 0;
     let deltaCorrect = 0;
     const deltaMistypes: Record<string, number> = {};
+    let hadMistype = false;
 
     // Evaluate ALL newly entered characters (handles IME multi-char commits cleanly)
     if (nextVal.length > typed.length) {
@@ -327,12 +335,20 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         deltaTotal += 1;
         if (typedChar === expectedChar) {
           deltaCorrect += 1;
-        } else if (expectedChar) {
-          deltaMistypes[expectedChar] = (deltaMistypes[expectedChar] ?? 0) + 1;
+        } else {
+          hadMistype = true;
+          if (expectedChar) {
+            deltaMistypes[expectedChar] = (deltaMistypes[expectedChar] ?? 0) + 1;
+          }
         }
       }
       setTotalKeystrokes((prev) => prev + deltaTotal);
       setCorrectKeystrokes((prev) => prev + deltaCorrect);
+      if (hadMistype) {
+        setComboStreak(0);
+      } else if (deltaCorrect > 0) {
+        setComboStreak((prev) => prev + deltaCorrect);
+      }
       if (Object.keys(deltaMistypes).length > 0) {
         setMistypedChars((prev) => {
           const next = { ...prev };
@@ -404,6 +420,31 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       applyTypedValue(repaired);
     } else if (typed.length < targetText.length) {
       applyTypedValue(targetText.slice(0, typed.length + 1));
+    }
+    setTimeout(() => focusInputSafely(), 20);
+  };
+
+  const handleWordJump = () => {
+    if (!hasWordJump || completed) return;
+    let startIdx = typed.length;
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] !== targetText[i]) {
+        startIdx = i;
+        break;
+      }
+    }
+    let cursor = startIdx;
+    while (cursor < targetText.length && targetText[cursor] === " ") {
+      cursor += 1;
+    }
+    while (cursor < targetText.length && targetText[cursor] !== " ") {
+      cursor += 1;
+    }
+    if (cursor < targetText.length && targetText[cursor] === " ") {
+      cursor += 1;
+    }
+    if (cursor > startIdx || startIdx < typed.length) {
+      applyTypedValue(targetText.slice(0, cursor));
     }
     setTimeout(() => focusInputSafely(), 20);
   };
@@ -748,6 +789,18 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               </button>
             )}
 
+            {hasWordJump && (
+              <button
+                type="button"
+                onClick={handleWordJump}
+                title="สกิลก้าวกระโดดธรรม — เติมคำถัดไปจนจบวรรคให้ครบ"
+                className="btn-tactile-secondary btn-tactile-active px-3 py-1.5 text-xs"
+              >
+                <Zap className="h-3.5 w-3.5" />
+                เติมคำนี้ให้ครบ
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => updateSettings({ showKeyboard: !settings.showKeyboard })}
@@ -807,6 +860,15 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         </div>
       )}
 
+      {hasAuraStreak && comboStreak >= 2 && (
+        <div className="flex items-center justify-end">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+            <Flame className="h-3.5 w-3.5 text-amber-500" />
+            คอมโบต่อเนื่อง {toThaiDigits(comboStreak)} ตัวอักษร
+          </span>
+        </div>
+      )}
+
       {/* Progress Bar */}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
         <div
@@ -833,9 +895,13 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             ? isFocused
               ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-2 ring-gold-accent/25 shadow-lg"
               : "border-2 border-gold-accent/65 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/45 shadow-md"
-            : isFocused
-              ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
-              : "hover:border-border-strong"
+            : hasLotusPond
+              ? isFocused
+                ? "border-2 border-emerald-500 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/15 ring-2 ring-emerald-500/25 shadow-lg"
+                : "border-2 border-emerald-500/60 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 shadow-md"
+              : isFocused
+                ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
+                : "hover:border-border-strong"
         }`}
       >
         <input

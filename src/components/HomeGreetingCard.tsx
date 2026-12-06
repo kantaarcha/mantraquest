@@ -69,6 +69,7 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
 
   const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
   const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
+  const hasSapphireFrame = mounted && isItemEquipped("frame-royal-sapphire");
   const activeTitle = mounted
     ? DHARMA_SHOP_ITEMS.find(
         (i) => i.exclusiveGroup === "title" && isItemEquipped(i.id)
@@ -92,11 +93,13 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
       )}:${toThaiDigits(padTwo(nowDate.getSeconds()))} น.`
     : "--:--:-- น.";
 
-  const cardFrameClass = hasJadeFrame
-    ? "border-2 border-emerald-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 ring-1 ring-gold-accent/40 shadow-md"
-    : hasGoldFrame
-      ? "border-2 border-gold-accent/75 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-1 ring-gold-accent/35 shadow-md"
-      : "border-gold-accent/35";
+  const cardFrameClass = hasSapphireFrame
+    ? "border-2 border-blue-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-blue-500/10 ring-1 ring-gold-accent/40 shadow-md"
+    : hasJadeFrame
+      ? "border-2 border-emerald-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 ring-1 ring-gold-accent/40 shadow-md"
+      : hasGoldFrame
+        ? "border-2 border-gold-accent/75 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-1 ring-gold-accent/35 shadow-md"
+        : "border-gold-accent/35";
 
   return (
     <section className={`card-surface overflow-hidden p-4 sm:p-6 ${cardFrameClass}`}>

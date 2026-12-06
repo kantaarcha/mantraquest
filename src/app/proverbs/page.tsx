@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookMarked, BookOpen, Check, Copy, Search, Sparkles, X } from "lucide-react";
+import { BookMarked, BookOpen, Check, Copy, Search, X } from "lucide-react";
 import {
   BUDDHIST_PROVERBS,
   PROVERB_REFERENCE_GUIDE,
@@ -60,12 +60,6 @@ export default function ProverbsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>
-              คลังพุทธศาสนสุภาษิต {toThaiDigits(BUDDHIST_PROVERBS.length)} บท พร้อมแหล่งอ้างอิงพระไตรปิฎก
-            </span>
-          </div>
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
             คลังพุทธสุภาษิต ({toThaiDigits(BUDDHIST_PROVERBS.length)} บท)
           </h1>
