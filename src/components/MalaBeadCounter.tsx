@@ -614,7 +614,7 @@ export function MalaBeadCounter({
                 </div>
               </div>
 
-              {/* Integrated Itipiso Chant Text for Reading While Counting Beads */}
+              {/* Integrated Itipiso Chant Text (Only ห้องพุทธคุณ for itipiso-full Mala) */}
               <div className="rounded-xl border border-border-hairline bg-bg-primary/65">
                 <button
                   type="button"
@@ -623,7 +623,9 @@ export function MalaBeadCounter({
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="h-3.5 w-3.5" />
-                    บทสวดประกอบระหว่างนับประคำ ({chant.paliTitle})
+                    {chant.slug === "itipiso-full"
+                      ? "บทสวดประกอบระหว่างนับประคำ (อิติปิโส เฉพาะห้องพุทธคุณ)"
+                      : `บทสวดประกอบระหว่างนับประคำ (${chant.paliTitle})`}
                   </span>
                   {showChantText ? (
                     <ChevronUp className="h-4 w-4" />
@@ -633,7 +635,15 @@ export function MalaBeadCounter({
                 </button>
                 {showChantText && (
                   <div className="space-y-2 border-t border-border-hairline/70 px-4 py-3 text-sm leading-relaxed text-text-primary">
-                    {chant.lines.map((line) => (
+                    {chant.slug === "itipiso-full" && (
+                      <p className="rounded-lg border border-gold-accent/35 bg-gold-soft/50 px-3 py-1.5 text-xs font-bold text-gold-accent">
+                        การสวดอิติปิโส ๑๐๘ จบ (หรือเท่าอายุ+๑) สวดเฉพาะ “ห้องพุทธคุณ” เพียงห้องเดียวต่อ ๑ เม็ดประคำ
+                      </p>
+                    )}
+                    {(chant.slug === "itipiso-full"
+                      ? chant.lines.filter((l) => l.id.startsWith("iti-buddha-"))
+                      : chant.lines
+                    ).map((line) => (
                       <p key={line.id} className="text-balance-thai">
                         {line.section && (
                           <span className="mr-1.5 text-[11px] text-gold-accent">

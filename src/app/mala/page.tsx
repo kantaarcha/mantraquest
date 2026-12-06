@@ -12,8 +12,8 @@ import { toThaiDigits } from "@/lib/thai-digits";
 const MALA_TABS = [
   {
     slug: "itipiso-full",
-    label: "อิติปิโส (๑๐๘ ลูก)",
-    desc: "ตารางลูกประคำครบ ๑๐๘ ลูกพร้อมกัน เสริมพุทธคุณ–ธรรมคุณ–สังฆคุณ",
+    label: "อิติปิโส (๑๐๘ ลูก • ห้องพุทธคุณ)",
+    desc: "ตารางลูกประคำครบ ๑๐๘ ลูกพร้อมกัน สวดเฉพาะห้องพุทธคุณ",
   },
   {
     slug: "yant-krophet",
@@ -54,7 +54,7 @@ export default function MalaPage() {
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
             เลือกบทสวดสำหรับภาวนานับลูกประคำได้โดยตรง ทั้งตารางลูกประคำอิติปิโสครบ{" "}
-            <strong className="text-gold-accent">๑๐๘ ลูก</strong>{" "}
+            <strong className="text-gold-accent">๑๐๘ ลูก (เฉพาะห้องพุทธคุณ)</strong>{" "}
             และประคำสีประจำวันเกิด ๘ วันสำหรับพระคาถายันต์เกราะเพชร
           </p>
         </div>
