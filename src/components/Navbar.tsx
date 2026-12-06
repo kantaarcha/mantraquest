@@ -42,7 +42,7 @@ const MORE_MENU_GROUPS = [
     items: [
       { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Landmark },
       { href: "/belief", label: "บทสวดตามความเชื่อ", icon: Sparkles },
-      { href: "/siamsi", label: "เสี่ยงเซียมซี (๓๐ ใบ)", icon: ScrollText },
+      { href: "/siamsi", label: "เซียมซี & ปิงปอง (๓๐ ใบ)", icon: ScrollText },
     ],
   },
   {

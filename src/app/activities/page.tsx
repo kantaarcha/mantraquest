@@ -289,7 +289,7 @@ export default function ActivitiesPage() {
             className="btn-tactile-secondary px-4 py-2.5 text-xs sm:text-sm"
           >
             <ScrollText className="h-4 w-4 text-gold-accent" />
-            เสี่ยงเซียมซี (๓๐ ใบ)
+            เซียมซี & ปิงปอง (๓๐ ใบ)
           </Link>
           <Link
             href="/shop"

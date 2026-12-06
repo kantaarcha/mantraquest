@@ -574,16 +574,6 @@ export function MalaBeadCounter({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span
-                    title="เม็ดยอดพระเกศ (สุเมรุ)"
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold shadow-xs ${
-                      isCompleted
-                        ? "border-gold-lip bg-gold-accent text-white dark:text-[#141210]"
-                        : "border-gold-accent bg-gold-soft text-gold-accent"
-                    }`}
-                  >
-                    ยอด
-                  </span>
                   {Array.from({ length: beadsInSegment }).map((_, idx) => {
                     const globalIdx = activeSegmentIdx * segmentSize + idx + 1;
                     const lit = idx < completedInSegment;

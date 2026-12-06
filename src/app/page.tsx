@@ -65,13 +65,29 @@ export default function HomePage() {
 
       <div className="relative z-10 space-y-6 sm:space-y-8">
         {/* Hero Section */}
-        <section className="flex flex-col-reverse items-center justify-between gap-4 md:flex-row md:items-center md:gap-8">
+        <section className="flex flex-col justify-between gap-6 md:flex-row md:items-center md:gap-8">
           <div className="w-full space-y-4">
-            <h1 className="text-balance-thai max-w-2xl text-2xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
-              ฝึกพิมพ์อย่างมีสติ{" "}
-              <span className="text-gold-accent">ซึมซับคำสอน</span>{" "}
-              ทีละคำอย่างสงบ
-            </h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-balance-thai flex-1 text-2xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
+                ฝึกพิมพ์อย่างมีสติ{" "}
+                <span className="text-gold-accent">ซึมซับคำสอน</span>{" "}
+                ทีละคำอย่างสงบ
+              </h1>
+
+              {/* Mobile Golden Lotus beside H1 */}
+              <button
+                type="button"
+                onClick={() => recordLotusTap()}
+                aria-label="ดอกบัวสีทองแห่ง MantraQuests"
+                className="shrink-0 cursor-pointer rounded-full p-0.5 transition-transform active:scale-90 md:hidden"
+              >
+                <img
+                  src="/logo.png"
+                  alt="MantraQuests ดอกบัวสีทอง"
+                  className="h-20 w-20 object-contain drop-shadow-sm sm:h-24 sm:w-24"
+                />
+              </button>
+            </div>
 
             <p className="text-balance-thai max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
               ครบทั้งบทสวดพื้นฐาน อิติปิโส (ประคำ ๑๐๘ จบ) พาหุงมหากา ยันต์เกราะเพชร (ประคำสีตามวัน)
@@ -108,7 +124,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-center">
+          <div className="hidden shrink-0 md:flex md:items-center md:justify-center">
             <button
               type="button"
               onClick={() => recordLotusTap()}
@@ -118,7 +134,7 @@ export default function HomePage() {
               <img
                 src="/logo.png"
                 alt="MantraQuests ดอกบัวสีทอง"
-                className="h-24 w-24 object-contain drop-shadow-sm transition-transform group-hover:scale-105 sm:h-28 sm:w-28 md:h-40 md:w-40"
+                className="h-40 w-40 object-contain drop-shadow-sm transition-transform group-hover:scale-105"
               />
             </button>
           </div>
@@ -390,14 +406,14 @@ export default function HomePage() {
             <div>
               <ScrollText className="h-5 w-5 text-gold-accent" />
               <h3 className="mt-3 text-base font-bold text-text-primary">
-                เสี่ยงเซียมซี (ครบ ๓๐ ใบ)
+                เซียมซี & ล้วงปิงปอง (๓๐ ใบ)
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                เขย่ากระบอกไม้ไผ่รับกลอนทำนาย พร้อมบทสวดเสริมสิริมงคลประจำใบ
+                เขย่ากระบอกไม้ไผ่หรือล้วงปิงปองในโอ่งรับกลอนทำนายวันละ ๑ ครั้ง พร้อมบทสวดประจำใบ
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent">
-              ไปเสี่ยงเซียมซี →
+              ไปเสี่ยงเซียมซี / ปิงปอง →
             </span>
           </Link>
 
