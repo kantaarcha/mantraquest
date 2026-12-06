@@ -50,12 +50,49 @@ export function saveSettings(settings: UserSettings): void {
   }
 }
 
+const LEGACY_FRAME_IDS = new Set([
+  "frame-golden-lotus",
+  "frame-emerald-jade",
+  "frame-royal-sapphire",
+]);
+const LEGACY_THEME_IDS = new Set([
+  "theme-golden-pavilion",
+  "theme-lotus-pond",
+]);
+
+function migrateShopItemList(ids: unknown): string[] {
+  if (!Array.isArray(ids)) return [];
+  const next = new Set<string>();
+  for (const id of ids) {
+    if (typeof id !== "string") continue;
+    if (LEGACY_FRAME_IDS.has(id)) {
+      next.add("frame-sacred-mandala");
+    } else if (LEGACY_THEME_IDS.has(id)) {
+      next.add("theme-sacred-sanctuary");
+    } else {
+      next.add(id);
+    }
+  }
+  return Array.from(next);
+}
+
 export function loadProgress(): UserProgress {
   if (typeof window === "undefined") return DEFAULT_PROGRESS;
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    const purchased = migrateShopItemList(parsed.purchasedItemIds);
+    const equipped = new Set(migrateShopItemList(parsed.equippedItemIds));
+    for (const id of purchased) {
+      if (
+        id === "frame-sacred-mandala" ||
+        id === "theme-sacred-sanctuary" ||
+        id.startsWith("relic-")
+      ) {
+        equipped.add(id);
+      }
+    }
     return {
       ...DEFAULT_PROGRESS,
       ...parsed,
@@ -63,8 +100,8 @@ export function loadProgress(): UserProgress {
       unlockedBadges: parsed.unlockedBadges ?? [],
       activityPoints: typeof parsed.activityPoints === "number" ? parsed.activityPoints : 0,
       spentPoints: typeof parsed.spentPoints === "number" ? parsed.spentPoints : 0,
-      purchasedItemIds: Array.isArray(parsed.purchasedItemIds) ? parsed.purchasedItemIds : [],
-      equippedItemIds: Array.isArray(parsed.equippedItemIds) ? parsed.equippedItemIds : [],
+      purchasedItemIds: purchased,
+      equippedItemIds: Array.from(equipped),
     };
   } catch {
     return DEFAULT_PROGRESS;

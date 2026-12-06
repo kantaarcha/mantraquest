@@ -1,8 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookMarked, BookOpen, Compass, Search, X } from "lucide-react";
+import {
+  BookMarked,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Compass,
+  Search,
+  X,
+} from "lucide-react";
 import {
   DHAMMA_LEVEL_DESCRIPTIONS,
   DHAMMA_TEACHINGS,
@@ -17,17 +25,64 @@ const LEVELS: ("ทั้งหมด" | DhammaCurriculumLevel)[] = [
   "ชั้นเอก",
 ];
 
+const LEVEL_RANK: Record<DhammaCurriculumLevel, number> = {
+  ชั้นตรี: 0,
+  ชั้นโท: 1,
+  ชั้นเอก: 2,
+};
+
+const DHAMMA_STUDIED_KEY = "mantraquest_dhamma_studied_v1";
+
 export default function DhammaPage() {
   const [selectedLevel, setSelectedLevel] = useState<
     "ทั้งหมด" | DhammaCurriculumLevel
   >("ทั้งหมด");
   const [query, setQuery] = useState("");
+  const [studiedIds, setStudiedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(DHAMMA_STUDIED_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setStudiedIds(parsed.filter((x) => typeof x === "string"));
+          }
+        }
+      } catch {
+        // ignore storage error
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const toggleStudied = (topicId: string) => {
+    setStudiedIds((prev) => {
+      const next = prev.includes(topicId)
+        ? prev.filter((id) => id !== topicId)
+        : [...prev, topicId];
+      try {
+        localStorage.setItem(DHAMMA_STUDIED_KEY, JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
+  };
+
+  const studiedSet = useMemo(() => new Set(studiedIds), [studiedIds]);
 
   const filteredTopics = useMemo(() => {
     const byLevel =
       selectedLevel === "ทั้งหมด"
-        ? DHAMMA_TEACHINGS
+        ? [...DHAMMA_TEACHINGS]
         : DHAMMA_TEACHINGS.filter((t) => t.level === selectedLevel);
+
+    byLevel.sort(
+      (a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level] || a.order - b.order
+    );
+
     const q = query.trim().toLowerCase();
     if (!q) return byLevel;
     return byLevel.filter(
@@ -49,7 +104,7 @@ export default function DhammaPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
-            หลักธรรมคำสอน (ระดับชั้นตรี – ชั้นโท – ชั้นเอก)
+            หลักธรรมคำสอน (ครบ {toThaiDigits(DHAMMA_TEACHINGS.length)} หมวด • ชั้นตรี – ชั้นโท – ชั้นเอก)
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
             สรุปหลักธรรมคำสอนทางพระพุทธศาสนาตามลำดับขั้นธรรมศึกษา–นักธรรม
@@ -58,7 +113,7 @@ export default function DhammaPage() {
             <strong className="text-gold-accent">ชั้นโท</strong>{" "}
             ไปจนถึงหลักธรรมชั้นสูง{" "}
             <strong className="text-gold-accent">ระดับชั้นเอก</strong>{" "}
-            (ปฏิจจสมุปบาท โพธิปักขิยธรรม ๓๗ วิสุทธิ ๗ และกรรม ๑๒)
+            ครบทุกหมวดสำคัญพร้อมแนวทางปฏิบัติและที่มาจากพระไตรปิฎก
           </p>
         </div>
 
@@ -74,12 +129,17 @@ export default function DhammaPage() {
         </div>
       </div>
 
-      {/* Curriculum Level Overview */}
+      {/* Curriculum Level Overview + Studied Progress */}
       <div className="grid gap-3 sm:grid-cols-3">
         {(["ชั้นตรี", "ชั้นโท", "ชั้นเอก"] as DhammaCurriculumLevel[]).map((lvl) => {
           const info = DHAMMA_LEVEL_DESCRIPTIONS[lvl];
-          const count = DHAMMA_TEACHINGS.filter((t) => t.level === lvl).length;
+          const levelTopics = DHAMMA_TEACHINGS.filter((t) => t.level === lvl);
+          const count = levelTopics.length;
+          const studiedInLevel = levelTopics.filter((t) =>
+            studiedSet.has(t.id)
+          ).length;
           const active = selectedLevel === lvl;
+
           return (
             <button
               key={lvl}
@@ -102,6 +162,14 @@ export default function DhammaPage() {
               <p className="text-balance-thai mt-1.5 text-xs leading-relaxed text-text-secondary">
                 {info.subtitle}
               </p>
+              <div className="mt-2.5 flex items-center justify-between text-[11px] font-bold text-gold-accent">
+                <span>
+                  อ่านแล้ว {toThaiDigits(studiedInLevel)}/{toThaiDigits(count)} หมวด
+                </span>
+                <span>
+                  {toThaiDigits(Math.round((studiedInLevel / Math.max(1, count)) * 100))}%
+                </span>
+              </div>
             </button>
           );
         })}
@@ -119,7 +187,9 @@ export default function DhammaPage() {
                 selectedLevel === lvl ? "btn-tactile-active" : ""
               }`}
             >
-              {lvl === "ทั้งหมด" ? "ทุกระดับชั้น" : `ระดับ${lvl}`}
+              {lvl === "ทั้งหมด"
+                ? `ทุกระดับชั้น (${toThaiDigits(DHAMMA_TEACHINGS.length)})`
+                : `ระดับ${lvl}`}
             </button>
           ))}
         </div>
@@ -130,7 +200,7 @@ export default function DhammaPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาหลักธรรม (เช่น ปฏิจจสมุปบาท, โพชฌงค์, ขันธ์ ๕)..."
+            placeholder="ค้นหาหลักธรรม (เช่น ทิศ ๖, พรหมวิหาร, สติปัฏฐาน)..."
             className="w-full rounded-xl border border-border-strong bg-bg-surface py-2 pr-9 pl-10 text-sm text-text-primary placeholder:text-text-muted focus:border-gold-accent focus:outline-none"
           />
           {query && (
@@ -148,63 +218,92 @@ export default function DhammaPage() {
 
       {/* Teachings List */}
       <div className="grid gap-5 lg:grid-cols-2">
-        {filteredTopics.map((topic) => (
-          <article
-            key={topic.id}
-            className="card-surface flex flex-col justify-between p-5 sm:p-6"
-          >
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className={`rounded-full px-3 py-0.5 font-label text-xs ${
-                    topic.level === "ชั้นเอก"
-                      ? "bg-gold-accent text-white dark:text-[#141210]"
-                      : topic.level === "ชั้นโท"
-                        ? "border border-gold-accent/45 bg-gold-soft text-gold-accent"
-                        : "bg-bg-subtle text-text-secondary"
-                  }`}
-                >
-                  ระดับ{topic.level} • บทที่ {toThaiDigits(topic.order)}
-                </span>
-                <span className="font-label text-xs text-text-muted">
-                  {topic.paliTitle}
-                </span>
-              </div>
-
-              <h2 className="text-balance-thai mt-3 text-lg font-bold text-text-primary">
-                {topic.title}
-              </h2>
-              <p className="text-balance-thai mt-1.5 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                {topic.summary}
-              </p>
-
-              <div className="mt-4 space-y-2">
-                {topic.points.map((pt, i) => (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-border-hairline bg-bg-primary px-3.5 py-2.5 text-xs"
+        {filteredTopics.map((topic, idx) => {
+          const isStudied = studiedSet.has(topic.id);
+          return (
+            <article
+              key={topic.id}
+              className={`card-surface flex flex-col justify-between p-5 transition-all sm:p-6 ${
+                isStudied ? "border-status-correct/45" : ""
+              }`}
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`rounded-full px-3 py-0.5 font-label text-xs ${
+                      topic.level === "ชั้นเอก"
+                        ? "bg-gold-accent text-white dark:text-[#141210]"
+                        : topic.level === "ชั้นโท"
+                          ? "border border-gold-accent/45 bg-gold-soft text-gold-accent"
+                          : "bg-bg-subtle text-text-secondary"
+                    }`}
                   >
-                    <div className="font-bold text-gold-accent">{pt.term}</div>
-                    <div className="mt-0.5 leading-relaxed text-text-secondary">
-                      {pt.meaning}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    ระดับ{topic.level} • หมวดที่ {toThaiDigits(idx + 1)}
+                  </span>
+                  <span className="font-label text-xs text-text-muted">
+                    {topic.paliTitle}
+                  </span>
+                </div>
 
-            <div className="mt-4 space-y-2 border-t border-border-hairline pt-3 text-xs">
-              <div className="rounded-xl bg-gold-soft/55 px-3 py-2 text-text-primary">
-                <strong className="text-gold-accent">แนวทางปฏิบัติจริง: </strong>
-                {topic.practiceTip}
+                <h2 className="text-balance-thai mt-3 text-lg font-bold text-text-primary">
+                  {topic.title}
+                </h2>
+                <p className="text-balance-thai mt-1.5 text-xs leading-relaxed text-text-secondary sm:text-sm">
+                  {topic.summary}
+                </p>
+
+                <div className="mt-4 space-y-2">
+                  {topic.points.map((pt, i) => (
+                    <div
+                      key={i}
+                      className="rounded-xl border border-border-hairline bg-bg-primary px-3.5 py-2.5 text-xs"
+                    >
+                      <div className="font-bold text-gold-accent">{pt.term}</div>
+                      <div className="mt-0.5 leading-relaxed text-text-secondary">
+                        {pt.meaning}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
-                <span>ที่มา: {topic.reference}</span>
+
+              <div className="mt-4 space-y-2.5 border-t border-border-hairline pt-3 text-xs">
+                <div className="rounded-xl bg-gold-soft/55 px-3 py-2 text-text-primary">
+                  <strong className="text-gold-accent">แนวทางปฏิบัติจริง: </strong>
+                  {topic.practiceTip}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+                    <span>ที่มา: {topic.reference}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleStudied(topic.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
+                      isStudied
+                        ? "border-status-correct/50 bg-status-correct/15 text-status-correct"
+                        : "border-border-strong bg-bg-primary text-text-secondary hover:border-gold-accent hover:text-gold-accent"
+                    }`}
+                  >
+                    {isStudied ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        ศึกษาแล้ว
+                      </>
+                    ) : (
+                      <>
+                        <Circle className="h-3.5 w-3.5" />
+                        บันทึกว่าศึกษาแล้ว
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </div>
   );

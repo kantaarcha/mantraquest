@@ -7,6 +7,7 @@ import { BUDDHIST_PROVERBS } from "@/data/proverbs";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { DHARMA_SHOP_ITEMS } from "@/data/dharma-shop";
+import { SacredFrameCornerOrnaments } from "@/components/SacredOrnaments";
 
 const THAI_DAYS = [
   "วันอาทิตย์",
@@ -67,9 +68,7 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
     ? getGreetingByHour(nowDate.getHours())
     : "สวัสดีผู้ใฝ่ธรรม";
 
-  const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
-  const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
-  const hasSapphireFrame = mounted && isItemEquipped("frame-royal-sapphire");
+  const hasSacredFrame = mounted && isItemEquipped("frame-sacred-mandala");
   const activeTitle = mounted
     ? DHARMA_SHOP_ITEMS.find(
         (i) => i.exclusiveGroup === "title" && isItemEquipped(i.id)
@@ -93,17 +92,16 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
       )}:${toThaiDigits(padTwo(nowDate.getSeconds()))} น.`
     : "--:--:-- น.";
 
-  const cardFrameClass = hasSapphireFrame
-    ? "border-2 border-blue-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-blue-500/10 ring-1 ring-gold-accent/40 shadow-md"
-    : hasJadeFrame
-      ? "border-2 border-emerald-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 ring-1 ring-gold-accent/40 shadow-md"
-      : hasGoldFrame
-        ? "border-2 border-gold-accent/75 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-1 ring-gold-accent/35 shadow-md"
-        : "border-gold-accent/35";
+  const cardFrameClass = hasSacredFrame
+    ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/65 ring-2 ring-gold-accent/35 shadow-lg"
+    : "border-gold-accent/35";
 
   return (
-    <section className={`card-surface overflow-hidden p-4 sm:p-6 ${cardFrameClass}`}>
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+    <section
+      className={`card-surface relative overflow-hidden p-4 sm:p-6 ${cardFrameClass}`}
+    >
+      {hasSacredFrame && <SacredFrameCornerOrnaments />}
+      <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold-accent/35 bg-gold-soft px-3 py-1 text-xs font-bold text-gold-accent">

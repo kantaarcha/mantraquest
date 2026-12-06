@@ -18,6 +18,7 @@ import { useApp } from "@/context/AppContext";
 import { GoldFlakesBackground } from "@/components/GoldFlakesBackground";
 import { HomeGreetingCard } from "@/components/HomeGreetingCard";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { RelicAltarStrip } from "@/components/RelicAltarStrip";
 import { toThaiDigits } from "@/lib/thai-digits";
 
 function getDayOfYear(): number {
@@ -68,9 +69,8 @@ export default function HomePage() {
             </h1>
 
             <p className="text-balance-thai max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              ครบทั้งบทสวดพื้นฐาน อิติปิโส ๓ ห้อง พาหุงมหากา ธัมมจักกัปปวัตตนสูตร
-              อนัตตลักขณสูตร พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ไหว้พระเกศแก้วจุฬามณี
-              พุทธสุภาษิต ๑๐๐ บท และหลักธรรมคำสอนถึงระดับชั้นเอก
+              ครบทั้งบทสวดพื้นฐาน อิติปิโส (ประคำ ๑๐๘ จบ) พาหุงมหากา ยันต์เกราะเพชร (ประคำสีตามวัน)
+              พิธีสงฆ์สวด{"\u200B"}ตาม{"\u200B"}พระ ไหว้พระเกศแก้วจุฬามณี พุทธสุภาษิต ๑๐๐ บท และหลักธรรม ๒๗ หมวดถึงชั้นเอก
             </p>
 
             {/* Symmetric grid on phones, wrap row on desktop */}
@@ -114,6 +114,9 @@ export default function HomePage() {
 
         {/* Isolated Greeting, Clock & Daily Buddhist Proverb (No parent re-render per second) */}
         <HomeGreetingCard initialProverbIndex={initialProverbIndex} />
+
+        {/* Cumulative Relic Offerings Altar */}
+        <RelicAltarStrip compact showShopLink />
 
         {/* Daily Quest Card + Progress */}
         <section className="grid gap-4 md:grid-cols-3 md:gap-5">
@@ -269,10 +272,10 @@ export default function HomePage() {
                 </span>
               </div>
               <h3 className="text-base font-bold text-text-primary sm:text-lg">
-                แลกสกิลฝึกสติ กรอบทอง ฉายาหรู & บรรยากาศวิหาร
+                ของสะสมสั่งสมบารมี สกิล & วิหารถาวร
               </h3>
               <p className="text-balance-thai text-xs text-text-secondary">
-                ราคาจับต้องได้ เริ่มต้นเพียง ๒๕ แต้มสติ ใช้งานได้จริงในหน้าฝึกพิมพ์
+                ทุกชิ้นบนแท่นบูชารวมพลังทบแต้มสติร่วมกันถาวร กรอบและวิหารชิ้นเดียวตลอดชีพ
               </p>
             </div>
             <ArrowRight className="h-5 w-5 shrink-0 text-gold-accent" />
@@ -306,14 +309,14 @@ export default function HomePage() {
             <div>
               <Shield className="h-5 w-5 text-gold-accent" />
               <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
-                ยันต์เกราะเพชร ๘ ทิศ
+                ยันต์เกราะเพชร + ประคำสี
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                ตรงตามตำราครบ ๗ วัน (รวมพุธกลางคืน) พร้อมสี ทิศ และจำนวนจบประจำวัน
+                ลูกประคำสีประจำวันเกิด ๗ วัน (รวมพุธกลางคืน) พร้อมนับรอบอัตโนมัติตามกำลังวัน
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">
-              เลือกวันเกิดของคุณ →
+              เลือกวันเกิดและนับประคำ →
             </span>
           </Link>
 

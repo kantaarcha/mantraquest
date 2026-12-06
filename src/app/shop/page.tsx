@@ -3,27 +3,38 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   CheckCircle2,
   Crown,
   Flame,
   Lock,
-  Sparkles,
+  ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Volume2,
   Wand2,
   Zap,
-  ArrowRight,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { DHARMA_SHOP_ITEMS, DharmaShopCategory } from "@/data/dharma-shop";
+import {
+  DHARMA_SHOP_ITEMS,
+  DharmaShopCategory,
+  DharmaShopItem,
+} from "@/data/dharma-shop";
+import {
+  RelicVisualGlyph,
+  SacredFrameCornerOrnaments,
+  SacredSanctuaryAmbientLayer,
+} from "@/components/SacredOrnaments";
+import { RelicAltarStrip } from "@/components/RelicAltarStrip";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { playTempleBell } from "@/lib/temple-bell";
 
 const SHOP_CATEGORIES: ("ทั้งหมด" | DharmaShopCategory)[] = [
   "ทั้งหมด",
+  "ของสะสมสั่งสมบารมี",
+  "กรอบ & บรรยากาศถาวร",
   "สกิลฝึกสติ",
-  "กรอบยศ & ฉายา",
-  "บรรยากาศหรู",
 ];
 
 function getItemIcon(id: string) {
@@ -36,14 +47,14 @@ function getItemIcon(id: string) {
 }
 
 function ShopItemPreview({
-  itemId,
+  item,
   displayName,
-  titleText,
 }: {
-  itemId: string;
+  item: DharmaShopItem;
   displayName: string;
-  titleText?: string;
 }) {
+  const itemId = item.id;
+
   if (itemId === "skill-wisdom-hint") {
     return (
       <div className="mt-3 rounded-xl border border-border-hairline bg-bg-primary p-3 text-xs">
@@ -134,18 +145,45 @@ function ShopItemPreview({
     );
   }
 
-  if (itemId.startsWith("frame-")) {
-    const frameClass =
-      itemId === "frame-emerald-jade"
-        ? "border-2 border-emerald-600/75 bg-gradient-to-br from-bg-surface to-emerald-500/15 ring-1 ring-gold-accent/35"
-        : itemId === "frame-royal-sapphire"
-          ? "border-2 border-blue-600/75 bg-gradient-to-br from-bg-surface to-blue-500/15 ring-1 ring-gold-accent/40"
-          : "border-2 border-gold-accent/80 bg-gradient-to-br from-bg-surface to-gold-soft/65 ring-1 ring-gold-accent/35";
+  if (itemId === "frame-sacred-mandala") {
     return (
       <div className="mt-3 space-y-1">
-        <div className="text-[11px] text-text-muted">ตัวอย่างกรอบป้ายชื่อของคุณ</div>
-        <div className={`rounded-xl p-2.5 text-xs font-bold text-text-primary ${frameClass}`}>
-          สวัสดี {displayName}
+        <div className="text-[11px] text-text-muted">
+          ตัวอย่างกรอบถาวร (ลายดอกบัว ๔ มุม + อัญมณีรัตนตรัย)
+        </div>
+        <div className="relative overflow-hidden rounded-xl border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/65 p-3.5 text-xs font-bold text-text-primary ring-2 ring-gold-accent/35 shadow-sm">
+          <SacredFrameCornerOrnaments compact />
+          <div className="relative z-10 flex items-center justify-between gap-2 px-1">
+            <span>สวัสดี {displayName}</span>
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] text-gold-accent">
+              ใส่ถาวร
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (itemId === "theme-sacred-sanctuary") {
+    return (
+      <div className="mt-3 space-y-1">
+        <div className="text-[11px] text-text-muted">
+          ตัวอย่างบรรยากาศอุโบสถในกล่องฝึกพิมพ์ (ใช้ถาวร)
+        </div>
+        <div className="relative overflow-hidden rounded-xl border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/60 p-3.5 text-xs font-bold text-text-primary ring-1 ring-gold-accent/30 shadow-sm">
+          <SacredSanctuaryAmbientLayer compact />
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-gold-accent">
+              อุโบสถสุวรรณวิหาร • สติตั้งมั่น
+            </span>
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] text-gold-accent">
+              ถาวร
+            </span>
+          </div>
+          <div className="relative z-10 mt-1.5 text-sm">
+            <span className="text-status-correct">อะระหัง </span>
+            <span>สัมมาสัมพุทโธ</span>
+          </div>
         </div>
       </div>
     );
@@ -159,29 +197,23 @@ function ShopItemPreview({
           <span className="font-bold text-text-primary">{displayName}</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-gold-accent/45 bg-gold-soft px-2 py-0.5 text-[11px] font-bold text-gold-accent">
             <Crown className="h-3 w-3" />
-            {titleText}
+            {item.titleText}
           </span>
         </div>
       </div>
     );
   }
 
-  // Ambient theme preview
-  const isLotusPond = itemId === "theme-lotus-pond";
+  // Cumulative Relic Preview
   return (
-    <div className="mt-3 space-y-1">
-      <div className="text-[11px] text-text-muted">ตัวอย่างบรรยากาศกล่องฝึกพิมพ์</div>
-      <div
-        className={`rounded-xl p-3 text-xs font-bold ${
-          isLotusPond
-            ? "border-2 border-emerald-600/65 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/15 text-text-primary shadow-sm"
-            : "border-2 border-gold-accent/70 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 text-text-primary shadow-sm"
-        }`}
-      >
-        <div className="text-[10px] text-gold-accent">ตัวอย่างบทสวดในกล่องฝึก</div>
-        <div className="mt-1 text-sm">
-          <span className="text-status-correct">อะระหัง </span>
-          <span>สัมมาสัมพุทโธ</span>
+    <div className="mt-3 flex items-center gap-3 rounded-xl border border-gold-accent/35 bg-gradient-to-r from-bg-primary to-gold-soft/45 p-3 text-xs">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-accent/40 bg-bg-surface shadow-xs">
+        <RelicVisualGlyph relicId={itemId} sizeClass="h-5 w-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[11px] text-text-muted">วางบนแท่นบูชาร่วมกับชิ้นอื่นถาวร</div>
+        <div className="font-bold text-gold-accent text-balance-thai">
+          {item.effectDetail}
         </div>
       </div>
     </div>
@@ -232,11 +264,12 @@ export default function DharmaShopPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
-            ร้านค้าธรรมะ — แลกสกิลและเกียรติยศหรู
+            ร้านค้าธรรมะ — สั่งสมบารมี สกิล & วิหารหรู
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
             นำ <strong className="text-gold-accent">แต้มสติ</strong>{" "}
-            ที่ได้จากการฝึกสวดมนต์ ตอบคำถามประจำวัน และกิจกรรมต่าง ๆ มาแลกสกิลผู้ช่วย กรอบอัญมณี ฉายาหรู และบรรยากาศฝึกพิมพ์ (มีตัวอย่างให้ชมและลองฟังก่อนตัดสินใจซื้อ)
+            มาแลก <strong className="text-gold-accent">ของสะสมสั่งสมบารมี</strong>{" "}
+            ที่ทำงานร่วมกันทุกชิ้นตลอดชีพ กรอบและบรรยากาศอุโบสถระดับมาสเตอร์พีซ (ชิ้นเดียวใส่ถาวรไม่ต้องเลือกสลับ) และสกิลฝึกพิมพ์พร้อมตัวอย่างทดลองชมก่อนซื้อ
           </p>
         </div>
 
@@ -285,6 +318,9 @@ export default function DharmaShopPage() {
           </div>
         </div>
       </section>
+
+      {/* Cumulative Altar Overview */}
+      <RelicAltarStrip showShopLink={false} />
 
       {notice && (
         <div
@@ -346,7 +382,9 @@ export default function DharmaShopPage() {
                   >
                     {isOwned
                       ? equipped
-                        ? "กำลังใช้งาน"
+                        ? item.alwaysActive
+                          ? "เสริมพลังถาวร"
+                          : "กำลังใช้งาน"
                         : "เป็นเจ้าของแล้ว"
                       : `${toThaiDigits(item.price)} แต้มสติ`}
                   </span>
@@ -360,29 +398,32 @@ export default function DharmaShopPage() {
                 </p>
 
                 {/* Live visual / interactive preview before buying */}
-                <ShopItemPreview
-                  itemId={item.id}
-                  displayName={displayName}
-                  titleText={item.titleText}
-                />
+                <ShopItemPreview item={item} displayName={displayName} />
               </div>
 
               <div className="mt-4 border-t border-border-hairline/70 pt-3">
                 {isOwned ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleEquipShopItem(item.id)}
-                    className={`w-full py-2.5 text-xs ${
-                      equipped
-                        ? "btn-tactile-secondary btn-tactile-active"
-                        : "btn-tactile-secondary"
-                    }`}
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {equipped
-                      ? "กำลังเปิดใช้งาน (แตะเพื่อปิด)"
-                      : "สวมใส่ / เปิดใช้งาน"}
-                  </button>
+                  item.alwaysActive ? (
+                    <div className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-status-correct/45 bg-status-correct/12 px-3 py-2.5 text-xs font-bold text-status-correct">
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
+                      <span>เปิดใช้ถาวรตลอดชีพแล้ว (ไม่ต้องสลับ)</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => toggleEquipShopItem(item.id)}
+                      className={`w-full py-2.5 text-xs ${
+                        equipped
+                          ? "btn-tactile-secondary btn-tactile-active"
+                          : "btn-tactile-secondary"
+                      }`}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      {equipped
+                        ? "กำลังเปิดใช้งาน (แตะเพื่อปิด)"
+                        : "สวมใส่ / เปิดใช้งาน"}
+                    </button>
+                  )
                 ) : canAfford ? (
                   <button
                     type="button"

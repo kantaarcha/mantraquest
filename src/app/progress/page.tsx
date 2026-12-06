@@ -9,6 +9,8 @@ import { toThaiDigits } from "@/lib/thai-digits";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { ACHIEVEMENT_BADGES, AchievementBadge } from "@/lib/achievements";
 import { DHARMA_SHOP_ITEMS } from "@/data/dharma-shop";
+import { SacredFrameCornerOrnaments } from "@/components/SacredOrnaments";
+import { RelicAltarStrip } from "@/components/RelicAltarStrip";
 
 const BADGE_CATEGORIES: ("ทั้งหมด" | AchievementBadge["category"])[] = [
   "ทั้งหมด",
@@ -52,9 +54,7 @@ export default function ProgressPage() {
         (i) => i.exclusiveGroup === "title" && isItemEquipped(i.id)
       )?.titleText
     : undefined;
-  const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
-  const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
-  const hasSapphireFrame = mounted && isItemEquipped("frame-royal-sapphire");
+  const hasSacredFrame = mounted && isItemEquipped("frame-sacred-mandala");
 
   const filteredBadges =
     badgeCategory === "ทั้งหมด"
@@ -76,18 +76,15 @@ export default function ProgressPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           {mounted && profile && (
             <div
-              className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 ${
-                hasSapphireFrame
-                  ? "border-2 border-blue-600/70 bg-blue-500/10"
-                  : hasJadeFrame
-                    ? "border-2 border-emerald-600/70 bg-emerald-500/10"
-                    : hasGoldFrame
-                      ? "border-2 border-gold-accent bg-gold-soft"
-                      : "border-gold-accent/40 bg-gold-soft"
+              className={`relative flex items-center gap-3 overflow-hidden rounded-2xl border px-4 py-2.5 ${
+                hasSacredFrame
+                  ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface to-gold-soft/75 ring-2 ring-gold-accent/30 shadow-md"
+                  : "border-gold-accent/40 bg-gold-soft"
               }`}
             >
-              <UserCheck className="h-5 w-5 text-gold-accent" />
-              <div className="text-xs">
+              {hasSacredFrame && <SacredFrameCornerOrnaments compact />}
+              <UserCheck className="relative z-10 h-5 w-5 text-gold-accent" />
+              <div className="relative z-10 text-xs">
                 <div className="font-bold text-text-primary">
                   คุณ{profile.firstName} {profile.lastName}
                 </div>
@@ -168,6 +165,9 @@ export default function ProgressPage() {
           </div>
         </div>
       </div>
+
+      {/* Cumulative Relic Offerings */}
+      <RelicAltarStrip compact showShopLink />
 
       {/* Badges */}
       <section id="badges" className="space-y-4 scroll-mt-20">

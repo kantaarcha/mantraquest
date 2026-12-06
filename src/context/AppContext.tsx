@@ -31,7 +31,12 @@ import {
   AchievementBadge,
   evaluateUnlockedBadgeIds,
 } from "@/lib/achievements";
-import { DHARMA_SHOP_ITEMS, getShopItemById } from "@/data/dharma-shop";
+import {
+  calculateRelicBonuses,
+  DHARMA_SHOP_ITEMS,
+  DharmaShopItem,
+  getShopItemById,
+} from "@/data/dharma-shop";
 import {
   calculateMindfulnessWallet,
   MindfulnessWallet,
@@ -44,6 +49,11 @@ interface AppContextValue {
   toggleTheme: () => void;
   progress: UserProgress;
   wallet: MindfulnessWallet;
+  relicBonuses: {
+    practiceBonusPoints: number;
+    dailyCheckInBonusPoints: number;
+    ownedRelics: DharmaShopItem[];
+  };
   recordPractice: (params: {
     slug: string;
     mode: PracticeMode;
@@ -209,6 +219,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [progress, mounted]);
 
   const wallet = useMemo(() => calculateMindfulnessWallet(progress), [progress]);
+  const relicBonuses = useMemo(
+    () => calculateRelicBonuses(progress.purchasedItemIds ?? []),
+    [progress.purchasedItemIds]
+  );
 
   const updateSettings = (patch: Partial<UserSettings>) => {
     setSettings((prev) => {
@@ -277,6 +291,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
 
       const accuracyBonus = mode === "typing" && accuracy >= 95 ? 5 : 0;
+      const relicPracticeBonus = calculateRelicBonuses(
+        prev.purchasedItemIds ?? []
+      ).practiceBonusPoints;
 
       const next: UserProgress = {
         ...prev,
@@ -287,20 +304,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           [slug]: updatedChant,
         },
         unlockedBadges: prev.unlockedBadges ?? [],
-        activityPoints: (prev.activityPoints ?? 0) + accuracyBonus,
+        activityPoints:
+          (prev.activityPoints ?? 0) + accuracyBonus + relicPracticeBonus,
       };
       saveProgress(next);
       return next;
     });
   };
 
-  const isItemEquipped = (itemId: string) =>
-    (progress.equippedItemIds ?? []).includes(itemId);
+  const isItemEquipped = (itemId: string) => {
+    const item = getShopItemById(itemId);
+    if (item?.alwaysActive) {
+      return (progress.purchasedItemIds ?? []).includes(itemId);
+    }
+    return (progress.equippedItemIds ?? []).includes(itemId);
+  };
 
   const equipInList = (currentEquipped: string[], itemId: string, active: boolean) => {
     const item = getShopItemById(itemId);
     let next = [...currentEquipped];
-    if (active) {
+    if (active || item?.alwaysActive) {
       if (item?.exclusiveGroup) {
         const groupIds = new Set(
           DHARMA_SHOP_ITEMS.filter(
@@ -352,6 +375,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleEquipShopItem = (itemId: string) => {
+    const item = getShopItemById(itemId);
+    if (item?.alwaysActive) return;
     setProgress((prev) => {
       const owned = prev.purchasedItemIds ?? [];
       if (!owned.includes(itemId)) return prev;
@@ -374,15 +399,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const currentDaily = normalizeDailyActivity(progress.dailyActivity, today);
     if (currentDaily.checkInDone) return 0;
 
-    const reward = 10;
+    const relicDailyBonus = calculateRelicBonuses(
+      progress.purchasedItemIds ?? []
+    ).dailyCheckInBonusPoints;
+    const reward = 10 + relicDailyBonus;
     setProgress((prev) => {
       const daily = normalizeDailyActivity(prev.dailyActivity, today);
       if (daily.checkInDone) return prev;
+      const actualBonus = calculateRelicBonuses(
+        prev.purchasedItemIds ?? []
+      ).dailyCheckInBonusPoints;
+      const actualReward = 10 + actualBonus;
       const next: UserProgress = {
         ...prev,
         streakDays: advanceStreak(prev, today),
         lastActiveDate: today,
-        activityPoints: (prev.activityPoints ?? 0) + reward,
+        activityPoints: (prev.activityPoints ?? 0) + actualReward,
         dailyActivity: {
           ...daily,
           checkInDone: true,
@@ -499,6 +531,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toggleTheme,
         progress,
         wallet,
+        relicBonuses,
         recordPractice,
         purchaseShopItem,
         toggleEquipShopItem,

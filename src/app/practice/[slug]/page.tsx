@@ -11,6 +11,13 @@ import { TypingStudio } from "@/components/TypingStudio";
 import { MemorizeStudio } from "@/components/MemorizeStudio";
 import { WordStudyStudio } from "@/components/WordStudyStudio";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { MalaBeadCounter } from "@/components/MalaBeadCounter";
+
+const MALA_ENABLED_SLUGS = new Set([
+  "itipiso-full",
+  "itipiso-reverse",
+  "yant-krophet",
+]);
 
 function PracticeContent() {
   const params = useParams<{ slug: string }>();
@@ -139,6 +146,14 @@ function PracticeContent() {
           </div>
         </div>
       </div>
+
+      {/* Tactile Mala Beads Counter (Itipiso 108 rounds & Yant Kroh Phet day-colored rounds) */}
+      {MALA_ENABLED_SLUGS.has(chant.slug) && (
+        <MalaBeadCounter
+          chant={chant}
+          enableSpaceShortcut={mode !== "typing"}
+        />
+      )}
 
       {/* Studio */}
       {mode === "typing" && (

@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, RotateCcw, Sparkles } from "lucide-react";
 import { Chant, PracticeMode } from "@/types/chant";
 import { getNextChant } from "@/data/chants";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { useApp } from "@/context/AppContext";
 
 interface DharmaBiteCardProps {
   chant: Chant;
@@ -26,7 +27,10 @@ export function DharmaBiteCard({
   mistypedChars,
   onRestart,
 }: DharmaBiteCardProps) {
+  const { relicBonuses, mounted } = useApp();
   const nextChant = getNextChant(chant.slug);
+  const basePts = mode === "typing" ? 10 : 8;
+  const relicBonus = mounted ? relicBonuses.practiceBonusPoints : 0;
 
   const topMistakes = mistypedChars
     ? Object.entries(mistypedChars)
@@ -42,8 +46,14 @@ export function DharmaBiteCard({
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
-            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-status-correct/40 bg-status-correct/10 px-2.5 py-0.5 text-[11px] font-bold text-status-correct">
-              ✓ พิมพ์/ฝึกเสร็จสมบูรณ์ — บันทึกสถิติเรียบร้อยแล้ว
+            <div className="mb-1 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-status-correct/40 bg-status-correct/10 px-2.5 py-0.5 text-[11px] font-bold text-status-correct">
+                ✓ พิมพ์/ฝึกเสร็จสมบูรณ์ — บันทึกสถิติเรียบร้อยแล้ว
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-gold-accent/40 bg-gold-soft px-2.5 py-0.5 text-[11px] font-bold text-gold-accent">
+                +{toThaiDigits(basePts + relicBonus)} แต้มสติ
+                {relicBonus > 0 ? ` (รวมโบนัสของสะสม +${toThaiDigits(relicBonus)})` : ""}
+              </span>
             </div>
             <h3 className="text-balance-thai text-xl font-bold text-text-primary">
               {mode === "typing"

@@ -30,6 +30,7 @@ import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 import { getTypingFontClass, TYPING_FONT_OPTIONS } from "@/lib/typing-fonts";
 import { playTempleBell } from "@/lib/temple-bell";
+import { SacredSanctuaryAmbientLayer } from "@/components/SacredOrnaments";
 import {
   clearTypingDraft,
   loadTypingDraft,
@@ -130,8 +131,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
   const hasAuraStreak = mounted && isItemEquipped("skill-aura-streak");
   const hasZenFocus = mounted && isItemEquipped("skill-zen-focus");
   const hasTempleBell = mounted && isItemEquipped("skill-temple-bell");
-  const hasGoldenPavilion = mounted && isItemEquipped("theme-golden-pavilion");
-  const hasLotusPond = mounted && isItemEquipped("theme-lotus-pond");
+  const hasSacredSanctuary = mounted && isItemEquipped("theme-sacred-sanctuary");
   const [subMode, setSubMode] = useState<TypingSubMode>("relax");
   const [scopeMode, setScopeMode] = useState<TypingScopeMode>("full");
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
@@ -890,20 +890,17 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       {/* Typing Canvas */}
       <div
         onClick={focusInputSafely}
-        className={`card-surface relative cursor-text p-4 sm:p-9 transition-all ${
-          hasGoldenPavilion
+        className={`card-surface relative cursor-text overflow-hidden p-4 sm:p-9 transition-all ${
+          hasSacredSanctuary
             ? isFocused
-              ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-2 ring-gold-accent/25 shadow-lg"
-              : "border-2 border-gold-accent/65 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/45 shadow-md"
-            : hasLotusPond
-              ? isFocused
-                ? "border-2 border-emerald-500 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/15 ring-2 ring-emerald-500/25 shadow-lg"
-                : "border-2 border-emerald-500/60 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 shadow-md"
-              : isFocused
-                ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
-                : "hover:border-border-strong"
+              ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/65 ring-2 ring-gold-accent/35 shadow-lg"
+              : "border-2 border-gold-accent/75 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/50 shadow-md"
+            : isFocused
+              ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
+              : "hover:border-border-strong"
         }`}
       >
+        {hasSacredSanctuary && <SacredSanctuaryAmbientLayer />}
         <input
           ref={inputRef}
           type="text"
