@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Flame, Keyboard, Sparkles, UserCheck } from "lucide-react";
+import { Award, CheckCircle2, Crown, Flame, HelpCircle, Keyboard, ShoppingBag, Sparkles, UserCheck } from "lucide-react";
 import { CHANTS } from "@/data/chants";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { ACHIEVEMENT_BADGES, AchievementBadge } from "@/lib/achievements";
+import { DHARMA_SHOP_ITEMS } from "@/data/dharma-shop";
 
 const BADGE_CATEGORIES: ("ทั้งหมด" | AchievementBadge["category"])[] = [
   "ทั้งหมด",
@@ -18,7 +19,7 @@ const BADGE_CATEGORIES: ("ทั้งหมด" | AchievementBadge["category"])
 ];
 
 export default function ProgressPage() {
-  const { progress, profile, mounted } = useApp();
+  const { progress, wallet, profile, isItemEquipped, mounted } = useApp();
   const [badgeCategory, setBadgeCategory] = useState<
     "ทั้งหมด" | AchievementBadge["category"]
   >("ทั้งหมด");
@@ -46,9 +47,13 @@ export default function ProgressPage() {
   }, [progress, mounted]);
 
   const unlockedCount = badgeStatuses.filter((b) => b.unlocked).length;
-  const totalPoints = badgeStatuses
-    .filter((b) => b.unlocked)
-    .reduce((sum, b) => sum + b.rewardPoint, 0);
+  const activeTitle = mounted
+    ? DHARMA_SHOP_ITEMS.find(
+        (i) => i.exclusiveGroup === "title" && isItemEquipped(i.id)
+      )?.titleText
+    : undefined;
+  const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
+  const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
 
   const filteredBadges =
     badgeCategory === "ทั้งหมด"
@@ -67,22 +72,51 @@ export default function ProgressPage() {
           </p>
         </div>
 
-        {mounted && profile && (
-          <div className="flex items-center gap-3 rounded-2xl border border-gold-accent/40 bg-gold-soft px-4 py-2.5">
-            <UserCheck className="h-5 w-5 text-gold-accent" />
-            <div className="text-xs">
-              <div className="font-bold text-text-primary">
-                คุณ{profile.firstName} {profile.lastName}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {mounted && profile && (
+            <div
+              className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 ${
+                hasJadeFrame
+                  ? "border-2 border-emerald-600/70 bg-emerald-500/10"
+                  : hasGoldFrame
+                    ? "border-2 border-gold-accent bg-gold-soft"
+                    : "border-gold-accent/40 bg-gold-soft"
+              }`}
+            >
+              <UserCheck className="h-5 w-5 text-gold-accent" />
+              <div className="text-xs">
+                <div className="font-bold text-text-primary">
+                  คุณ{profile.firstName} {profile.lastName}
+                </div>
+                {activeTitle && (
+                  <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-gold-accent">
+                    <Crown className="h-3 w-3" />
+                    {activeTitle}
+                  </div>
+                )}
+                <div>
+                  <Link
+                    href="/welcome"
+                    className="font-bold text-gold-accent hover:underline"
+                  >
+                    เปลี่ยนชื่อ–นามสกุล
+                  </Link>
+                </div>
               </div>
-              <Link
-                href="/welcome"
-                className="font-bold text-gold-accent hover:underline"
-              >
-                เปลี่ยนชื่อ–นามสกุล
-              </Link>
             </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <Link href="/activities" className="btn-tactile-secondary px-3 py-2 text-xs">
+              <HelpCircle className="h-3.5 w-3.5 text-gold-accent" />
+              กิจกรรม
+            </Link>
+            <Link href="/shop" className="btn-tactile-primary px-3 py-2 text-xs">
+              <ShoppingBag className="h-3.5 w-3.5" />
+              ร้านค้าธรรมะ
+            </Link>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Summary Cards */}
@@ -121,10 +155,10 @@ export default function ProgressPage() {
         <div className="card-surface p-5">
           <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Sparkles className="h-4 w-4 text-gold-accent" />
-            แต้มสติ • รอบฝึก
+            แต้มสติคงเหลือ • รอบฝึก
           </label>
           <div className="mt-2 flex items-baseline gap-2 font-label text-2xl font-bold text-gold-accent sm:text-3xl">
-            <span>{toThaiDigits(mounted ? totalPoints : 0)}</span>
+            <span>{toThaiDigits(mounted ? wallet.availablePoints : 0)}</span>
             <span className="text-xs text-text-muted">
               ({toThaiDigits(mounted ? totalTyping + totalMemorize : 0)} รอบ)
             </span>

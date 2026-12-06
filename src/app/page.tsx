@@ -6,8 +6,10 @@ import {
   ArrowRight,
   BookOpen,
   Flame,
+  HelpCircle,
   Keyboard,
   Shield,
+  ShoppingBag,
   Sparkles,
 } from "lucide-react";
 import { CHANTS } from "@/data/chants";
@@ -27,7 +29,7 @@ function getDayOfYear(): number {
 }
 
 export default function HomePage() {
-  const { settings, progress, mounted, setIsSettingsOpen } = useApp();
+  const { settings, progress, wallet, mounted, setIsSettingsOpen } = useApp();
 
   const dayOfYear = useMemo(() => (mounted ? getDayOfYear() : 0), [mounted]);
   const dailyChant = CHANTS[dayOfYear % CHANTS.length] ?? CHANTS[0];
@@ -184,19 +186,26 @@ export default function HomePage() {
             <div>
               <div className="flex items-center justify-between">
                 <label className="text-xs text-text-muted">
-                  ความคืบหน้าของคุณ
+                  ความคืบหน้า & แต้มสติ
                 </label>
                 <Flame className="h-4 w-4 text-gold-accent" />
               </div>
 
               <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
-                <div>
+                <div className="flex items-baseline justify-between gap-2">
                   <div className="font-label text-3xl font-bold text-gold-accent">
                     {toThaiDigits(mounted ? progress.streakDays : 0)}{" "}
                     <span className="text-sm text-text-secondary">
                       วันต่อเนื่อง
                     </span>
                   </div>
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center gap-1 rounded-full border border-gold-accent/40 bg-gold-soft px-2.5 py-0.5 font-label text-xs text-gold-accent"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {toThaiDigits(mounted ? wallet.availablePoints : 0)} แต้ม
+                  </Link>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 border-t border-border-hairline pt-3 sm:pt-4">
@@ -225,6 +234,49 @@ export default function HomePage() {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+        </section>
+
+        {/* Daily Activities & Dharma Shop Highlight */}
+        <section className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
+          <Link
+            href="/activities"
+            className="card-surface flex items-center justify-between gap-4 border-gold-accent/35 bg-gradient-to-br from-bg-surface to-gold-soft/45 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-gold-accent">
+                <HelpCircle className="h-4 w-4" />
+                <span>กิจกรรมเก็บแต้มสติประจำวัน (สูงสุด +๘๕ แต้ม/วัน)</span>
+              </div>
+              <h3 className="text-base font-bold text-text-primary sm:text-lg">
+                ตอบคำถามธรรมะ • จับคู่สุภาษิต • นับลูกประคำ
+              </h3>
+              <p className="text-balance-thai text-xs text-text-secondary">
+                เล่นสนุกได้ทุกวัน สะสมแต้มสติไว้แลกสกิลและของรางวัลในร้านค้า
+              </p>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-gold-accent" />
+          </Link>
+
+          <Link
+            href="/shop"
+            className="card-surface flex items-center justify-between gap-4 border-gold-accent/35 bg-gradient-to-br from-bg-surface to-gold-soft/45 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-gold-accent">
+                <ShoppingBag className="h-4 w-4" />
+                <span>
+                  ร้านค้าธรรมะ • คงเหลือ {toThaiDigits(mounted ? wallet.availablePoints : 0)} แต้มสติ
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-text-primary sm:text-lg">
+                แลกสกิลฝึกสติ กรอบทอง ฉายาหรู & บรรยากาศวิหาร
+              </h3>
+              <p className="text-balance-thai text-xs text-text-secondary">
+                ราคาจับต้องได้ เริ่มต้นเพียง ๒๕ แต้มสติ ใช้งานได้จริงในหน้าฝึกพิมพ์
+              </p>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-gold-accent" />
+          </Link>
         </section>
 
         {/* Featured Paths */}

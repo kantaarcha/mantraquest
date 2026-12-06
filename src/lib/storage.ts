@@ -20,6 +20,10 @@ export const DEFAULT_PROGRESS: UserProgress = {
   lastActiveDate: null,
   chants: {},
   unlockedBadges: [],
+  activityPoints: 0,
+  spentPoints: 0,
+  purchasedItemIds: [],
+  equippedItemIds: [],
 };
 
 export function loadSettings(): UserSettings {
@@ -57,6 +61,10 @@ export function loadProgress(): UserProgress {
       ...parsed,
       chants: parsed.chants ?? {},
       unlockedBadges: parsed.unlockedBadges ?? [],
+      activityPoints: typeof parsed.activityPoints === "number" ? parsed.activityPoints : 0,
+      spentPoints: typeof parsed.spentPoints === "number" ? parsed.spentPoints : 0,
+      purchasedItemIds: Array.isArray(parsed.purchasedItemIds) ? parsed.purchasedItemIds : [],
+      equippedItemIds: Array.isArray(parsed.equippedItemIds) ? parsed.equippedItemIds : [],
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -96,7 +104,10 @@ export function saveProfile(profile: UserProfile): void {
 
 export function getTodayDateString(): string {
   const now = new Date();
-  return now.toISOString().slice(0, 10);
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 const TYPING_DRAFT_PREFIX = "mantraquest_typing_draft_v1::";

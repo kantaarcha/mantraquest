@@ -9,22 +9,26 @@ import {
   BookOpen,
   Flame,
   GraduationCap,
+  HelpCircle,
   Home,
   Moon,
   Settings,
+  ShoppingBag,
   Sparkles,
   Sun,
   UserCheck,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { toThaiDigits } from "@/lib/thai-digits";
 
 const NAV_ITEMS = [
   { href: "/", label: "หน้าแรก" },
   { href: "/library", label: "คลังบทสวด" },
   { href: "/proverbs", label: "พุทธสุภาษิต" },
   { href: "/ceremony", label: "พิธีสงฆ์" },
-  { href: "/belief", label: "ตามความเชื่อ" },
-  { href: "/guide", label: "คู่มือบาลี" },
+  { href: "/belief", label: "ความเชื่อ" },
+  { href: "/activities", label: "กิจกรรม" },
+  { href: "/shop", label: "ร้านค้าธรรมะ" },
   { href: "/progress", label: "สถิติ" },
 ];
 
@@ -37,7 +41,7 @@ const MOBILE_BOTTOM_TABS = [
 ];
 
 export function Navbar() {
-  const { resolvedTheme, toggleTheme, profile, setIsSettingsOpen, mounted } =
+  const { resolvedTheme, toggleTheme, profile, wallet, setIsSettingsOpen, mounted } =
     useApp();
   const pathname = usePathname();
 
@@ -66,7 +70,7 @@ export function Navbar() {
 
         {/* Desktop & Tablet Nav Tabs */}
         <nav
-          className="hidden items-center gap-0.5 md:flex lg:gap-1"
+          className="hidden items-center gap-0.5 md:flex"
           aria-label="เมนูหลัก"
         >
           {NAV_ITEMS.map((item) => {
@@ -78,7 +82,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 rounded-xl px-2 py-1.5 font-[family-name:var(--font-thasadith)] text-xs font-bold transition-colors lg:px-3 lg:text-sm ${
+                className={`shrink-0 rounded-xl px-2 py-1.5 font-[family-name:var(--font-thasadith)] text-xs font-bold transition-colors lg:px-2.5 lg:text-sm ${
                   isActive
                     ? "btn-tactile-secondary btn-tactile-active"
                     : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
@@ -90,13 +94,24 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Tactile Controls (No script button, No hamburger icon) */}
+        {/* Right Tactile Controls */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Link
+            href="/shop"
+            title="แต้มสติคงเหลือ • แตะเพื่อเข้าร้านค้าธรรมะ"
+            className="btn-tactile-secondary h-9 border-gold-accent/45 bg-gold-soft/75 px-2.5 text-xs text-gold-accent sm:h-10"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="font-label">
+              {toThaiDigits(mounted ? wallet.availablePoints : 0)}
+            </span>
+          </Link>
+
           {mounted && profile && (
             <Link
               href="/welcome"
               title="แก้ไขชื่อผู้ใช้"
-              className="btn-tactile-secondary hidden h-9 max-w-[130px] px-2.5 text-xs md:inline-flex sm:h-10"
+              className="btn-tactile-secondary hidden h-9 max-w-[115px] px-2.5 text-xs xl:inline-flex sm:h-10"
             >
               <UserCheck className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
               <span className="truncate">{profile.firstName}</span>
@@ -109,7 +124,7 @@ export function Navbar() {
             onClick={() => setIsSettingsOpen(true)}
             aria-label="ตั้งค่า"
             title="ตั้งค่า (รูปแบบอักขระ บาลี/ไทย คำแปล ฟอนต์)"
-            className="btn-tactile-secondary h-9 px-3 text-xs sm:h-10"
+            className="btn-tactile-secondary h-9 px-2.5 text-xs sm:h-10 sm:px-3"
           >
             <Settings className="h-4 w-4 text-gold-accent" />
             <span>ตั้งค่า</span>
@@ -132,45 +147,54 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Compact Mobile Secondary Links Strip (replaces hamburger drawer cleanly) */}
+      {/* Compact Mobile Secondary Links Strip */}
       <nav
         aria-label="เมนูลัดบนมือถือ"
-        className="grid grid-cols-3 gap-1 border-t border-border-hairline/70 bg-bg-surface/75 px-3 py-1.5 md:hidden"
+        className="grid grid-cols-4 gap-1 border-t border-border-hairline/70 bg-bg-surface/75 px-2 py-1.5 md:hidden"
       >
         <Link
           href="/proverbs"
-          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-xs font-bold ${
+          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-bold ${
             pathname.startsWith("/proverbs")
               ? "bg-gold-soft text-gold-accent"
               : "text-text-secondary"
           }`}
         >
-          <BookMarked className="h-3.5 w-3.5 text-gold-accent" />
-          <span>พุทธสุภาษิต</span>
+          <BookMarked className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+          <span>สุภาษิต</span>
+        </Link>
+        <Link
+          href="/activities"
+          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-bold ${
+            pathname.startsWith("/activities")
+              ? "bg-gold-soft text-gold-accent"
+              : "text-text-secondary"
+          }`}
+        >
+          <HelpCircle className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+          <span>กิจกรรม</span>
+        </Link>
+        <Link
+          href="/shop"
+          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-bold ${
+            pathname.startsWith("/shop")
+              ? "bg-gold-soft text-gold-accent"
+              : "text-text-secondary"
+          }`}
+        >
+          <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
+          <span>ร้านค้า</span>
         </Link>
         <Link
           href="/guide"
-          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-xs font-bold ${
+          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-bold ${
             pathname.startsWith("/guide")
               ? "bg-gold-soft text-gold-accent"
               : "text-text-secondary"
           }`}
         >
-          <GraduationCap className="h-3.5 w-3.5 text-gold-accent" />
+          <GraduationCap className="h-3.5 w-3.5 shrink-0 text-gold-accent" />
           <span>คู่มือบาลี</span>
-        </Link>
-        <Link
-          href="/welcome"
-          className={`flex items-center justify-center gap-1 rounded-lg py-1 text-xs font-bold ${
-            pathname.startsWith("/welcome")
-              ? "bg-gold-soft text-gold-accent"
-              : "text-text-secondary"
-          }`}
-        >
-          <UserCheck className="h-3.5 w-3.5 text-gold-accent" />
-          <span className="truncate">
-            {mounted && profile ? profile.firstName : "ตั้งชื่อ"}
-          </span>
         </Link>
       </nav>
     </header>

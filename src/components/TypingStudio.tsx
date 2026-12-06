@@ -17,6 +17,7 @@ import {
   Save,
   Timer,
   Type,
+  Wand2,
   Wind,
 } from "lucide-react";
 import { Chant, TypingFont, TypingScopeMode, TypingSubMode } from "@/types/chant";
@@ -26,6 +27,7 @@ import { DharmaBiteCard } from "@/components/DharmaBiteCard";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { getChantCheckpoints } from "@/lib/chant-checkpoints";
 import { getTypingFontClass, TYPING_FONT_OPTIONS } from "@/lib/typing-fonts";
+import { playTempleBell } from "@/lib/temple-bell";
 import {
   clearTypingDraft,
   loadTypingDraft,
@@ -119,7 +121,12 @@ function findFirstMismatch(
 }
 
 export function TypingStudio({ chant }: TypingStudioProps) {
-  const { settings, updateSettings, recordPractice, resolvedTheme } = useApp();
+  const { settings, updateSettings, recordPractice, isItemEquipped, mounted, resolvedTheme } =
+    useApp();
+  const hasWisdomHint = mounted && isItemEquipped("skill-wisdom-hint");
+  const hasZenFocus = mounted && isItemEquipped("skill-zen-focus");
+  const hasTempleBell = mounted && isItemEquipped("skill-temple-bell");
+  const hasGoldenPavilion = mounted && isItemEquipped("theme-golden-pavilion");
   const [subMode, setSubMode] = useState<TypingSubMode>("relax");
   const [scopeMode, setScopeMode] = useState<TypingScopeMode>("full");
   const [pickerStyle, setPickerStyle] = useState<"chip" | "row">("row");
@@ -287,6 +294,10 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       setCompleted(true);
       setRestoredFromDraft(false);
 
+      if (hasTempleBell) {
+        playTempleBell("complete");
+      }
+
       recordPractice({
         slug: chant.slug,
         mode: "typing",
@@ -294,12 +305,11 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         accuracy: finalAcc,
       });
     },
-    [chant.slug, draftKey, recordPractice]
+    [chant.slug, draftKey, hasTempleBell, recordPractice]
   );
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const applyTypedValue = (nextVal: string) => {
     if (completed) return;
-    const nextVal = e.target.value;
 
     if (!startTime && nextVal.length > 0) {
       setStartTime(Date.now());
@@ -343,6 +353,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
         : Math.max(1, elapsedSeconds);
 
       if (lineIndex < activeLines.length - 1) {
+        if (hasTempleBell) {
+          playTempleBell("line");
+        }
         const nextIdx = lineIndex + 1;
         saveTypingDraft(draftKey, {
           lineIndex: nextIdx,
@@ -370,6 +383,29 @@ export function TypingStudio({ chant }: TypingStudioProps) {
     if (nextVal.length <= targetText.length + 8) {
       setTyped(nextVal);
     }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    applyTypedValue(e.target.value);
+  };
+
+  const handleWisdomHint = () => {
+    if (!hasWisdomHint || completed) return;
+    // Fix first mismatched char if one exists, otherwise append the next expected char
+    let mismatchIdx = -1;
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] !== targetText[i]) {
+        mismatchIdx = i;
+        break;
+      }
+    }
+    if (mismatchIdx >= 0) {
+      const repaired = targetText.slice(0, mismatchIdx + 1);
+      applyTypedValue(repaired);
+    } else if (typed.length < targetText.length) {
+      applyTypedValue(targetText.slice(0, typed.length + 1));
+    }
+    setTimeout(() => focusInputSafely(), 20);
   };
 
   const nextChar = targetText[typed.length] ?? "";
@@ -700,6 +736,18 @@ export function TypingStudio({ chant }: TypingStudioProps) {
               <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-text-muted" />
             </div>
 
+            {hasWisdomHint && (
+              <button
+                type="button"
+                onClick={handleWisdomHint}
+                title="สกิลปัญญาญาณเปิดทาง — เติมอักษรที่ถูกต้องถัดไปให้ ๑ ตัว"
+                className="btn-tactile-secondary btn-tactile-active px-3 py-1.5 text-xs"
+              >
+                <Wand2 className="h-3.5 w-3.5" />
+                ช่วยพิมพ์ ๑ ตัว
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => updateSettings({ showKeyboard: !settings.showKeyboard })}
@@ -780,10 +828,14 @@ export function TypingStudio({ chant }: TypingStudioProps) {
       {/* Typing Canvas */}
       <div
         onClick={focusInputSafely}
-        className={`card-surface relative cursor-text p-4 sm:p-9 ${
-          isFocused
-            ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
-            : "hover:border-border-strong"
+        className={`card-surface relative cursor-text p-4 sm:p-9 transition-all ${
+          hasGoldenPavilion
+            ? isFocused
+              ? "border-2 border-gold-accent bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-2 ring-gold-accent/25 shadow-lg"
+              : "border-2 border-gold-accent/65 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/45 shadow-md"
+            : isFocused
+              ? "border-gold-accent/70 ring-2 ring-gold-accent/15"
+              : "hover:border-border-strong"
         }`}
       >
         <input
@@ -884,7 +936,9 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                             : isClusterWrong
                               ? "rounded-xs bg-status-error-bg text-status-error underline decoration-status-error decoration-2"
                               : isCurrentCluster
-                                ? "rounded-xs bg-bg-highlight text-text-primary"
+                                ? hasZenFocus
+                                  ? "rounded-md bg-gold-soft px-0.5 text-text-primary ring-2 ring-gold-accent/60"
+                                  : "rounded-xs bg-bg-highlight text-text-primary"
                                 : "text-text-muted/70"
                         }`}
                       >

@@ -108,9 +108,24 @@ export interface ChantProgress {
   lastPracticedAt: string;
 }
 
+export interface DailyActivityState {
+  date: string;
+  checkInDone?: boolean;
+  quizAnsweredIds?: string[];
+  quizCorrectCount?: number;
+  quizBonusClaimed?: boolean;
+  proverbMatchDone?: boolean;
+  malaDone?: boolean;
+}
+
 export interface UserProgress {
   streakDays: number;
   lastActiveDate: string | null;
   chants: Record<string, ChantProgress>;
   unlockedBadges?: string[];
+  activityPoints?: number;
+  spentPoints?: number;
+  purchasedItemIds?: string[];
+  equippedItemIds?: string[];
+  dailyActivity?: DailyActivityState;
 }

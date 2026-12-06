@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookMarked, CalendarDays, Clock, RefreshCw, Sun } from "lucide-react";
+import { BookMarked, CalendarDays, Clock, Crown, RefreshCw, Sun } from "lucide-react";
 import { BUDDHIST_PROVERBS } from "@/data/proverbs";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { DHARMA_SHOP_ITEMS } from "@/data/dharma-shop";
 
 const THAI_DAYS = [
   "วันอาทิตย์",
@@ -44,7 +45,7 @@ function padTwo(n: number): string {
 }
 
 export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex: number }) {
-  const { settings, profile, mounted } = useApp();
+  const { settings, profile, isItemEquipped, mounted } = useApp();
   const [nowDate, setNowDate] = useState<Date | null>(null);
   const [manualOffset, setManualOffset] = useState(0);
 
@@ -66,6 +67,14 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
     ? getGreetingByHour(nowDate.getHours())
     : "สวัสดีผู้ใฝ่ธรรม";
 
+  const hasGoldFrame = mounted && isItemEquipped("frame-golden-lotus");
+  const hasJadeFrame = mounted && isItemEquipped("frame-emerald-jade");
+  const activeTitle = mounted
+    ? DHARMA_SHOP_ITEMS.find(
+        (i) => i.exclusiveGroup === "title" && isItemEquipped(i.id)
+      )?.titleText
+    : undefined;
+
   const greetingText =
     mounted && profile?.firstName
       ? `${baseGreeting} คุณ${profile.firstName} ${profile.lastName}`
@@ -83,8 +92,14 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
       )}:${toThaiDigits(padTwo(nowDate.getSeconds()))} น.`
     : "--:--:-- น.";
 
+  const cardFrameClass = hasJadeFrame
+    ? "border-2 border-emerald-600/70 bg-gradient-to-br from-bg-surface via-bg-surface to-emerald-500/10 ring-1 ring-gold-accent/40 shadow-md"
+    : hasGoldFrame
+      ? "border-2 border-gold-accent/75 bg-gradient-to-br from-bg-surface via-bg-surface to-gold-soft/55 ring-1 ring-gold-accent/35 shadow-md"
+      : "border-gold-accent/35";
+
   return (
-    <section className="card-surface overflow-hidden border-gold-accent/35 p-4 sm:p-6">
+    <section className={`card-surface overflow-hidden p-4 sm:p-6 ${cardFrameClass}`}>
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -92,6 +107,12 @@ export function HomeGreetingCard({ initialProverbIndex }: { initialProverbIndex:
               <Sun className="h-3.5 w-3.5 shrink-0" />
               <span className="text-balance-thai">{greetingText}</span>
             </div>
+            {activeTitle && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-gold-accent/45 bg-bg-primary px-2.5 py-0.5 text-[11px] font-bold text-gold-accent">
+                <Crown className="h-3 w-3 shrink-0" />
+                {activeTitle}
+              </span>
+            )}
             {mounted && profile && (
               <Link
                 href="/welcome"

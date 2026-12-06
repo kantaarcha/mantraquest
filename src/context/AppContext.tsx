@@ -1,7 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
+  DailyActivityState,
   PracticeMode,
   UserProfile,
   UserProgress,
@@ -23,6 +31,11 @@ import {
   AchievementBadge,
   evaluateUnlockedBadgeIds,
 } from "@/lib/achievements";
+import { DHARMA_SHOP_ITEMS, getShopItemById } from "@/data/dharma-shop";
+import {
+  calculateMindfulnessWallet,
+  MindfulnessWallet,
+} from "@/lib/mindfulness-points";
 
 interface AppContextValue {
   settings: UserSettings;
@@ -30,12 +43,24 @@ interface AppContextValue {
   resolvedTheme: "light" | "dark";
   toggleTheme: () => void;
   progress: UserProgress;
+  wallet: MindfulnessWallet;
   recordPractice: (params: {
     slug: string;
     mode: PracticeMode;
     wpm?: number;
     accuracy?: number;
   }) => void;
+  purchaseShopItem: (itemId: string) => { ok: boolean; reason?: string };
+  toggleEquipShopItem: (itemId: string) => void;
+  isItemEquipped: (itemId: string) => boolean;
+  claimDailyCheckIn: () => number;
+  submitQuizAnswer: (
+    questionId: string,
+    isCorrect: boolean,
+    totalDailyQuestions: number
+  ) => number;
+  claimProverbMatchReward: () => number;
+  claimMalaReward: () => number;
   profile: UserProfile | null;
   updateProfile: (profile: UserProfile) => void;
   recentUnlockedBadges: AchievementBadge[];
@@ -46,6 +71,43 @@ interface AppContextValue {
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
+
+function normalizeDailyActivity(
+  existing: DailyActivityState | undefined,
+  today: string
+): DailyActivityState {
+  if (existing && existing.date === today) {
+    return {
+      date: today,
+      checkInDone: existing.checkInDone ?? false,
+      quizAnsweredIds: existing.quizAnsweredIds ?? [],
+      quizCorrectCount: existing.quizCorrectCount ?? 0,
+      quizBonusClaimed: existing.quizBonusClaimed ?? false,
+      proverbMatchDone: existing.proverbMatchDone ?? false,
+      malaDone: existing.malaDone ?? false,
+    };
+  }
+  return {
+    date: today,
+    checkInDone: false,
+    quizAnsweredIds: [],
+    quizCorrectCount: 0,
+    quizBonusClaimed: false,
+    proverbMatchDone: false,
+    malaDone: false,
+  };
+}
+
+function advanceStreak(prev: UserProgress, today: string): number {
+  if (!prev.lastActiveDate) return 1;
+  if (prev.lastActiveDate === today) return prev.streakDays;
+  const last = new Date(prev.lastActiveDate);
+  const curr = new Date(today);
+  const diffDays = Math.round(
+    (curr.getTime() - last.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  return diffDays === 1 ? prev.streakDays + 1 : 1;
+}
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
@@ -146,6 +208,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [progress, mounted]);
 
+  const wallet = useMemo(() => calculateMindfulnessWallet(progress), [progress]);
+
   const updateSettings = (patch: Partial<UserSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
@@ -212,30 +276,218 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         lastPracticedAt: new Date().toISOString(),
       };
 
-      let streakDays = prev.streakDays;
-      if (!prev.lastActiveDate) {
-        streakDays = 1;
-      } else if (prev.lastActiveDate !== today) {
-        const last = new Date(prev.lastActiveDate);
-        const curr = new Date(today);
-        const diffDays = Math.round(
-          (curr.getTime() - last.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        streakDays = diffDays === 1 ? prev.streakDays + 1 : 1;
-      }
+      const accuracyBonus = mode === "typing" && accuracy >= 95 ? 5 : 0;
 
       const next: UserProgress = {
-        streakDays,
+        ...prev,
+        streakDays: advanceStreak(prev, today),
         lastActiveDate: today,
         chants: {
           ...prev.chants,
           [slug]: updatedChant,
         },
         unlockedBadges: prev.unlockedBadges ?? [],
+        activityPoints: (prev.activityPoints ?? 0) + accuracyBonus,
       };
       saveProgress(next);
       return next;
     });
+  };
+
+  const isItemEquipped = (itemId: string) =>
+    (progress.equippedItemIds ?? []).includes(itemId);
+
+  const equipInList = (currentEquipped: string[], itemId: string, active: boolean) => {
+    const item = getShopItemById(itemId);
+    let next = [...currentEquipped];
+    if (active) {
+      if (item?.exclusiveGroup) {
+        const groupIds = new Set(
+          DHARMA_SHOP_ITEMS.filter(
+            (i) => i.exclusiveGroup === item.exclusiveGroup
+          ).map((i) => i.id)
+        );
+        next = next.filter((id) => !groupIds.has(id));
+      }
+      if (!next.includes(itemId)) {
+        next.push(itemId);
+      }
+    } else {
+      next = next.filter((id) => id !== itemId);
+    }
+    return next;
+  };
+
+  const purchaseShopItem = (
+    itemId: string
+  ): { ok: boolean; reason?: string } => {
+    const item = getShopItemById(itemId);
+    if (!item) return { ok: false, reason: "ไม่พบรายการสินค้านี้" };
+
+    const owned = progress.purchasedItemIds ?? [];
+    if (owned.includes(itemId)) {
+      return { ok: false, reason: "คุณมีไอเทมนี้ในคลังแล้ว" };
+    }
+    if (wallet.availablePoints < item.price) {
+      return { ok: false, reason: "แต้มสติยังไม่เพียงพอ" };
+    }
+
+    setProgress((prev) => {
+      const prevOwned = prev.purchasedItemIds ?? [];
+      if (prevOwned.includes(itemId)) return prev;
+      const currentWallet = calculateMindfulnessWallet(prev);
+      if (currentWallet.availablePoints < item.price) return prev;
+
+      const next: UserProgress = {
+        ...prev,
+        spentPoints: (prev.spentPoints ?? 0) + item.price,
+        purchasedItemIds: [...prevOwned, itemId],
+        equippedItemIds: equipInList(prev.equippedItemIds ?? [], itemId, true),
+      };
+      saveProgress(next);
+      return next;
+    });
+
+    return { ok: true };
+  };
+
+  const toggleEquipShopItem = (itemId: string) => {
+    setProgress((prev) => {
+      const owned = prev.purchasedItemIds ?? [];
+      if (!owned.includes(itemId)) return prev;
+      const currentlyEquipped = (prev.equippedItemIds ?? []).includes(itemId);
+      const next: UserProgress = {
+        ...prev,
+        equippedItemIds: equipInList(
+          prev.equippedItemIds ?? [],
+          itemId,
+          !currentlyEquipped
+        ),
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const claimDailyCheckIn = (): number => {
+    const today = getTodayDateString();
+    const currentDaily = normalizeDailyActivity(progress.dailyActivity, today);
+    if (currentDaily.checkInDone) return 0;
+
+    const reward = 10;
+    setProgress((prev) => {
+      const daily = normalizeDailyActivity(prev.dailyActivity, today);
+      if (daily.checkInDone) return prev;
+      const next: UserProgress = {
+        ...prev,
+        streakDays: advanceStreak(prev, today),
+        lastActiveDate: today,
+        activityPoints: (prev.activityPoints ?? 0) + reward,
+        dailyActivity: {
+          ...daily,
+          checkInDone: true,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+    return reward;
+  };
+
+  const submitQuizAnswer = (
+    questionId: string,
+    isCorrect: boolean,
+    totalDailyQuestions: number
+  ): number => {
+    const today = getTodayDateString();
+    const currentDaily = normalizeDailyActivity(progress.dailyActivity, today);
+    const already = currentDaily.quizAnsweredIds ?? [];
+    if (already.includes(questionId)) return 0;
+
+    const nextAnsweredCount = already.length + 1;
+    const hitCompletionBonus =
+      !currentDaily.quizBonusClaimed &&
+      nextAnsweredCount >= totalDailyQuestions;
+    const reward = (isCorrect ? 10 : 0) + (hitCompletionBonus ? 10 : 0);
+
+    setProgress((prev) => {
+      const daily = normalizeDailyActivity(prev.dailyActivity, today);
+      const answered = daily.quizAnsweredIds ?? [];
+      if (answered.includes(questionId)) return prev;
+
+      const updatedAnswered = [...answered, questionId];
+      const earnedBonus =
+        !daily.quizBonusClaimed &&
+        updatedAnswered.length >= totalDailyQuestions;
+      const delta = (isCorrect ? 10 : 0) + (earnedBonus ? 10 : 0);
+
+      const next: UserProgress = {
+        ...prev,
+        streakDays: advanceStreak(prev, today),
+        lastActiveDate: today,
+        activityPoints: (prev.activityPoints ?? 0) + delta,
+        dailyActivity: {
+          ...daily,
+          quizAnsweredIds: updatedAnswered,
+          quizCorrectCount:
+            (daily.quizCorrectCount ?? 0) + (isCorrect ? 1 : 0),
+          quizBonusClaimed: Boolean(daily.quizBonusClaimed || earnedBonus),
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+    return reward;
+  };
+
+  const claimProverbMatchReward = (): number => {
+    const today = getTodayDateString();
+    const currentDaily = normalizeDailyActivity(progress.dailyActivity, today);
+    if (currentDaily.proverbMatchDone) return 0;
+
+    const reward = 20;
+    setProgress((prev) => {
+      const daily = normalizeDailyActivity(prev.dailyActivity, today);
+      if (daily.proverbMatchDone) return prev;
+      const next: UserProgress = {
+        ...prev,
+        streakDays: advanceStreak(prev, today),
+        lastActiveDate: today,
+        activityPoints: (prev.activityPoints ?? 0) + reward,
+        dailyActivity: {
+          ...daily,
+          proverbMatchDone: true,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+    return reward;
+  };
+
+  const claimMalaReward = (): number => {
+    const today = getTodayDateString();
+    const currentDaily = normalizeDailyActivity(progress.dailyActivity, today);
+    if (currentDaily.malaDone) return 0;
+
+    const reward = 15;
+    setProgress((prev) => {
+      const daily = normalizeDailyActivity(prev.dailyActivity, today);
+      if (daily.malaDone) return prev;
+      const next: UserProgress = {
+        ...prev,
+        streakDays: advanceStreak(prev, today),
+        lastActiveDate: today,
+        activityPoints: (prev.activityPoints ?? 0) + reward,
+        dailyActivity: {
+          ...daily,
+          malaDone: true,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+    return reward;
   };
 
   return (
@@ -246,7 +498,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         resolvedTheme,
         toggleTheme,
         progress,
+        wallet,
         recordPractice,
+        purchaseShopItem,
+        toggleEquipShopItem,
+        isItemEquipped,
+        claimDailyCheckIn,
+        submitQuizAnswer,
+        claimProverbMatchReward,
+        claimMalaReward,
         profile,
         updateProfile,
         recentUnlockedBadges,
