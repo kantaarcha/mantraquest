@@ -8,7 +8,6 @@ import {
   BookOpen,
   CalendarCheck2,
   CheckCircle2,
-  CircleDot,
   HelpCircle,
   Puzzle,
   RefreshCw,
@@ -23,6 +22,7 @@ import { getDailyQuizQuestions } from "@/data/daily-quiz";
 import { BUDDHIST_PROVERBS } from "@/data/proverbs";
 import { toThaiDigits } from "@/lib/thai-digits";
 import { playTempleBell } from "@/lib/temple-bell";
+import { MalaRingIcon } from "@/components/SacredOrnaments";
 
 const DAILY_BLESSINGS = [
   "ขอความสุขสงบ สติปัญญา และสิริมงคลจงสถิตอยู่กับคุณตลอดทั้งวัน",
@@ -710,7 +710,7 @@ export default function ActivitiesPage() {
         <section className="card-surface flex flex-col justify-between space-y-4 p-5 sm:p-6">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-gold-accent">
-              <CircleDot className="h-4 w-4" />
+              <MalaRingIcon className="h-4 w-4" />
               <span>กิจกรรมที่ ๔ • ภาวนาลูกประคำทอง ๑๐ จบ (+๑๕ แต้มสติ)</span>
             </div>
             <h2 className="text-lg font-bold text-text-primary">
@@ -781,14 +781,14 @@ export default function ActivitiesPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px]">
               <Link
-                href="/practice/itipiso-full?mode=words"
+                href="/practice/itipiso-full?mode=mala"
                 className="font-bold text-gold-accent hover:underline"
               >
-                สวดอิติปิโส (ประคำ ๑๐๘ จบ) →
+                สวดอิติปิโส (โหมดลูกประคำ ๑๐๘ จบ) →
               </Link>
               <span className="text-text-muted">•</span>
               <Link
-                href="/practice/yant-krophet?mode=words"
+                href="/practice/yant-krophet?mode=mala"
                 className="font-bold text-gold-accent hover:underline"
               >
                 คาถายันต์เกราะเพชร (ประคำสีตามวัน) →

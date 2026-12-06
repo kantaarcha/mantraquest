@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Crown,
   Flame,
+  HelpCircle,
   Lock,
   ShieldCheck,
   ShoppingBag,
@@ -37,21 +38,24 @@ const SHOP_CATEGORIES: ("ทั้งหมด" | DharmaShopCategory)[] = [
   "สกิลฝึกสติ",
 ];
 
-function getItemIcon(id: string) {
-  if (id === "skill-temple-bell") return Volume2;
-  if (id === "skill-word-jump") return Zap;
-  if (id === "skill-aura-streak") return Flame;
-  if (id.startsWith("skill-")) return Wand2;
-  if (id.startsWith("frame-") || id.startsWith("title-")) return Crown;
+function getItemIcon(item: DharmaShopItem) {
+  if (item.isSecret) return HelpCircle;
+  if (item.id === "skill-temple-bell") return Volume2;
+  if (item.id === "skill-word-jump") return Zap;
+  if (item.id === "skill-aura-streak") return Flame;
+  if (item.id.startsWith("skill-")) return Wand2;
+  if (item.id.startsWith("frame-") || item.id.startsWith("title-")) return Crown;
   return Sparkles;
 }
 
 function ShopItemPreview({
   item,
   displayName,
+  isOwned,
 }: {
   item: DharmaShopItem;
   displayName: string;
+  isOwned: boolean;
 }) {
   const itemId = item.id;
 
@@ -204,18 +208,36 @@ function ShopItemPreview({
     );
   }
 
-  // Cumulative Relic Preview
+  // Cumulative Relic Preview (including secret Easter Eggs)
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-xl border border-gold-accent/35 bg-gradient-to-r from-bg-primary to-gold-soft/45 p-3 text-xs">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-accent/40 bg-bg-surface shadow-xs">
-        <RelicVisualGlyph relicId={itemId} sizeClass="h-5 w-5" />
-      </div>
-      <div className="min-w-0">
-        <div className="text-[11px] text-text-muted">วางบนแท่นบูชาร่วมกับชิ้นอื่นถาวร</div>
-        <div className="font-bold text-gold-accent text-balance-thai">
-          {item.effectDetail}
+    <div className="mt-3 space-y-2">
+      <div className="flex items-center gap-3 rounded-xl border border-gold-accent/35 bg-gradient-to-r from-bg-primary to-gold-soft/45 p-3 text-xs">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-accent/40 bg-bg-surface shadow-xs">
+          {item.isSecret && !isOwned ? (
+            <Lock className="h-5 w-5 text-gold-accent" />
+          ) : (
+            <RelicVisualGlyph relicId={itemId} sizeClass="h-6 w-6" />
+          )}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[11px] text-text-muted">
+            {item.isSecret
+              ? isOwned
+                ? "ค้นพบความลับมงคลแล้ว • วางถาวรบนแท่นบูชา"
+                : "ของบูชาลับประจำแท่น (ไม่วางขายด้วยแต้ม)"
+              : "วางบนแท่นบูชาร่วมกับชิ้นอื่นถาวร"}
+          </div>
+          <div className="font-bold text-gold-accent text-balance-thai">
+            {item.effectDetail}
+          </div>
         </div>
       </div>
+
+      {item.isSecret && !isOwned && item.secretHint && (
+        <div className="rounded-xl border border-dashed border-gold-accent/55 bg-gold-soft/35 p-2.5 text-[11px] leading-relaxed text-text-secondary text-balance-thai">
+          {item.secretHint}
+        </div>
+      )}
     </div>
   );
 }
@@ -264,12 +286,12 @@ export default function DharmaShopPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
-            ร้านค้าธรรมะ — สั่งสมบารมี สกิล & วิหารหรู
+            ร้านค้าธรรมะ — สั่งสมบารมี ๙ มงคล สกิล & วิหารหรู
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
             นำ <strong className="text-gold-accent">แต้มสติ</strong>{" "}
             มาแลก <strong className="text-gold-accent">ของสะสมสั่งสมบารมี</strong>{" "}
-            ที่ทำงานร่วมกันทุกชิ้นตลอดชีพ กรอบและบรรยากาศอุโบสถระดับมาสเตอร์พีซ (ชิ้นเดียวใส่ถาวรไม่ต้องเลือกสลับ) และสกิลฝึกพิมพ์พร้อมตัวอย่างทดลองชมก่อนซื้อ
+            ครบ ๙ ประการ (รวม ๓ ของบูชาลับ Easter Egg ที่มีคำใบ้ให้ค้นหา), กรอบและวิหารชิ้นเดียวถาวร, และสกิลฝึกพิมพ์พร้อมตัวอย่างทดลองชมก่อนซื้อ
           </p>
         </div>
 
@@ -319,7 +341,7 @@ export default function DharmaShopPage() {
         </div>
       </section>
 
-      {/* Cumulative Altar Overview */}
+      {/* Cumulative Altar Overview (9 Sacred Relics) */}
       <RelicAltarStrip showShopLink={false} />
 
       {notice && (
@@ -354,7 +376,7 @@ export default function DharmaShopPage() {
           const isOwned = mounted && ownedSet.has(item.id);
           const equipped = mounted && isItemEquipped(item.id);
           const canAfford = mounted && wallet.availablePoints >= item.price;
-          const Icon = getItemIcon(item.id);
+          const Icon = getItemIcon(item);
 
           return (
             <div
@@ -364,7 +386,9 @@ export default function DharmaShopPage() {
                   ? "border-gold-accent bg-gold-soft/55 ring-1 ring-gold-accent/40"
                   : isOwned
                     ? "border-status-correct/40"
-                    : ""
+                    : item.isSecret
+                      ? "border-dashed border-gold-accent/45 bg-bg-primary/65"
+                      : ""
               }`}
             >
               <div>
@@ -377,7 +401,9 @@ export default function DharmaShopPage() {
                     className={`rounded-full px-2.5 py-0.5 font-label text-xs ${
                       isOwned
                         ? "bg-status-correct/15 text-status-correct"
-                        : "bg-bg-subtle text-gold-accent"
+                        : item.isSecret
+                          ? "bg-gold-soft text-gold-accent"
+                          : "bg-bg-subtle text-gold-accent"
                     }`}
                   >
                     {isOwned
@@ -386,7 +412,9 @@ export default function DharmaShopPage() {
                           ? "เสริมพลังถาวร"
                           : "กำลังใช้งาน"
                         : "เป็นเจ้าของแล้ว"
-                      : `${toThaiDigits(item.price)} แต้มสติ`}
+                      : item.isSecret
+                        ? "ของบูชาลับ"
+                        : `${toThaiDigits(item.price)} แต้มสติ`}
                   </span>
                 </div>
 
@@ -398,7 +426,11 @@ export default function DharmaShopPage() {
                 </p>
 
                 {/* Live visual / interactive preview before buying */}
-                <ShopItemPreview item={item} displayName={displayName} />
+                <ShopItemPreview
+                  item={item}
+                  displayName={displayName}
+                  isOwned={isOwned}
+                />
               </div>
 
               <div className="mt-4 border-t border-border-hairline/70 pt-3">
@@ -406,7 +438,11 @@ export default function DharmaShopPage() {
                   item.alwaysActive ? (
                     <div className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-status-correct/45 bg-status-correct/12 px-3 py-2.5 text-xs font-bold text-status-correct">
                       <ShieldCheck className="h-4 w-4 shrink-0" />
-                      <span>เปิดใช้ถาวรตลอดชีพแล้ว (ไม่ต้องสลับ)</span>
+                      <span>
+                        {item.isSecret
+                          ? "ปลดล็อกของลับแล้ว • เปิดใช้ถาวร"
+                          : "เปิดใช้ถาวรตลอดชีพแล้ว (ไม่ต้องสลับ)"}
+                      </span>
                     </div>
                   ) : (
                     <button
@@ -424,6 +460,11 @@ export default function DharmaShopPage() {
                         : "สวมใส่ / เปิดใช้งาน"}
                     </button>
                   )
+                ) : item.isSecret ? (
+                  <div className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-gold-accent/50 bg-bg-primary px-3 py-2.5 text-xs font-bold text-gold-accent">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    <span>ปลดล็อกได้จากการปฏิบัติตามคำใบ้ลับเท่านั้น</span>
+                  </div>
                 ) : canAfford ? (
                   <button
                     type="button"

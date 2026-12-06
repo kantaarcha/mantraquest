@@ -4,13 +4,14 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
+  CalendarCheck2,
   Flame,
-  HelpCircle,
   Keyboard,
+  Landmark,
   Shield,
   ShoppingBag,
   Sparkles,
+  Trophy,
 } from "lucide-react";
 import { CHANTS } from "@/data/chants";
 import { BUDDHIST_PROVERBS } from "@/data/proverbs";
@@ -30,7 +31,8 @@ function getDayOfYear(): number {
 }
 
 export default function HomePage() {
-  const { settings, progress, wallet, mounted, setIsSettingsOpen } = useApp();
+  const { settings, progress, wallet, mounted, setIsSettingsOpen, recordLotusTap } =
+    useApp();
 
   const dayOfYear = useMemo(() => (mounted ? getDayOfYear() : 0), [mounted]);
   const dailyChant = CHANTS[dayOfYear % CHANTS.length] ?? CHANTS[0];
@@ -104,11 +106,18 @@ export default function HomePage() {
           </div>
 
           <div className="hidden shrink-0 md:flex md:items-center md:justify-center">
-            <img
-              src="/logo.png"
-              alt="MantraQuests ดอกบัวสีทอง"
-              className="h-40 w-40 object-contain drop-shadow-sm"
-            />
+            <button
+              type="button"
+              onClick={() => recordLotusTap()}
+              aria-label="ดอกบัวสีทองแห่ง MantraQuests"
+              className="group cursor-pointer rounded-full p-1 transition-transform active:scale-95"
+            >
+              <img
+                src="/logo.png"
+                alt="MantraQuests ดอกบัวสีทอง"
+                className="h-40 w-40 object-contain drop-shadow-sm transition-transform group-hover:scale-105"
+              />
+            </button>
           </div>
         </section>
 
@@ -229,13 +238,25 @@ export default function HomePage() {
               </div>
             </div>
 
-            <Link
-              href="/progress"
-              className="btn-tactile-secondary mt-4 w-full justify-between px-3.5 py-2.5 text-xs sm:mt-5"
-            >
-              <span>ดูสถิติและป้ายความสำเร็จ</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5">
+              <Link
+                href="/progress"
+                className="btn-tactile-secondary justify-between px-3 py-2 text-xs"
+              >
+                <span>ดูสถิติ</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/achievements"
+                className="btn-tactile-secondary justify-between px-3 py-2 text-xs"
+              >
+                <span className="inline-flex items-center gap-1">
+                  <Trophy className="h-3.5 w-3.5 text-gold-accent" />
+                  ความสำเร็จ
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -247,14 +268,14 @@ export default function HomePage() {
           >
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-gold-accent">
-                <HelpCircle className="h-4 w-4" />
+                <CalendarCheck2 className="h-4 w-4" />
                 <span>กิจกรรมเก็บแต้มสติประจำวัน (สูงสุด +๘๕ แต้ม/วัน)</span>
               </div>
               <h3 className="text-base font-bold text-text-primary sm:text-lg">
                 ตอบคำถามธรรมะ • จับคู่สุภาษิต • นับลูกประคำ
               </h3>
               <p className="text-balance-thai text-xs text-text-secondary">
-                เล่นสนุกได้ทุกวัน สะสมแต้มสติไว้แลกสกิลและของรางวัลในร้านค้า
+                เล่นสนุกได้ทุกวัน สะสมแต้มสติไว้แลกของสะสมบารมีและสกิลในร้านค้า
               </p>
             </div>
             <ArrowRight className="h-5 w-5 shrink-0 text-gold-accent" />
@@ -289,7 +310,7 @@ export default function HomePage() {
             className="card-surface flex flex-col justify-between p-4 transition-colors hover:border-gold-accent/60 sm:p-5"
           >
             <div>
-              <BookOpen className="h-5 w-5 text-gold-accent" />
+              <Landmark className="h-5 w-5 text-gold-accent" />
               <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
                 พิธีสงฆ์ (สวด{"\u200B"}ตาม{"\u200B"}พระ)
               </h3>
@@ -303,7 +324,7 @@ export default function HomePage() {
           </Link>
 
           <Link
-            href="/practice/yant-krophet"
+            href="/practice/yant-krophet?mode=mala"
             className="card-surface flex flex-col justify-between p-4 transition-colors hover:border-gold-accent/60 sm:p-5"
           >
             <div>
@@ -316,7 +337,7 @@ export default function HomePage() {
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">
-              เลือกวันเกิดและนับประคำ →
+              เข้าโหมดลูกประคำ →
             </span>
           </Link>
 

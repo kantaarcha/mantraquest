@@ -5,8 +5,8 @@ import Link from "next/link";
 import {
   BookOpen,
   CheckCircle2,
-  Flame,
   Keyboard,
+  Landmark,
   Search,
   Sparkles,
   UserCheck,
@@ -88,7 +88,7 @@ export default function CeremonyPage() {
       {/* Ritual Flow Overview (including Candle/Incense Lighting) */}
       <section className="card-surface p-5 sm:p-6">
         <div className="mb-4 flex items-center gap-2 text-base font-bold text-text-primary">
-          <Flame className="h-4 w-4 text-gold-accent" />
+          <Landmark className="h-4 w-4 text-gold-accent" />
           <h2>ลำดับการปฏิบัติตนในพิธี (เริ่มจากจุดธูปเทียนจนจบพิธี)</h2>
         </div>
 

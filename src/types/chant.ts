@@ -1,5 +1,5 @@
 export type ScriptMode = "thai" | "pali";
-export type PracticeMode = "typing" | "memorize" | "words";
+export type PracticeMode = "typing" | "memorize" | "words" | "mala";
 export type TypingSubMode = "relax" | "timed" | "blind";
 export type TypingScopeMode = "partial" | "full";
 export type ThemePreference = "light" | "dark" | "system";
@@ -118,6 +118,18 @@ export interface DailyActivityState {
   malaDone?: boolean;
 }
 
+export interface MalaPracticeStats {
+  itipisoRoundsTotal: number;
+  itipiso108Count: number;
+  yantDaysCompleted: string[];
+  totalMalaSessions: number;
+}
+
+export interface SecretTriggerProgress {
+  lotusTaps?: number;
+  dhammaStudiedCount?: number;
+}
+
 export interface UserProgress {
   streakDays: number;
   lastActiveDate: string | null;
@@ -128,4 +140,6 @@ export interface UserProgress {
   purchasedItemIds?: string[];
   equippedItemIds?: string[];
   dailyActivity?: DailyActivityState;
+  malaStats?: MalaPracticeStats;
+  secretTriggers?: SecretTriggerProgress;
 }

@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft, BookOpen, Keyboard, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, Keyboard } from "lucide-react";
 import { getChantBySlug } from "@/data/chants";
 import { PracticeMode } from "@/types/chant";
 import { useApp } from "@/context/AppContext";
@@ -12,6 +12,7 @@ import { MemorizeStudio } from "@/components/MemorizeStudio";
 import { WordStudyStudio } from "@/components/WordStudyStudio";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { MalaBeadCounter } from "@/components/MalaBeadCounter";
+import { MalaRingIcon } from "@/components/SacredOrnaments";
 
 const MALA_ENABLED_SLUGS = new Set([
   "itipiso-full",
@@ -23,17 +24,20 @@ function PracticeContent() {
   const params = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
   const modeParam = searchParams.get("mode");
+  const chant = getChantBySlug(params.slug);
+  const supportsMala = chant ? MALA_ENABLED_SLUGS.has(chant.slug) : false;
+
   const initialMode: PracticeMode =
-    modeParam === "memorize"
-      ? "memorize"
-      : modeParam === "words"
-        ? "words"
-        : "typing";
+    modeParam === "mala" && supportsMala
+      ? "mala"
+      : modeParam === "memorize"
+        ? "memorize"
+        : modeParam === "words"
+          ? "words"
+          : "typing";
 
   const [mode, setMode] = useState<PracticeMode>(initialMode);
   const { settings } = useApp();
-
-  const chant = getChantBySlug(params.slug);
 
   if (!chant) {
     return (
@@ -103,10 +107,13 @@ function PracticeContent() {
           )}
         </div>
 
-        {/* Mode Tactile Controls (Thai/Pali script toggle lives in Settings) */}
+        {/* Mode Tactile Controls (Separate clean Mala Mode for Itipiso & Yant Kroh Phet) */}
         <div className="w-full lg:w-auto">
-          {/* 3 Functional Tabs */}
-          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
+          <div
+            className={`grid gap-1.5 sm:flex sm:items-center ${
+              supportsMala ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"
+            }`}
+          >
             <button
               type="button"
               onClick={() => setMode("typing")}
@@ -128,7 +135,7 @@ function PracticeContent() {
                   : "btn-tactile-secondary"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <Brain className="h-3.5 w-3.5 shrink-0" />
               ฝึกท่องจำ
             </button>
             <button
@@ -143,19 +150,25 @@ function PracticeContent() {
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
               อ่าน & แปล
             </button>
+            {supportsMala && (
+              <button
+                type="button"
+                onClick={() => setMode("mala")}
+                className={`px-2 py-2 text-xs sm:px-3.5 ${
+                  mode === "mala"
+                    ? "btn-tactile-primary"
+                    : "btn-tactile-secondary"
+                }`}
+              >
+                <MalaRingIcon className="h-3.5 w-3.5 shrink-0" />
+                โหมดลูกประคำ
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Tactile Mala Beads Counter (Itipiso 108 rounds & Yant Kroh Phet day-colored rounds) */}
-      {MALA_ENABLED_SLUGS.has(chant.slug) && (
-        <MalaBeadCounter
-          chant={chant}
-          enableSpaceShortcut={mode !== "typing"}
-        />
-      )}
-
-      {/* Studio */}
+      {/* Dedicated Studios (strictly separated modes) */}
       {mode === "typing" && (
         <TypingStudio
           key={`${chant.slug}-${settings.scriptMode}`}
@@ -169,6 +182,9 @@ function PracticeContent() {
         />
       )}
       {mode === "words" && <WordStudyStudio chant={chant} />}
+      {mode === "mala" && supportsMala && (
+        <MalaBeadCounter chant={chant} enableSpaceShortcut />
+      )}
     </div>
   );
 }

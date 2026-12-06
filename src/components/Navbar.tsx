@@ -4,20 +4,21 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Award,
-  BookMarked,
+  BarChart3,
   BookOpen,
-  Compass,
-  Flame,
-  GraduationCap,
-  HelpCircle,
+  CalendarCheck2,
   Home,
+  Keyboard,
+  Landmark,
   Menu,
   Moon,
+  Scale,
+  ScrollText,
   Settings,
   ShoppingBag,
   Sparkles,
   Sun,
+  Trophy,
   UserCheck,
   X,
 } from "lucide-react";
@@ -33,19 +34,20 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MORE_MENU_ITEMS = [
-  { href: "/proverbs", label: "พุทธสุภาษิต (๑๐๐ บท)", icon: BookMarked },
-  { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Flame },
+  { href: "/proverbs", label: "พุทธสุภาษิต (๑๐๐ บท)", icon: ScrollText },
+  { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Landmark },
   { href: "/belief", label: "บทสวดตามความเชื่อ", icon: Sparkles },
-  { href: "/guide", label: "คู่มือพิมพ์บาลี", icon: GraduationCap },
-  { href: "/progress", label: "สถิติ & ป้ายความสำเร็จ", icon: Award },
+  { href: "/guide", label: "คู่มือพิมพ์บาลี", icon: Keyboard },
+  { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
+  { href: "/achievements", label: "ป้ายความสำเร็จ (๒๔ ป้าย)", icon: Trophy },
   { href: "/welcome", label: "ตั้งค่าชื่อ–นามสกุล", icon: UserCheck },
 ];
 
 const MOBILE_BOTTOM_TABS = [
   { href: "/", label: "หน้าแรก", icon: Home },
   { href: "/library", label: "บทสวด", icon: BookOpen },
-  { href: "/dhamma", label: "หลักธรรม", icon: Compass },
-  { href: "/activities", label: "กิจกรรม", icon: HelpCircle },
+  { href: "/dhamma", label: "หลักธรรม", icon: Scale },
+  { href: "/activities", label: "กิจกรรม", icon: CalendarCheck2 },
   { href: "/shop", label: "ร้านค้า", icon: ShoppingBag },
 ];
 
@@ -185,7 +187,7 @@ export function Navbar() {
             id="more-menu-btn"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
-            aria-label="เมนูเพิ่มเติม (พุทธสุภาษิต พิธีสงฆ์ ความเชื่อ คู่มือบาลี สถิติ)"
+            aria-label="เมนูเพิ่มเติม (พุทธสุภาษิต พิธีสงฆ์ ความเชื่อ คู่มือบาลี สถิติ ความสำเร็จ)"
             title="เมนูเพิ่มเติม"
             className={`btn-tactile-secondary h-9 w-9 px-0 sm:h-10 sm:w-10 ${
               menuOpen || isMoreRouteActive ? "btn-tactile-active" : ""

@@ -35,12 +35,18 @@ import {
   calculateRelicBonuses,
   DHARMA_SHOP_ITEMS,
   DharmaShopItem,
+  evaluateUnlockedSecretRelicIds,
   getShopItemById,
 } from "@/data/dharma-shop";
 import {
   calculateMindfulnessWallet,
   MindfulnessWallet,
 } from "@/lib/mindfulness-points";
+
+export interface MalaCompletionResult {
+  earnedPoints: number;
+  blessingText: string;
+}
 
 interface AppContextValue {
   settings: UserSettings;
@@ -60,6 +66,14 @@ interface AppContextValue {
     wpm?: number;
     accuracy?: number;
   }) => void;
+  completeMalaChant: (params: {
+    slug: string;
+    targetRounds: number;
+    dayId?: string;
+    dayLabel?: string;
+  }) => MalaCompletionResult;
+  recordLotusTap: () => number;
+  syncDhammaStudiedCount: (count: number) => void;
   purchaseShopItem: (itemId: string) => { ok: boolean; reason?: string };
   toggleEquipShopItem: (itemId: string) => void;
   isItemEquipped: (itemId: string) => boolean;
@@ -75,6 +89,8 @@ interface AppContextValue {
   updateProfile: (profile: UserProfile) => void;
   recentUnlockedBadges: AchievementBadge[];
   dismissAchievementToast: (badgeId: string) => void;
+  recentUnlockedRelics: DharmaShopItem[];
+  dismissRelicToast: (relicId: string) => void;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
   mounted: boolean;
@@ -119,6 +135,17 @@ function advanceStreak(prev: UserProgress, today: string): number {
   return diffDays === 1 ? prev.streakDays + 1 : 1;
 }
 
+const YANT_DAY_BLESSINGS: Record<string, string> = {
+  monday: "อานุภาพแห่งพระคาถากระทู้เจ็ดแบก (วันจันทร์) จงคุ้มครองทิศบูรพาให้แคล้วคลาดปลอดภัย",
+  tuesday: "อานุภาพแห่งพระคาถาฝนแสนห่า (วันอังคาร) จงบันดาลความมั่นคงในทิศอาคเนย์",
+  "wednesday-day": "อานุภาพแห่งนารายณ์เกลื่อนสมุทร (วันพุธกลางวัน) จงปกป้องทิศทักษิณให้สวัสดีมีชัย",
+  saturday: "อานุภาพแห่งนารายณ์ถอดจักร (วันเสาร์) จงคุ้มครองทิศหรดีและปัดเป่าอุปสรรคทั้งปวง",
+  thursday: "อานุภาพแห่งนารายณ์ตรึงไตรภพ (วันพฤหัสบดี) จงประทานสติปัญญารุ่งเรืองในทิศประจิม",
+  "wednesday-night": "อานุภาพแห่งนารายณ์พลิกแผ่นดิน (วันพุธกลางคืน) จงแปรร้ายกลายเป็นดีในทิศพายัพ",
+  friday: "อานุภาพแห่งตวาดป่าหิมพานต์ (วันศุกร์) จงประทานโภคทรัพย์และความเมตตามหานิยมในทิศอุดร",
+  sunday: "อานุภาพแห่งนารายณ์แปลงรูป (วันอาทิตย์) จงเสริมสง่าราศีและตบะบารมีในทิศอีสาน",
+};
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [progress, setProgress] = useState<UserProgress>(DEFAULT_PROGRESS);
@@ -126,26 +153,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [recentUnlockedBadges, setRecentUnlockedBadges] = useState<
     AchievementBadge[]
   >([]);
+  const [recentUnlockedRelics, setRecentUnlockedRelics] = useState<
+    DharmaShopItem[]
+  >([]);
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   const unlockedBaselineRef = useRef<Set<string>>(new Set());
+  const unlockedRelicsBaselineRef = useRef<Set<string>>(new Set());
   const baselineReadyRef = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       const loadedSettings = loadSettings();
       const loadedProgress = loadProgress();
-      const evaluated = evaluateUnlockedBadgeIds(loadedProgress);
+      const evaluatedBadges = evaluateUnlockedBadgeIds(loadedProgress);
+      const evaluatedOwnedWithSecrets =
+        evaluateUnlockedSecretRelicIds(loadedProgress);
+      const syncedEquipped = Array.from(
+        new Set([
+          ...(loadedProgress.equippedItemIds ?? []),
+          ...evaluatedOwnedWithSecrets.filter((id) => id.startsWith("relic-")),
+        ])
+      );
+
       const syncedProgress: UserProgress = {
         ...loadedProgress,
-        unlockedBadges: evaluated,
+        unlockedBadges: evaluatedBadges,
+        purchasedItemIds: evaluatedOwnedWithSecrets,
+        equippedItemIds: syncedEquipped,
       };
-      if (evaluated.length !== (loadedProgress.unlockedBadges?.length ?? 0)) {
+      if (
+        evaluatedBadges.length !== (loadedProgress.unlockedBadges?.length ?? 0) ||
+        evaluatedOwnedWithSecrets.length !==
+          (loadedProgress.purchasedItemIds?.length ?? 0)
+      ) {
         saveProgress(syncedProgress);
       }
-      unlockedBaselineRef.current = new Set(evaluated);
+
+      unlockedBaselineRef.current = new Set(evaluatedBadges);
+      unlockedRelicsBaselineRef.current = new Set(
+        evaluatedOwnedWithSecrets.filter((id) => id.startsWith("relic-secret-"))
+      );
       baselineReadyRef.current = true;
 
       setSettings(loadedSettings);
@@ -185,9 +235,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [settings.theme, mounted]);
 
-  // Watch for newly unlocked achievements after initial hydration
+  // Watch for newly unlocked achievements and secret Easter Egg relics after hydration
   useEffect(() => {
     if (!mounted || !baselineReadyRef.current) return;
+
     const currentUnlockedIds = evaluateUnlockedBadgeIds(progress);
     const newlyUnlocked = ACHIEVEMENT_BADGES.filter(
       (b) =>
@@ -195,24 +246,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         !unlockedBaselineRef.current.has(b.id)
     );
 
-    if (newlyUnlocked.length > 0) {
+    const currentOwnedWithSecrets = evaluateUnlockedSecretRelicIds(progress);
+    const newlyUnlockedRelics = DHARMA_SHOP_ITEMS.filter(
+      (item) =>
+        item.isSecret &&
+        currentOwnedWithSecrets.includes(item.id) &&
+        !unlockedRelicsBaselineRef.current.has(item.id)
+    );
+
+    if (newlyUnlocked.length > 0 || newlyUnlockedRelics.length > 0) {
       for (const b of newlyUnlocked) {
         unlockedBaselineRef.current.add(b.id);
       }
+      for (const r of newlyUnlockedRelics) {
+        unlockedRelicsBaselineRef.current.add(r.id);
+      }
+
+      const nextEquipped = Array.from(
+        new Set([
+          ...(progress.equippedItemIds ?? []),
+          ...newlyUnlockedRelics.map((r) => r.id),
+        ])
+      );
       const nextProgress: UserProgress = {
         ...progress,
         unlockedBadges: currentUnlockedIds,
+        purchasedItemIds: currentOwnedWithSecrets,
+        equippedItemIds: nextEquipped,
       };
       saveProgress(nextProgress);
+
       const toastTimer = setTimeout(() => {
         setProgress(nextProgress);
-        setRecentUnlockedBadges((prev) => {
-          const existingIds = new Set(prev.map((x) => x.id));
-          return [
-            ...prev,
-            ...newlyUnlocked.filter((b) => !existingIds.has(b.id)),
-          ];
-        });
+        if (newlyUnlocked.length > 0) {
+          setRecentUnlockedBadges((prev) => {
+            const existingIds = new Set(prev.map((x) => x.id));
+            return [
+              ...prev,
+              ...newlyUnlocked.filter((b) => !existingIds.has(b.id)),
+            ];
+          });
+        }
+        if (newlyUnlockedRelics.length > 0) {
+          setRecentUnlockedRelics((prev) => {
+            const existingIds = new Set(prev.map((x) => x.id));
+            return [
+              ...prev,
+              ...newlyUnlockedRelics.filter((r) => !existingIds.has(r.id)),
+            ];
+          });
+        }
       }, 150);
       return () => clearTimeout(toastTimer);
     }
@@ -244,6 +327,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const dismissAchievementToast = (badgeId: string) => {
     setRecentUnlockedBadges((prev) => prev.filter((b) => b.id !== badgeId));
+  };
+
+  const dismissRelicToast = (relicId: string) => {
+    setRecentUnlockedRelics((prev) => prev.filter((r) => r.id !== relicId));
   };
 
   const toggleTheme = () => {
@@ -312,6 +399,112 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const completeMalaChant = ({
+    slug,
+    targetRounds,
+    dayId,
+    dayLabel,
+  }: {
+    slug: string;
+    targetRounds: number;
+    dayId?: string;
+    dayLabel?: string;
+  }): MalaCompletionResult => {
+    const isYant = slug === "yant-krophet";
+    let earnedPoints = 10;
+    if (isYant) {
+      earnedPoints = 15;
+    } else if (targetRounds >= 108) {
+      earnedPoints = 50;
+    } else if (targetRounds >= 54) {
+      earnedPoints = 30;
+    } else if (targetRounds >= 27) {
+      earnedPoints = 20;
+    } else if (targetRounds >= 9) {
+      earnedPoints = 10;
+    } else {
+      earnedPoints = 5;
+    }
+
+    const blessingText = isYant
+      ? YANT_DAY_BLESSINGS[dayId ?? ""] ??
+        `อนุโมทนาสาธุในการเจริญคาถายันต์เกราะเพชร (${dayLabel ?? "ประจำวัน"}) ครบสมบูรณ์`
+      : targetRounds >= 108
+        ? "สาธุ! พระพุทธคุณ ธรรมคุณ สังฆคุณ ๑๐๘ จบ จงเป็นมหาเกราะคุ้มครองจิตให้ผ่องใสและตั้งมั่น"
+        : `สาธุ! ขอพุทธคุณจงบันดาลความสวัสดีและสติอันมั่นคงตลอดวัน`;
+
+    setProgress((prev) => {
+      const today = getTodayDateString();
+      const prevMala = prev.malaStats ?? {
+        itipisoRoundsTotal: 0,
+        itipiso108Count: 0,
+        yantDaysCompleted: [],
+        totalMalaSessions: 0,
+      };
+      const prevDays = new Set(prevMala.yantDaysCompleted ?? []);
+      if (isYant && dayId) {
+        prevDays.add(dayId);
+      }
+
+      const nextMala = {
+        itipisoRoundsTotal: isYant
+          ? prevMala.itipisoRoundsTotal
+          : (prevMala.itipisoRoundsTotal ?? 0) + targetRounds,
+        itipiso108Count:
+          !isYant && targetRounds >= 108
+            ? (prevMala.itipiso108Count ?? 0) + 1
+            : prevMala.itipiso108Count ?? 0,
+        yantDaysCompleted: Array.from(prevDays),
+        totalMalaSessions: (prevMala.totalMalaSessions ?? 0) + 1,
+      };
+
+      const next: UserProgress = {
+        ...prev,
+        streakDays: advanceStreak(prev, today),
+        lastActiveDate: today,
+        activityPoints: (prev.activityPoints ?? 0) + earnedPoints,
+        malaStats: nextMala,
+      };
+      saveProgress(next);
+      return next;
+    });
+
+    return { earnedPoints, blessingText };
+  };
+
+  const recordLotusTap = (): number => {
+    const nextCount = (progress.secretTriggers?.lotusTaps ?? 0) + 1;
+    setProgress((prev) => {
+      const current = prev.secretTriggers?.lotusTaps ?? 0;
+      const updated = current + 1;
+      const next: UserProgress = {
+        ...prev,
+        secretTriggers: {
+          ...(prev.secretTriggers ?? {}),
+          lotusTaps: updated,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+    return nextCount;
+  };
+
+  const syncDhammaStudiedCount = (count: number) => {
+    if ((progress.secretTriggers?.dhammaStudiedCount ?? 0) === count) return;
+    setProgress((prev) => {
+      const next: UserProgress = {
+        ...prev,
+        secretTriggers: {
+          ...(prev.secretTriggers ?? {}),
+          dhammaStudiedCount: count,
+        },
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
   const isItemEquipped = (itemId: string) => {
     const item = getShopItemById(itemId);
     if (item?.alwaysActive) {
@@ -320,7 +513,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return (progress.equippedItemIds ?? []).includes(itemId);
   };
 
-  const equipInList = (currentEquipped: string[], itemId: string, active: boolean) => {
+  const equipInList = (
+    currentEquipped: string[],
+    itemId: string,
+    active: boolean
+  ) => {
     const item = getShopItemById(itemId);
     let next = [...currentEquipped];
     if (active || item?.alwaysActive) {
@@ -346,6 +543,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   ): { ok: boolean; reason?: string } => {
     const item = getShopItemById(itemId);
     if (!item) return { ok: false, reason: "ไม่พบรายการสินค้านี้" };
+    if (item.isSecret) {
+      return {
+        ok: false,
+        reason: "ของบูชานี้เป็นความลับมงคล ไม่สามารถซื้อด้วยแต้มสติได้",
+      };
+    }
 
     const owned = progress.purchasedItemIds ?? [];
     if (owned.includes(itemId)) {
@@ -533,6 +736,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         wallet,
         relicBonuses,
         recordPractice,
+        completeMalaChant,
+        recordLotusTap,
+        syncDhammaStudiedCount,
         purchaseShopItem,
         toggleEquipShopItem,
         isItemEquipped,
@@ -544,6 +750,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         recentUnlockedBadges,
         dismissAchievementToast,
+        recentUnlockedRelics,
+        dismissRelicToast,
         isSettingsOpen,
         setIsSettingsOpen,
         mounted,

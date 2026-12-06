@@ -5,9 +5,9 @@ import Link from "next/link";
 import {
   BookMarked,
   BookOpen,
+  CalendarCheck2,
   CheckCircle2,
   Circle,
-  Compass,
   Search,
   X,
 } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   DhammaCurriculumLevel,
 } from "@/data/dhamma-teachings";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { useApp } from "@/context/AppContext";
 
 const LEVELS: ("ทั้งหมด" | DhammaCurriculumLevel)[] = [
   "ทั้งหมด",
@@ -34,6 +35,7 @@ const LEVEL_RANK: Record<DhammaCurriculumLevel, number> = {
 const DHAMMA_STUDIED_KEY = "mantraquest_dhamma_studied_v1";
 
 export default function DhammaPage() {
+  const { syncDhammaStudiedCount } = useApp();
   const [selectedLevel, setSelectedLevel] = useState<
     "ทั้งหมด" | DhammaCurriculumLevel
   >("ทั้งหมด");
@@ -47,7 +49,9 @@ export default function DhammaPage() {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            setStudiedIds(parsed.filter((x) => typeof x === "string"));
+            const valid = parsed.filter((x) => typeof x === "string");
+            setStudiedIds(valid);
+            syncDhammaStudiedCount(valid.length);
           }
         }
       } catch {
@@ -55,20 +59,19 @@ export default function DhammaPage() {
       }
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [syncDhammaStudiedCount]);
 
   const toggleStudied = (topicId: string) => {
-    setStudiedIds((prev) => {
-      const next = prev.includes(topicId)
-        ? prev.filter((id) => id !== topicId)
-        : [...prev, topicId];
-      try {
-        localStorage.setItem(DHAMMA_STUDIED_KEY, JSON.stringify(next));
-      } catch {
-        // ignore quota errors
-      }
-      return next;
-    });
+    const next = studiedIds.includes(topicId)
+      ? studiedIds.filter((id) => id !== topicId)
+      : [...studiedIds, topicId];
+    setStudiedIds(next);
+    syncDhammaStudiedCount(next.length);
+    try {
+      localStorage.setItem(DHAMMA_STUDIED_KEY, JSON.stringify(next));
+    } catch {
+      // ignore quota errors
+    }
   };
 
   const studiedSet = useMemo(() => new Set(studiedIds), [studiedIds]);
@@ -123,7 +126,7 @@ export default function DhammaPage() {
             พุทธสุภาษิต ๑๐๐ บท
           </Link>
           <Link href="/activities" className="btn-tactile-primary px-4 py-2 text-xs">
-            <Compass className="h-3.5 w-3.5" />
+            <CalendarCheck2 className="h-3.5 w-3.5" />
             ทดสอบความรู้ประจำวัน
           </Link>
         </div>

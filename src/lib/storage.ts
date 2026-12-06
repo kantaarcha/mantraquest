@@ -24,6 +24,16 @@ export const DEFAULT_PROGRESS: UserProgress = {
   spentPoints: 0,
   purchasedItemIds: [],
   equippedItemIds: [],
+  malaStats: {
+    itipisoRoundsTotal: 0,
+    itipiso108Count: 0,
+    yantDaysCompleted: [],
+    totalMalaSessions: 0,
+  },
+  secretTriggers: {
+    lotusTaps: 0,
+    dhammaStudiedCount: 0,
+  },
 };
 
 export function loadSettings(): UserSettings {
@@ -102,6 +112,18 @@ export function loadProgress(): UserProgress {
       spentPoints: typeof parsed.spentPoints === "number" ? parsed.spentPoints : 0,
       purchasedItemIds: purchased,
       equippedItemIds: Array.from(equipped),
+      malaStats: {
+        itipisoRoundsTotal: parsed.malaStats?.itipisoRoundsTotal ?? 0,
+        itipiso108Count: parsed.malaStats?.itipiso108Count ?? 0,
+        yantDaysCompleted: Array.isArray(parsed.malaStats?.yantDaysCompleted)
+          ? parsed.malaStats.yantDaysCompleted
+          : [],
+        totalMalaSessions: parsed.malaStats?.totalMalaSessions ?? 0,
+      },
+      secretTriggers: {
+        lotusTaps: parsed.secretTriggers?.lotusTaps ?? 0,
+        dhammaStudiedCount: parsed.secretTriggers?.dhammaStudiedCount ?? 0,
+      },
     };
   } catch {
     return DEFAULT_PROGRESS;
