@@ -259,20 +259,6 @@ export function MalaBeadCounter({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [enableSpaceShortcut, handleIncrement]);
 
-  const segmentSize = target108 >= 27 ? 27 : target108;
-  const activeSegmentIdx =
-    currentCount >= currentTarget
-      ? Math.max(0, Math.ceil(currentTarget / segmentSize) - 1)
-      : Math.floor(currentCount / segmentSize);
-  const beadsInSegment = Math.min(
-    segmentSize,
-    Math.max(1, currentTarget - activeSegmentIdx * segmentSize)
-  );
-  const completedInSegment =
-    currentCount >= currentTarget
-      ? beadsInSegment
-      : currentCount % segmentSize;
-
   const yantDaysDoneSet = new Set(
     mounted ? progress.malaStats?.yantDaysCompleted ?? [] : []
   );
@@ -558,12 +544,12 @@ export function MalaBeadCounter({
                 </div>
               )}
 
-              {/* Current 27-Bead Strand */}
-              <div className="rounded-2xl border border-border-hairline bg-bg-primary/80 p-4">
-                <div className="mb-2.5 flex items-center justify-between text-xs text-text-muted">
+              {/* Full Simultaneous 108-Bead Grid */}
+              <div className="rounded-2xl border border-border-hairline bg-bg-primary/80 p-3.5 sm:p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
                   <span>
-                    สายประคำ{target108 > 27 ? `ช่วงที่ ${toThaiDigits(activeSegmentIdx + 1)}` : ""} (
-                    {toThaiDigits(completedInSegment)}/{toThaiDigits(beadsInSegment)} เม็ด)
+                    ตารางลูกประคำทั้งหมด ({toThaiDigits(currentCount)}/
+                    {toThaiDigits(currentTarget)} ลูก)
                   </span>
                   <span className="font-bold text-gold-accent">
                     {toThaiDigits(
@@ -573,19 +559,51 @@ export function MalaBeadCounter({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {Array.from({ length: beadsInSegment }).map((_, idx) => {
-                    const globalIdx = activeSegmentIdx * segmentSize + idx + 1;
-                    const lit = idx < completedInSegment;
-                    const isCurrent = idx === completedInSegment && !isCompleted;
+                <div
+                  className={
+                    currentTarget <= 12
+                      ? "flex flex-wrap items-center justify-center gap-2"
+                      : "grid grid-cols-6 gap-1.5 sm:grid-cols-9 sm:gap-2 md:grid-cols-12"
+                  }
+                >
+                  {Array.from({ length: currentTarget }).map((_, idx) => {
+                    const globalIdx = idx + 1;
+                    const lit = idx < currentCount;
+                    const isCurrent = idx === currentCount && !isCompleted;
+                    const isQuarterMilestone =
+                      currentTarget > 27 && globalIdx % 27 === 0;
+                    const beadSizeClass =
+                      currentTarget <= 12
+                        ? "h-8 w-8 sm:h-9 sm:w-9"
+                        : "aspect-square w-full max-w-[2.25rem] mx-auto";
+
+                    if (isCurrent) {
+                      return (
+                        <button
+                          key={globalIdx}
+                          type="button"
+                          onClick={handleIncrement}
+                          title={`แตะเพื่อนับลูกประคำเม็ดที่ ${toThaiDigits(globalIdx)}`}
+                          className={`flex items-center justify-center rounded-full border-2 border-gold-accent bg-bg-surface font-label text-[10px] font-bold text-gold-accent transition-transform hover:scale-110 animate-pulse sm:text-[11px] ${beadSizeClass}`}
+                        >
+                          {toThaiDigits(globalIdx)}
+                        </button>
+                      );
+                    }
+
                     return (
                       <span
-                        key={idx}
-                        className={`flex h-7 w-7 items-center justify-center rounded-full border font-label text-[11px] transition-all sm:h-8 sm:w-8 ${
+                        key={globalIdx}
+                        title={
+                          isQuarterMilestone
+                            ? `ครบช่วงที่ ${toThaiDigits(globalIdx / 27)} (${toThaiDigits(globalIdx)} จบ)`
+                            : `ลูกประคำเม็ดที่ ${toThaiDigits(globalIdx)}`
+                        }
+                        className={`flex items-center justify-center rounded-full border font-label text-[10px] transition-all sm:text-[11px] ${beadSizeClass} ${
                           lit
-                            ? "scale-105 border-gold-lip bg-gold-accent text-white shadow-xs dark:text-[#141210]"
-                            : isCurrent
-                              ? "scale-110 border-2 border-gold-accent bg-bg-surface text-gold-accent animate-pulse"
+                            ? "border-gold-lip bg-gold-accent text-white shadow-xs dark:text-[#141210]"
+                            : isQuarterMilestone
+                              ? "border-gold-accent/70 bg-gold-soft/45 font-bold text-gold-accent"
                               : "border-border-strong bg-bg-surface text-text-muted"
                         }`}
                       >

@@ -343,20 +343,20 @@ export default function HomePage() {
           </Link>
 
           <Link
-            href="/practice/yant-krophet?mode=mala"
+            href="/mala"
             className="card-surface flex flex-col justify-between p-4 transition-colors hover:border-gold-accent/60 sm:p-5"
           >
             <div>
               <Shield className="h-5 w-5 text-gold-accent" />
               <h3 className="text-balance-thai mt-3 text-base font-bold text-text-primary">
-                ยันต์เกราะเพชร + ประคำสี
+                ลูกประคำ ๑๐๘ & ประคำสี
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                ลูกประคำสีประจำวันเกิด ๗ วัน (รวมพุธกลางคืน) พร้อมนับรอบอัตโนมัติตามกำลังวัน
+                ตารางลูกประคำอิติปิโสครบ ๑๐๘ ลูก และประคำสีตามวันเกิดสำหรับคาถายันต์เกราะเพชร
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent sm:mt-4">
-              เข้าโหมดลูกประคำ →
+              เปิดแท็บลูกประคำ →
             </span>
           </Link>
 

@@ -27,10 +27,12 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { toThaiDigits } from "@/lib/thai-digits";
+import { MalaRingIcon } from "@/components/SacredOrnaments";
 
 const PRIMARY_NAV_ITEMS = [
   { href: "/", label: "หน้าแรก" },
   { href: "/library", label: "คลังบทสวด" },
+  { href: "/mala", label: "ลูกประคำ" },
   { href: "/dhamma", label: "หลักธรรม" },
   { href: "/activities", label: "กิจกรรม" },
   { href: "/shop", label: "ร้านค้าธรรมะ" },
@@ -40,6 +42,7 @@ const MORE_MENU_GROUPS = [
   {
     groupLabel: "สวดมนต์ & กิจกรรมมงคล",
     items: [
+      { href: "/mala", label: "ลูกประคำ (๑๐๘ / สีวันเกิด)", icon: MalaRingIcon },
       { href: "/ceremony", label: "พิธีสงฆ์ (สวดตามพระ)", icon: Landmark },
       { href: "/belief", label: "บทสวดตามความเชื่อ", icon: Sparkles },
       { href: "/siamsi", label: "เซียมซี & ปิงปอง (๓๐ ใบ)", icon: ScrollText },
@@ -71,6 +74,7 @@ const ALL_MORE_HREFS = MORE_MENU_GROUPS.flatMap((g) =>
 const MOBILE_BOTTOM_TABS = [
   { href: "/", label: "หน้าแรก", icon: Home },
   { href: "/library", label: "บทสวด", icon: BookOpen },
+  { href: "/mala", label: "ลูกประคำ", icon: MalaRingIcon },
   { href: "/dhamma", label: "หลักธรรม", icon: Scale },
   { href: "/activities", label: "กิจกรรม", icon: CalendarCheck2 },
   { href: "/shop", label: "ร้านค้า", icon: ShoppingBag },
@@ -137,9 +141,9 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Primary Desktop Tabs (5 core destinations - never overflows or wraps) */}
+        {/* Primary Desktop Tabs (6 core destinations - compact responsive padding) */}
         <nav
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-0.5 md:flex lg:gap-1"
           aria-label="เมนูหลัก"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
@@ -151,7 +155,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 rounded-xl px-3 py-1.5 font-[family-name:var(--font-thasadith)] text-sm font-bold transition-colors ${
+                className={`shrink-0 rounded-xl px-2 py-1.5 font-[family-name:var(--font-thasadith)] text-xs font-bold transition-colors lg:px-3 lg:text-sm ${
                   isActive
                     ? "btn-tactile-secondary btn-tactile-active"
                     : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
@@ -292,7 +296,7 @@ export function MobileBottomNav() {
       aria-label="แถบนำทางล่างสำหรับมือถือ"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border-hairline bg-bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_14px_rgba(0,0,0,0.06)] md:hidden"
     >
-      <div className="grid grid-cols-5">
+      <div className="grid grid-cols-6">
         {MOBILE_BOTTOM_TABS.map((tab) => {
           const isActive =
             tab.href === "/"
@@ -303,20 +307,20 @@ export function MobileBottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-bold transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-[10px] font-bold transition-colors sm:text-[11px] ${
                 isActive
                   ? "text-gold-accent"
                   : "text-text-muted active:text-text-primary"
               }`}
             >
               <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full ${
+                className={`flex h-6 w-9 items-center justify-center rounded-full ${
                   isActive ? "bg-gold-soft" : ""
                 }`}
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <span>{tab.label}</span>
+              <span className="truncate">{tab.label}</span>
             </Link>
           );
         })}
