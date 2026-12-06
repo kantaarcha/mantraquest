@@ -230,8 +230,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 1,
         label: "พระอุโบสถและพระระเบียงคด (แกนกลางพุทธาวาส)",
         shortLabel: "พระอุโบสถ",
-        x: 56,
-        y: 35,
+        x: 58,
+        y: 38,
         zoneType: "buddhavasa",
         description:
           "ใจกลางเขตพุทธาวาส ล้อมด้วยกำแพงแก้ว ใบเสมา ๘ ทิศ และพระระเบียงคดสองชั้นประดิษฐานพระพุทธรูปนับร้อยองค์ ประดิษฐานพระพุทธเทวปฏิมากร",
@@ -242,7 +242,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "กลุ่มพระมหาเจดีย์สี่รัชกาล",
         shortLabel: "มหาเจดีย์ ๔",
         x: 34,
-        y: 35,
+        y: 38,
         zoneType: "buddhavasa",
         description:
           "พระมหาเจดีย์ทรงเครื่องย่อมุมไม้สิบสองขนาดใหญ่ ๔ องค์ ประจำรัชกาลที่ ๑–๔ ตั้งเรียงเป็นแนวสง่างามทางทิศตะวันตกของพระอุโบสถ",
@@ -253,7 +253,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "วิหารพระพุทธไสยาสน์ (พระนอนวัดโพธิ์)",
         shortLabel: "วิหารพระนอน",
         x: 24,
-        y: 16,
+        y: 17,
         zoneType: "buddhavasa",
         description:
           "ตั้งอยู่มุมตะวันตกเฉียงเหนือของเขตพุทธาวาส เป็นวิหารขนาดใหญ่ (ไม่มีใบเสมา) ประดิษฐานพระพุทธไสยาสน์ยาว ๔๖ เมตร",
@@ -264,7 +264,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "พระมณฑป (หอพระไตรปิฎกจตุรมุข)",
         shortLabel: "พระมณฑป",
         x: 42,
-        y: 52,
+        y: 55,
         zoneType: "landmark",
         description:
           "ตั้งอยู่ระหว่างพระมหาเจดีย์กับพระอุโบสถ ประดับกระเบื้องเคลือบสีสวยงามสำหรับเก็บรักษาพระไตรปิฎกและตำราสรรพวิชา",
@@ -274,8 +274,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 5,
         label: "หอระฆัง & ศาลารายจารึกตำรายา",
         shortLabel: "หอระฆัง/ศาลาราย",
-        x: 72,
-        y: 22,
+        x: 78,
+        y: 23,
         zoneType: "landmark",
         description:
           "รายล้อมรอบลานพุทธาวาส เป็นจุดรวบรวมศิลาจารึกวิชาแพทย์แผนไทย ฤๅษีดัดตน และวรรณคดีโบราณ",
@@ -286,7 +286,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "เขตสังฆาวาส (คณะกุฏิสงฆ์)",
         shortLabel: "เขตสังฆาวาส",
         x: 50,
-        y: 82,
+        y: 86,
         zoneType: "sanghavasa",
         description:
           "ตั้งอยู่ทางทิศใต้ข้ามถนนเชตุพน แบ่งเป็นคณะต่าง ๆ พร้อมตำหนักวาสุกรีและโรงเรียนพระปริยัติธรรม เพื่อความสงบในการปฏิบัติธรรม",
@@ -314,7 +314,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "พระวิหารหลวง (พระพุทธชินราช)",
         shortLabel: "วิหารพระชินราช",
         x: 28,
-        y: 48,
+        y: 40,
         zoneType: "buddhavasa",
         description:
           "อยู่ด้านหน้าฝั่งตะวันตกหันสู่แม่น้ำน่าน ประดิษฐานพระพุทธชินราชอันงดงามเป็นศูนย์รวมศรัทธาหลักของพุทธศาสนิกชน",
@@ -324,8 +324,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 2,
         label: "องค์พระปรางค์ประธาน (บรรจุพระบรมสารีริกธาตุ)",
         shortLabel: "พระปรางค์ประธาน",
-        x: 52,
-        y: 48,
+        x: 51,
+        y: 40,
         zoneType: "buddhavasa",
         description:
           "แกนกลางอันศักดิ์สิทธิ์ของวัด มีซุ้มคูหาและลานพระระเบียงคดล้อมรอบ เปรียบเสมือนยอดเขาพระสุเมรุตามคติไตรภูมิ",
@@ -335,8 +335,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 3,
         label: "วิหารพระอัฏฐารส (ซากวิหารเก้าห้อง)",
         shortLabel: "พระอัฏฐารส",
-        x: 72,
-        y: 48,
+        x: 73,
+        y: 40,
         zoneType: "landmark",
         description:
           "ตั้งอยู่ด้านหลังองค์พระปรางค์ ประดิษฐานพระยืนปางห้ามญาติองค์ใหญ่สูง ๑๘ ศอก สร้างมาตั้งแต่สมัยสุโขทัย",
@@ -346,7 +346,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 4,
         label: "พระอุโบสถ (ด้านทิศใต้)",
         shortLabel: "พระอุโบสถ",
-        x: 52,
+        x: 34,
         y: 74,
         zoneType: "buddhavasa",
         description:
@@ -357,8 +357,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 5,
         label: "เขตสังฆาวาส & พิพิธภัณฑสถาน",
         shortLabel: "สังฆาวาส/พิพิธภัณฑ์",
-        x: 74,
-        y: 80,
+        x: 72,
+        y: 78,
         zoneType: "sanghavasa",
         description:
           "กลุ่มกุฏิสงฆ์และอาคารศึกษาพระธรรมตั้งอยู่บริเวณด้านตะวันออกเฉียงใต้พ้นเขตลานบูชาหลัก",
@@ -386,7 +386,7 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         label: "บันไดนาค ๗ เศียร (๓๐๖ ขั้น)",
         shortLabel: "บันไดนาค",
         x: 16,
-        y: 50,
+        y: 44,
         zoneType: "landmark",
         description:
           "ทางเดินขึ้นเขาอันเป็นเอกลักษณ์ เปรียบเหมือนสะพานสายรุ้งเชื่อมโลกมนุษย์ขึ้นสู่พุทธภูมิเบื้องบน",
@@ -396,8 +396,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 2,
         label: "พระบรมธาตุดอยสุเทพ (หุ้มแผ่นทองจังโก)",
         shortLabel: "องค์พระธาตุ",
-        x: 56,
-        y: 44,
+        x: 54,
+        y: 38,
         zoneType: "buddhavasa",
         description:
           "พระเจดีย์ทรงล้านนาย่อมุมไม้สิบสองหุ้มทองจังโกอยู่กลางลานประทักษิณ ล้อมด้วยฉัตรทองคำ ๔ มุมสำหรับเวียนเทียน",
@@ -407,8 +407,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 3,
         label: "พระวิหารหลวง & ระเบียงคดล้านนา",
         shortLabel: "วิหาร & ระเบียงคด",
-        x: 42,
-        y: 30,
+        x: 39,
+        y: 24,
         zoneType: "buddhavasa",
         description:
           "วิหารทรงล้านนาและแนวระเบียงคดรอบลานพระธาตุ ประดับภาพจิตรกรรมพุทธประวัติและพระพุทธรูป",
@@ -418,8 +418,8 @@ export const TEMPLE_CASE_STUDIES: TempleCaseStudy[] = [
         num: 4,
         label: "วิหารพระเจ้าทันใจ & ชานชมทิวทัศน์",
         shortLabel: "พระเจ้าทันใจ/จุดชมวิว",
-        x: 78,
-        y: 44,
+        x: 79,
+        y: 38,
         zoneType: "landmark",
         description:
           "ด้านตะวันออกของลานชั้นล่าง มองเห็นทัศนียภาพตัวเมืองเชียงใหม่เบื้องล่าง พร้อมจุดทำบุญตีระฆังสิริมงคล",

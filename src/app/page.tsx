@@ -65,8 +65,8 @@ export default function HomePage() {
 
       <div className="relative z-10 space-y-6 sm:space-y-8">
         {/* Hero Section */}
-        <section className="flex flex-col justify-between gap-6 md:flex-row md:items-center md:gap-8">
-          <div className="space-y-4">
+        <section className="flex flex-col-reverse items-center justify-between gap-4 md:flex-row md:items-center md:gap-8">
+          <div className="w-full space-y-4">
             <h1 className="text-balance-thai max-w-2xl text-2xl font-bold leading-snug tracking-tight text-text-primary sm:text-4xl">
               ฝึกพิมพ์อย่างมีสติ{" "}
               <span className="text-gold-accent">ซึมซับคำสอน</span>{" "}
@@ -108,17 +108,17 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hidden shrink-0 md:flex md:items-center md:justify-center">
+          <div className="flex shrink-0 items-center justify-center">
             <button
               type="button"
               onClick={() => recordLotusTap()}
               aria-label="ดอกบัวสีทองแห่ง MantraQuests"
-              className="group cursor-pointer rounded-full p-1 transition-transform active:scale-95"
+              className="group cursor-pointer rounded-full p-1 transition-transform active:scale-90"
             >
               <img
                 src="/logo.png"
                 alt="MantraQuests ดอกบัวสีทอง"
-                className="h-40 w-40 object-contain drop-shadow-sm transition-transform group-hover:scale-105"
+                className="h-24 w-24 object-contain drop-shadow-sm transition-transform group-hover:scale-105 sm:h-28 sm:w-28 md:h-40 md:w-40"
               />
             </button>
           </div>

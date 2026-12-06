@@ -157,92 +157,158 @@ export default function SiamsiPage() {
             </h2>
           </div>
 
-          {/* Animated Bamboo Cup SVG */}
+          {/* Authentic Segmented Bamboo Siamsi Shaker Cup SVG */}
           <div
-            className={`relative flex h-48 w-40 items-center justify-center transition-transform ${
+            className={`relative flex h-52 w-44 items-center justify-center transition-transform ${
               isShaking ? "animate-bounce" : ""
             }`}
           >
             <svg
-              viewBox="0 0 140 165"
+              viewBox="0 0 160 175"
               fill="none"
               aria-hidden="true"
-              className={`h-44 w-36 drop-shadow-md transition-transform duration-300 ${
+              className={`h-48 w-40 drop-shadow-md transition-transform duration-300 ${
                 isShaking ? "-rotate-12 scale-105" : "rotate-0"
               }`}
             >
-              {/* Rising Fortune Sticks */}
-              <rect
-                x="44"
-                y="22"
-                width="8"
-                height="62"
-                rx="2"
-                transform="rotate(-10 44 22)"
-                fill="#fde68a"
-                stroke="#b45309"
-                strokeWidth="1.6"
-              />
-              <rect
-                x="59"
-                y="14"
-                width="9"
-                height="68"
-                rx="2"
-                transform="rotate(-3 59 14)"
-                fill="#fef08a"
-                stroke="#b45309"
-                strokeWidth="1.6"
-              />
-              <rect
-                x="76"
-                y={drawnFortune && !isShaking ? "4" : "18"}
-                width="10"
-                height="72"
-                rx="2"
-                transform="rotate(5 76 18)"
-                fill="#f59e0b"
-                stroke="#78350f"
-                strokeWidth="1.8"
-              />
-              <rect
-                x="91"
-                y="24"
-                width="8"
-                height="60"
-                rx="2"
-                transform="rotate(11 91 24)"
-                fill="#fde68a"
-                stroke="#b45309"
-                strokeWidth="1.6"
+              <defs>
+                <linearGradient id="bambooBodyGrad" x1="48" y1="64" x2="112" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#7c561f" />
+                  <stop offset="28%" stopColor="#c5974f" />
+                  <stop offset="55%" stopColor="#deb66e" />
+                  <stop offset="82%" stopColor="#a77935" />
+                  <stop offset="100%" stopColor="#6a4718" />
+                </linearGradient>
+                <linearGradient id="bambooStickGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#dcc48e" />
+                  <stop offset="50%" stopColor="#f3e5bf" />
+                  <stop offset="100%" stopColor="#c5a66a" />
+                </linearGradient>
+              </defs>
+
+              {/* Layer 1: Hollow Interior Shadow & Back Rim */}
+              <ellipse cx="80" cy="64" rx="32" ry="8.5" fill="#2e1c09" />
+              <path
+                d="M48 64 A 32 8.5 0 0 1 112 64"
+                stroke="#dcb56c"
+                strokeWidth="2.5"
+                fill="none"
               />
 
-              {/* Red & Gold Lacquered Bamboo Cylinder */}
+              {/* Layer 2: Bundle of Slender Bamboo Sticks Seated INSIDE the Hollow Cup */}
+              {[
+                { x: 58, y: 26, rot: -11 },
+                { x: 63, y: 21, rot: -7 },
+                { x: 68, y: 27, rot: -4 },
+                { x: 72, y: 19, rot: -2 },
+                { x: 78, y: 25, rot: 1 },
+                { x: 84, y: 20, rot: 3 },
+                { x: 90, y: 26, rot: 7 },
+                { x: 95, y: 22, rot: 10 },
+                { x: 100, y: 29, rot: 13 },
+              ].map((s, idx) => (
+                <g key={idx} transform={`rotate(${s.rot} ${s.x} 68)`}>
+                  <rect
+                    x={s.x - 2.2}
+                    y={s.y}
+                    width="4.4"
+                    height={70 - s.y}
+                    rx="1.8"
+                    fill="url(#bambooStickGrad)"
+                    stroke="#8b6429"
+                    strokeWidth="0.7"
+                  />
+                  {/* Traditional vermilion dipped tip */}
+                  <rect
+                    x={s.x - 2.2}
+                    y={s.y}
+                    width="4.4"
+                    height="7.5"
+                    rx="1.6"
+                    fill="#9e3529"
+                  />
+                </g>
+              ))}
+
+              {/* Highlighted Rising Drawn Stick */}
+              <g
+                transform={
+                  drawnFortune && !isShaking
+                    ? "rotate(4 81 66) translate(0 -14)"
+                    : "rotate(4 81 66)"
+                }
+                className="transition-transform duration-300"
+              >
+                <rect
+                  x="78"
+                  y="14"
+                  width="6"
+                  height="58"
+                  rx="2.2"
+                  fill="#faeec7"
+                  stroke="#784f18"
+                  strokeWidth="1"
+                />
+                <rect x="78" y="14" width="6" height="9" rx="2" fill="#b43426" />
+              </g>
+
+              {/* Layer 3: Front Curved Bamboo Exterior Covering Lower Stick Stems */}
               <path
-                d="M34 56H106L98 148C97.5 153 93.5 156 88 156H52C46.5 156 42.5 153 42 148L34 56Z"
-                fill="#991b1b"
-                stroke="#78350f"
-                strokeWidth="2.5"
+                d="M 48 64 A 32 8.5 0 0 0 112 64 L 110 152 A 30 8.5 0 0 1 50 152 Z"
+                fill="url(#bambooBodyGrad)"
+                stroke="#5c3c11"
+                strokeWidth="2"
               />
-              <ellipse
-                cx="70"
-                cy="56"
-                rx="36"
-                ry="8"
-                fill="#450a0a"
-                stroke="#fbbf24"
-                strokeWidth="2.5"
+
+              {/* Subtle Vertical Bamboo Fibers */}
+              <path d="M58 72L59 154" stroke="#5c3c11" strokeWidth="0.7" opacity="0.25" />
+              <path d="M98 71L97 154" stroke="#5c3c11" strokeWidth="0.7" opacity="0.25" />
+
+              {/* Front Bamboo Rim Lip */}
+              <path
+                d="M 48 64 A 32 8.5 0 0 0 112 64"
+                stroke="#e7c67f"
+                strokeWidth="2.4"
+                fill="none"
               />
-              {/* Gold ornamental bands */}
-              <path d="M37 86H103" stroke="#fbbf24" strokeWidth="3.5" />
-              <path d="M40 132H100" stroke="#fbbf24" strokeWidth="3.5" />
-              <circle cx="70" cy="109" r="14" fill="#7f1d1d" stroke="#fbbf24" strokeWidth="2.2" />
+
+              {/* Authentic Carved Bamboo Node Joint Ring (ข้อปล้องไม้ไผ่) */}
+              <path
+                d="M 49 114 A 31 6 0 0 0 111 114"
+                stroke="#4e320d"
+                strokeWidth="2.6"
+                fill="none"
+              />
+              <path
+                d="M 49 116.5 A 31 6 0 0 0 111 116.5"
+                stroke="#e3bd73"
+                strokeWidth="1.2"
+                fill="none"
+              />
+
+              {/* Base Shadow Rim */}
+              <path
+                d="M 50 152 A 30 8.5 0 0 0 110 152"
+                stroke="#4a2e0b"
+                strokeWidth="2.2"
+                fill="none"
+              />
+
+              {/* Carved Wooden Medallion Showing Drawn Number */}
+              <circle
+                cx="80"
+                cy="93"
+                r="13.5"
+                fill="#4a2e0d"
+                stroke="#e5bd6c"
+                strokeWidth="2"
+              />
               <text
-                x="70"
-                y="114"
+                x="80"
+                y="98"
                 textAnchor="middle"
-                fill="#fde68a"
-                fontSize="13"
+                fill="#fae6b1"
+                fontSize="12.5"
                 fontWeight="700"
               >
                 {drawnFortune && !isShaking
