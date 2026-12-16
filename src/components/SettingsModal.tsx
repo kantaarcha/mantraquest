@@ -46,7 +46,7 @@ export function SettingsModal() {
               id="settings-modal-title"
               className="text-xl font-bold text-text-primary"
             >
-              ตั้งค่าการฝึกฝน — MantraQuests
+              ตั้งค่าการฝึกฝน
             </h2>
             <p className="text-balance-thai text-xs text-text-muted">
               ปรับแต่งรูปแบบอักขระ การแสดงคำแปลทั้งบรรทัด ขนาดตัวอักษร และโหมดสีหน้าจอ

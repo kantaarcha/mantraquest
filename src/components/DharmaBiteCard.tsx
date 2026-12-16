@@ -69,7 +69,7 @@ export function DharmaBiteCard({
       {mode === "typing" && (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border-hairline bg-bg-primary p-3.5">
-            <label className="text-xs text-text-muted">ความเร็ว (WPM)</label>
+            <label className="text-xs text-text-muted">ความเร็ว (คำ/นาที)</label>
             <div className="mt-1 font-label text-2xl font-bold text-gold-accent">
               {toThaiDigits(wpm ?? 0)}
             </div>
@@ -98,7 +98,7 @@ export function DharmaBiteCard({
               key={ch}
               className="rounded-lg border border-border-hairline bg-bg-subtle px-2.5 py-1 font-bold text-text-primary"
             >
-              {ch === " " ? "Space" : ch} ({toThaiDigits(count)} ครั้ง)
+              {ch === " " ? "เว้นวรรค" : ch} ({toThaiDigits(count)} ครั้ง)
             </span>
           ))}
         </div>
@@ -108,7 +108,7 @@ export function DharmaBiteCard({
       <div className="mt-6 rounded-xl border border-border-hairline bg-bg-primary p-5">
         <div className="mb-3 flex items-center gap-2 font-label text-xs text-gold-accent">
           <BookOpen className="h-3.5 w-3.5" />
-          <span>เกร็ดความรู้และแก่นธรรม (Dharma Bite)</span>
+          <span>เกร็ดความรู้และแก่นธรรม</span>
         </div>
         <div className="space-y-2.5 text-sm leading-relaxed text-text-secondary">
           <p className="text-balance-thai">

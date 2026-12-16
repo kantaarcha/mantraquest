@@ -756,7 +756,7 @@ export function MalaBeadCounter({
             <div className="text-center text-[11px] text-text-muted">
               เคล็ดลับ: กดปุ่ม{" "}
               <kbd className="rounded border border-border-strong px-1.5 py-0.5">
-                Spacebar
+                แป้นเว้นวรรค
               </kbd>{" "}
               บนคีย์บอร์ดเพื่อนับประคำทีละเม็ดได้เช่นกัน
             </div>

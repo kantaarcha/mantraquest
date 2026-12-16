@@ -281,7 +281,7 @@ export default function LibraryPage() {
                     </span>
                     {chantProg && chantProg.bestWpm > 0 && (
                       <span className="font-label text-gold-accent">
-                        สูงสุด: {toThaiDigits(chantProg.bestWpm)} WPM
+                        สูงสุด: {toThaiDigits(chantProg.bestWpm)} คำ/นาที
                       </span>
                     )}
                   </div>

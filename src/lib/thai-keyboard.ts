@@ -63,7 +63,7 @@ export const THAI_KEDMANEE_ROWS: ThaiKey[][] = [
     { id: "Slash", normal: "ฝ", shift: "ฦ" },
     { id: "ShiftRight", normal: "Shift", shift: "Shift", width: "wide" },
   ],
-  [{ id: "Space", normal: "เว้นวรรค (Space)", shift: "Space", width: "space" }],
+  [{ id: "Space", normal: "แป้นเว้นวรรค", shift: "เว้นวรรค", width: "space" }],
 ];
 
 export interface KeyMatch {
@@ -75,7 +75,7 @@ export interface KeyMatch {
 export function findThaiKeyForChar(char: string): KeyMatch | null {
   if (!char) return null;
   if (char === " ") {
-    return { keyId: "Space", needsShift: false, label: "Spacebar" };
+    return { keyId: "Space", needsShift: false, label: "แป้นเว้นวรรค" };
   }
   for (const row of THAI_KEDMANEE_ROWS) {
     for (const k of row) {

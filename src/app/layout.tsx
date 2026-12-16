@@ -123,17 +123,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             <Navbar />
           </Suspense>
-          <main className="relative mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 pb-24 sm:px-6 sm:py-9 md:pb-10">
+          <main className="animate-page-enter relative mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 pb-24 sm:px-6 sm:py-9 md:pb-10">
             {children}
           </main>
           <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4 font-label text-balance-thai">
-              <span>MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา •</span>
+              <span>มนตราเควส (MantraQuests) • ฝึกสติผ่านปลายนิ้วและการภาวนา •</span>
               <Link
                 href="/info"
                 className="inline-flex items-center gap-1 rounded-full border border-gold-accent/40 bg-gold-soft/70 px-2.5 py-0.5 text-gold-accent transition-colors hover:border-gold-accent hover:bg-gold-soft"
               >
-                รุ่น ๓.๒ (ดูบันทึกอัปเดต)
+                รุ่น ๓.๒.๕ (ประวัติการอัปเดต)
               </Link>
             </div>
           </footer>

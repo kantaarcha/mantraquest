@@ -78,12 +78,12 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => recordLotusTap()}
-                aria-label="ดอกบัวสีทองแห่ง MantraQuests"
+                aria-label="ดอกบัวสีทองแห่งมนตราเควส"
                 className="shrink-0 cursor-pointer rounded-full p-0.5 transition-transform active:scale-90 md:hidden"
               >
                 <img
                   src="/logo.png"
-                  alt="MantraQuests ดอกบัวสีทอง"
+                  alt="ดอกบัวสีทองมนตราเควส"
                   className="h-20 w-20 object-contain drop-shadow-sm sm:h-24 sm:w-24"
                 />
               </button>
@@ -128,12 +128,12 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => recordLotusTap()}
-              aria-label="ดอกบัวสีทองแห่ง MantraQuests"
+              aria-label="ดอกบัวสีทองแห่งมนตราเควส"
               className="group cursor-pointer rounded-full p-1 transition-transform active:scale-90"
             >
               <img
                 src="/logo.png"
-                alt="MantraQuests ดอกบัวสีทอง"
+                alt="ดอกบัวสีทองมนตราเควส"
                 className="h-40 w-40 object-contain drop-shadow-sm transition-transform group-hover:scale-105"
               />
             </button>
@@ -151,7 +151,7 @@ export default function HomePage() {
           <div className="card-surface p-4 sm:p-6 md:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs tracking-wide text-gold-accent">
-                บทสวดแนะนำประจำวัน (Daily Quest)
+                บทสวดแนะนำประจำวัน
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <DifficultyBadge

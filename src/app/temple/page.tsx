@@ -915,7 +915,7 @@ export default function TempleArchitecturePage() {
         </h1>
         <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
           เรียนรู้การจัดแบ่งเขตวัดไทย (พุทธาวาส–สังฆาวาส), อาคารสำคัญ ๑๐ ส่วน (เช่น
-          ข้อแตกต่างระหว่าง <strong className="text-gold-accent">อุโบสถ vs วิหาร</strong>),
+          ข้อแตกต่างระหว่าง <strong className="text-gold-accent">อุโบสถ กับ วิหาร</strong>),
           และสำรวจ <strong className="text-gold-accent">แผนผังจำลองสถาปัตยกรรมของวัดจริง ๓ แห่ง</strong>
         </p>
       </div>

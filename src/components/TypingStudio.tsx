@@ -569,8 +569,8 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 {chant.hasDayColors
                   ? "เลือกวันเกิดประจำคาถา (๗ วัน รวมพุธกลางคืน):"
                   : scopeMode === "partial"
-                    ? "เลือกช่วง (Checkpoint) ที่ต้องการฝึกเฉพาะส่วน:"
-                    : "ข้ามไปเริ่มที่จุดพัก (Checkpoint) เพื่อข้ามบทที่ชำนาญแล้ว:"}
+                    ? "เลือกช่วงบทที่ต้องการฝึกเฉพาะส่วน:"
+                    : "ข้ามไปเริ่มที่จุดพักช่วงบท เพื่อข้ามส่วนที่ชำนาญแล้ว:"}
               </label>
 
               {!chant.hasDayColors && (
@@ -703,7 +703,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
             {subMode === "timed" && (
               <>
                 <span className="text-text-muted">
-                  WPM:{" "}
+                  คำ/นาที:{" "}
                   <strong className="font-label text-gold-accent">
                     {toThaiDigits(currentWpm)}
                   </strong>
@@ -1059,7 +1059,7 @@ export function TypingStudio({ chant }: TypingStudioProps) {
                 ? "พิมพ์ครบความยาวบรรทัดแล้ว แต่ยังมีจุดไม่ตรง จึงยังไม่บันทึกจบบรรทัด — "
                 : "พบจุดไม่ตรง (รวมสระ/วรรณยุกต์): "}
               ต้องพิมพ์ “{formatMismatchChar(firstMismatch.expected)}” แต่ระบบได้รับ “
-              {formatMismatchChar(firstMismatch.actual)}” (กด Backspace เพื่อแก้ไข)
+              {formatMismatchChar(firstMismatch.actual)}” (กดปุ่มลบเพื่อแก้ไข)
             </span>
           </div>
         )}

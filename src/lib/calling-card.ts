@@ -51,7 +51,7 @@ export const CALLING_CARD_PRESETS: CallingCardPreset[] = [
       "bg-gradient-to-br from-emerald-50 via-teal-50/70 to-amber-50/60 dark:from-[#0f241c] dark:via-[#12201b] dark:to-[#1d2215]",
     borderClass: "border-emerald-500/55",
     accentTextClass: "text-emerald-700 dark:text-emerald-300",
-    unlockRequirementLabel: "เลเวล ๒ ขึ้นไป หรือปลดล็อกป้ายความสำเร็จ ๓ ป้าย",
+    unlockRequirementLabel: "ระดับ ๒ ขึ้นไป หรือปลดล็อกป้ายความสำเร็จ ๓ ป้าย",
     isUnlocked: ({ level, unlockedBadges }) =>
       level >= 2 || unlockedBadges.length >= 3,
   },
@@ -63,7 +63,7 @@ export const CALLING_CARD_PRESETS: CallingCardPreset[] = [
       "bg-gradient-to-br from-sky-50 via-indigo-50/70 to-amber-50/60 dark:from-[#111b2e] dark:via-[#141a29] dark:to-[#231d14]",
     borderClass: "border-sky-500/55",
     accentTextClass: "text-sky-700 dark:text-sky-300",
-    unlockRequirementLabel: "เลเวล ๓ ขึ้นไป หรือฝึกบทสวดในคลังสำเร็จ",
+    unlockRequirementLabel: "ระดับ ๓ ขึ้นไป หรือปลดล็อกป้ายความสำเร็จ ๖ ป้าย",
     isUnlocked: ({ level, unlockedBadges }) =>
       level >= 3 || unlockedBadges.length >= 6,
   },
@@ -75,7 +75,7 @@ export const CALLING_CARD_PRESETS: CallingCardPreset[] = [
       "bg-gradient-to-br from-rose-50 via-amber-50/80 to-orange-50/70 dark:from-[#2b1318] dark:via-[#221714] dark:to-[#291b10]",
     borderClass: "border-rose-600/55",
     accentTextClass: "text-rose-700 dark:text-rose-300",
-    unlockRequirementLabel: "เลเวล ๔ ขึ้นไป หรือปลดล็อกป้ายความสำเร็จ ๑๐ ป้าย",
+    unlockRequirementLabel: "ระดับ ๔ ขึ้นไป หรือปลดล็อกป้ายความสำเร็จ ๑๐ ป้าย",
     isUnlocked: ({ level, unlockedBadges }) =>
       level >= 4 || unlockedBadges.length >= 10,
   },
@@ -87,7 +87,7 @@ export const CALLING_CARD_PRESETS: CallingCardPreset[] = [
       "bg-gradient-to-br from-amber-100/90 via-yellow-50 to-orange-100/80 dark:from-[#32240d] dark:via-[#1f1910] dark:to-[#38270d]",
     borderClass: "border-gold-accent",
     accentTextClass: "text-gold-accent",
-    unlockRequirementLabel: "ครอบครองกรอบอัญมณีถาวร หรือถึงเลเวล ๕ ขึ้นไป",
+    unlockRequirementLabel: "ครอบครองกรอบอัญมณีถาวร หรือถึงระดับ ๕ ขึ้นไป",
     isUnlocked: ({ level, purchasedItems }) =>
       level >= 5 || purchasedItems.includes("frame-sacred-mandala"),
   },

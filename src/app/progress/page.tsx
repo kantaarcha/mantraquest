@@ -125,7 +125,7 @@ export default function ProgressPage() {
         <div className="card-surface p-5">
           <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Flame className="h-4 w-4 text-gold-accent" />
-            วันต่อเนื่อง (Streak)
+            ฝึกต่อเนื่อง (วัน)
           </label>
           <div className="mt-2 font-label text-3xl font-bold text-gold-accent">
             {toThaiDigits(mounted ? progress.streakDays : 0)}
@@ -146,7 +146,7 @@ export default function ProgressPage() {
         <div className="card-surface p-5">
           <label className="flex items-center gap-1.5 text-xs text-text-muted">
             <Gauge className="h-4 w-4 text-gold-accent" />
-            ความเร็วสูงสุด (WPM)
+            ความเร็วสูงสุด (คำ/นาที)
           </label>
           <div className="mt-2 font-label text-3xl font-bold text-text-primary">
             {toThaiDigits(mounted ? bestWpmOverall : 0)}
@@ -179,11 +179,11 @@ export default function ProgressPage() {
             </span>
             <div>
               <h2 className="text-base font-bold text-text-primary sm:text-lg">
-                ป้ายความสำเร็จ ({toThaiDigits(unlockedCount)} /{" "}
+                ความสำเร็จรวม ({toThaiDigits(unlockedCount)} /{" "}
                 {toThaiDigits(ACHIEVEMENT_BADGES.length)} ป้าย)
               </h2>
               <p className="text-xs text-text-secondary">
-                รับแล้ว +{toThaiDigits(mounted ? wallet.badgePoints : 0)} แต้มสติจากป้ายความสำเร็จ
+                รับแล้ว +{toThaiDigits(mounted ? wallet.badgePoints : 0)} แต้มสติจากความสำเร็จรวม
               </p>
             </div>
           </div>
@@ -193,7 +193,7 @@ export default function ProgressPage() {
             className="btn-tactile-primary px-4 py-2 text-xs sm:text-sm"
           >
             <Trophy className="h-4 w-4" />
-            เปิดดูความสำเร็จทั้งหมด ({toThaiDigits(ACHIEVEMENT_BADGES.length)})
+            เปิดดูความสำเร็จรวม ({toThaiDigits(ACHIEVEMENT_BADGES.length)})
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -242,7 +242,7 @@ export default function ProgressPage() {
                 <th className="px-4 py-3 font-label">ระดับ</th>
                 <th className="px-4 py-3 font-label">ฝึกพิมพ์</th>
                 <th className="px-4 py-3 font-label">ฝึกท่องจำ</th>
-                <th className="px-4 py-3 font-label">WPM สูงสุด</th>
+                <th className="px-4 py-3 font-label">คำ/นาที สูงสุด</th>
                 <th className="px-4 py-3 font-label">จัดการ</th>
               </tr>
             </thead>
@@ -269,7 +269,7 @@ export default function ProgressPage() {
                     </td>
                     <td className="px-4 py-3 font-label text-gold-accent">
                       {p && p.bestWpm > 0
-                        ? `${toThaiDigits(p.bestWpm)} WPM`
+                        ? `${toThaiDigits(p.bestWpm)} คำ/นาที`
                         : "—"}
                     </td>
                     <td className="px-4 py-3">

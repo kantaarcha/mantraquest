@@ -177,7 +177,7 @@ export function MemorizeStudio({ chant }: MemorizeStudioProps) {
           <div className="border-t border-border-hairline pt-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <label className="text-xs text-text-muted">
-                เลือกช่วง (Section / Checkpoint) ที่จะฝึกท่อง:
+                เลือกช่วงบทที่ต้องการฝึกท่อง:
               </label>
               <div className="flex items-center gap-1">
                 <button

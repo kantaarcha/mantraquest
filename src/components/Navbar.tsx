@@ -62,12 +62,12 @@ const MORE_MENU_GROUPS = [
     ],
   },
   {
-    groupLabel: "โปรไฟล์เกม สถิติ & ข้อมูลระบบ",
+    groupLabel: "บัญชีผู้เล่น สถิติ & ข้อมูลระบบ",
     items: [
-      { href: "/user", label: "โปรไฟล์ & นามบัตรเกม", icon: User },
-      { href: "/achievements", label: "ป้ายความสำเร็จ (๒๔ ป้าย)", icon: Trophy },
+      { href: "/user", label: "บัญชีผู้เล่น & นามบัตร", icon: User },
+      { href: "/achievements", label: "ความสำเร็จรวม (๒๔ ป้าย)", icon: Trophy },
       { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
-      { href: "/info", label: "ข้อมูลอัปเดต (Changelog)", icon: Info },
+      { href: "/info", label: "ประวัติการอัปเดต", icon: Info },
       { href: "/welcome", label: "ตั้งค่าชื่อ–นามสกุล", icon: UserCheck },
     ],
   },
@@ -125,7 +125,7 @@ export function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-hairline bg-bg-primary">
+    <header className="sticky top-0 z-40 border-b border-border-hairline bg-bg-primary/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         {/* Brand with transparent lotus logo */}
         <Link
@@ -134,15 +134,15 @@ export function Navbar() {
         >
           <img
             src="/logo.png"
-            alt="โลโก้ MantraQuests ดอกบัวสีทอง"
-            className="h-9 w-9 object-contain transition-transform group-hover:scale-105 sm:h-10 sm:w-10"
+            alt="โลโก้มนตราเควส ดอกบัวสีทอง"
+            className="h-9 w-9 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10"
           />
           <div className="flex flex-col">
             <span className="font-[family-name:var(--font-thasadith)] text-base font-bold tracking-tight sm:text-lg">
-              MantraQuests
+              มนตราเควส
             </span>
             <span className="hidden font-[family-name:var(--font-thasadith)] text-[11px] font-bold leading-none text-text-muted lg:block">
-              มนตราเควส
+              ฝึกสติภาวนา
             </span>
           </div>
         </Link>
@@ -180,15 +180,15 @@ export function Navbar() {
         >
           <Link
             href="/user"
-            title="โปรไฟล์ผู้เล่น & นามบัตร Achievement"
-            aria-label="โปรไฟล์ผู้เล่น"
+            title="บัญชีผู้เล่น & นามบัตรความสำเร็จรวม"
+            aria-label="บัญชีผู้เล่น"
             className={`btn-tactile-secondary h-9 px-2 text-xs sm:h-10 sm:px-2.5 ${
               pathname.startsWith("/user") ? "btn-tactile-active" : ""
             }`}
           >
             <User className="h-4 w-4 shrink-0 text-gold-accent" />
             <span className="hidden max-w-[5.5rem] truncate xl:inline">
-              {mounted && profile ? profile.firstName : "โปรไฟล์"}
+              {mounted && profile ? profile.firstName : "บัญชี"}
             </span>
           </Link>
 

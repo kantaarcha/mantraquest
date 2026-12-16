@@ -112,10 +112,10 @@ export default function AchievementsPage() {
             กลับไปหน้าสถิติ
           </Link>
           <h1 className="text-balance-thai text-2xl font-bold text-text-primary sm:text-3xl">
-            ป้ายความสำเร็จทั้งหมด ({toThaiDigits(ACHIEVEMENT_BADGES.length)} ป้าย)
+            ความสำเร็จรวมทั้งหมด ({toThaiDigits(ACHIEVEMENT_BADGES.length)} ป้าย)
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm text-text-secondary">
-            สะสมความสำเร็จจากการฝึกพิมพ์ ท่องจำ พิธีสงฆ์ คาถามงคล และโหมดลูกประคำเพื่อรับ{" "}
+            สะสมความสำเร็จรวมจากการฝึกพิมพ์ ท่องจำ พิธีสงฆ์ คาถามงคล และโหมดลูกประคำเพื่อรับ{" "}
             <strong className="text-gold-accent">แต้มสติ</strong> พิเศษในแต่ละขั้น
           </p>
         </div>

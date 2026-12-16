@@ -244,7 +244,7 @@ export const ACHIEVEMENT_BADGES: AchievementBadge[] = [
   {
     id: "speed-25",
     title: "พิมพ์ด้วยสติที่คล่องแคล่ว",
-    desc: "ทำสถิติความเร็วพิมพ์ได้อย่างน้อย ๒๕ คำต่อนาที (WPM)",
+    desc: "ทำสถิติความเร็วพิมพ์ได้อย่างน้อย ๒๕ คำต่อนาที",
     category: "ทักษะ",
     iconKey: "gauge",
     rewardPoint: 30,
@@ -253,8 +253,8 @@ export const ACHIEVEMENT_BADGES: AchievementBadge[] = [
   },
   {
     id: "speed-45",
-    title: "นิ้วทิพย์คล่องแคล่ว ๔๕ WPM",
-    desc: "ทำความเร็วพิมพ์บทสวดได้อย่างน้อย ๔๕ คำต่อนาที (WPM)",
+    title: "นิ้วทิพย์คล่องแคล่ว ๔๕ คำ/นาที",
+    desc: "ทำความเร็วพิมพ์บทสวดได้อย่างน้อย ๔๕ คำต่อนาที",
     category: "ทักษะ",
     iconKey: "gauge",
     rewardPoint: 55,

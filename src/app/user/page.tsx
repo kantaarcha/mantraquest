@@ -215,12 +215,12 @@ export default function UserProfilePage() {
   const handleCopyCallingCard = async () => {
     const fullName = profile
       ? `คุณ${profile.firstName} ${profile.lastName}`
-      : "ผู้ฝึกสติแห่ง MantraQuests";
+      : "ผู้ฝึกสติแห่งมนตราเควส";
     const showcaseLine =
       showcaseBadges.length > 0
         ? showcaseBadges.map((b) => `[${b.title}]`).join(" ")
-        : "กำลังสะสมป้ายความสำเร็จ";
-    const text = `🪪 นามบัตร MantraQuests\nผู้บำเพ็ญเพียร: ${fullName}\nระดับ: Lv.${toThaiDigits(playerRank.level)} • ฉายา: ${activeDisplayTitle}\nป้ายเกียรติยศ: ${showcaseLine}\nสถิติ: จบ ${toThaiDigits(completedChantsCount)} บท • ป้าย ${toThaiDigits(unlockedBadges.length)}/${toThaiDigits(ACHIEVEMENT_BADGES.length)} • ประคำ ๑๐๘: ${toThaiDigits(itipiso108Count)} ครั้ง`;
+        : "กำลังสะสมความสำเร็จรวม";
+    const text = `🪪 นามบัตรความสำเร็จรวม มนตราเควส\nผู้บำเพ็ญเพียร: ${fullName}\nระดับ: ${toThaiDigits(playerRank.level)} • ฉายา: ${activeDisplayTitle}\nป้ายความสำเร็จโชว์: ${showcaseLine}\nสถิติ: จบ ${toThaiDigits(completedChantsCount)} บท • ความสำเร็จรวม ${toThaiDigits(unlockedBadges.length)}/${toThaiDigits(ACHIEVEMENT_BADGES.length)} • ประคำ ๑๐๘: ${toThaiDigits(itipiso108Count)} ครั้ง`;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedCard(true);
@@ -250,12 +250,12 @@ export default function UserProfilePage() {
         <div className="space-y-1.5">
           <h1 className="text-balance-thai flex items-center gap-2.5 text-2xl font-bold text-text-primary sm:text-3xl">
             <UserCheck className="h-7 w-7 shrink-0 text-gold-accent" />
-            <span>โปรไฟล์ผู้เล่น & นามบัตร Achievement</span>
+            <span>บัญชีผู้เล่นและนามบัตรความสำเร็จรวม</span>
           </h1>
           <p className="text-balance-thai max-w-2xl text-sm leading-relaxed text-text-secondary">
-            ดูระดับความก้าวหน้า ค่าประสบการณ์ (EXP) สถิติรวมทุกโหมด และปรับแต่ง{" "}
-            <strong className="text-gold-accent">“นามบัตรเกียรติยศ”</strong>{" "}
-            ด้วยป้ายความสำเร็จที่คุณปลดล็อกได้ด้วยตนเอง
+            ตรวจสอบระดับความเพียร พลังบารมี สถิติการฝึกทุกโหมด และปรับแต่ง{" "}
+            <strong className="text-gold-accent">“นามบัตรความสำเร็จรวม”</strong>{" "}
+            ด้วยป้ายเกียรติยศที่คุณปลดล็อกได้เอง
           </p>
         </div>
 
@@ -265,7 +265,7 @@ export default function UserProfilePage() {
             className="btn-tactile-secondary px-3.5 py-2 text-xs sm:text-sm"
           >
             <Trophy className="h-4 w-4 text-gold-accent" />
-            ดูป้ายทั้งหมด ({toThaiDigits(unlockedBadges.length)}/
+            ความสำเร็จรวม ({toThaiDigits(unlockedBadges.length)}/
             {toThaiDigits(ACHIEVEMENT_BADGES.length)})
           </Link>
           <Link
@@ -280,8 +280,8 @@ export default function UserProfilePage() {
 
       {/* Interactive Game Calling Card Preview */}
       <section
-        aria-label="นามบัตรผู้เล่น Achievement Calling Card"
-        className={`relative overflow-hidden rounded-3xl border-2 p-5 shadow-md transition-all sm:p-7 ${activePreset.gradientClass} ${
+        aria-label="นามบัตรผู้เล่นและความสำเร็จรวม"
+        className={`relative overflow-hidden rounded-3xl border-2 p-5 shadow-md transition-all duration-300 sm:p-7 ${activePreset.gradientClass} ${
           hasPermanentFrame
             ? "border-gold-accent ring-2 ring-gold-accent/35"
             : activePreset.borderClass
@@ -303,7 +303,7 @@ export default function UserProfilePage() {
                 <Flower2 className="h-10 w-10 text-gold-accent sm:h-12 sm:w-12" />
               )}
               <span className="absolute -bottom-2.5 rounded-full border border-gold-lip bg-gold-accent px-2.5 py-0.5 font-label text-[11px] font-bold text-white shadow-xs">
-                Lv.{toThaiDigits(playerRank.level)}
+                ระดับ {toThaiDigits(playerRank.level)}
               </span>
             </div>
 
@@ -312,7 +312,7 @@ export default function UserProfilePage() {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full border border-gold-accent/40 bg-bg-surface/80 px-2.5 py-0.5 text-[11px] font-bold ${activePreset.accentTextClass}`}
                 >
-                  <Sparkles className="h-3 w-3" />
+                  <Award className="h-3 w-3" />
                   {activePreset.name}
                 </span>
                 <span className="rounded-full bg-gold-soft px-2.5 py-0.5 font-label text-[11px] text-gold-accent">
@@ -324,7 +324,7 @@ export default function UserProfilePage() {
                 <h2 className="text-2xl font-bold text-text-primary sm:text-3xl">
                   {mounted && profile
                     ? `คุณ${profile.firstName} ${profile.lastName}`
-                    : "ผู้ฝึกสติแห่ง MantraQuests"}
+                    : "ผู้ฝึกสติแห่งมนตราเควส"}
                 </h2>
                 <button
                   type="button"
@@ -333,7 +333,7 @@ export default function UserProfilePage() {
                     setLastNameInput(profile?.lastName ?? "");
                     setIsEditingName((s) => !s);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-surface/80 px-2 py-1 text-[11px] font-bold text-text-secondary hover:border-gold-accent hover:text-gold-accent"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border-hairline bg-bg-surface/80 px-2 py-1 text-[11px] font-bold text-text-secondary transition-colors hover:border-gold-accent hover:text-gold-accent"
                   title="แก้ไขชื่อบนนามบัตร"
                 >
                   <Edit3 className="h-3 w-3" />
@@ -374,13 +374,13 @@ export default function UserProfilePage() {
               {/* EXP Bar */}
               <div className="max-w-md space-y-1 pt-0.5">
                 <div className="flex items-center justify-between text-[11px] font-bold text-text-secondary">
-                  <span>ค่าประสบการณ์บารมี (EXP)</span>
+                  <span>พลังบารมีสะสม</span>
                   <span className="font-label text-gold-accent">
                     {playerRank.nextLevelExpRequired > 0
                       ? `${toThaiDigits(playerRank.currentLevelExp)} / ${toThaiDigits(
                           playerRank.nextLevelExpRequired
-                        )} (${toThaiDigits(playerRank.progressPercent)}%)`
-                      : `ระดับสูงสุด • รวม ${toThaiDigits(playerRank.totalExp)} EXP`}
+                        )} แต้มพลัง (${toThaiDigits(playerRank.progressPercent)}%)`
+                      : `ระดับสูงสุด • รวม ${toThaiDigits(playerRank.totalExp)} แต้มพลัง`}
                   </span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-bg-surface/90 ring-1 ring-border-hairline">
@@ -420,7 +420,7 @@ export default function UserProfilePage() {
                 return badge ? (
                   <div
                     key={badge.id}
-                    className="flex flex-col items-center justify-center rounded-2xl border border-gold-accent/45 bg-bg-surface/85 p-2.5 text-center shadow-xs"
+                    className="flex flex-col items-center justify-center rounded-2xl border border-gold-accent/45 bg-bg-surface/85 p-2.5 text-center shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-soft text-gold-accent">
                       {renderBadgeIcon(badge.iconKey, "h-4 w-4")}
@@ -460,10 +460,10 @@ export default function UserProfilePage() {
         <div className="card-surface p-4">
           <div className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
             <Gauge className="h-3.5 w-3.5 text-gold-accent" />
-            สถิติพิมพ์ไวสูงสุด
+            ความเร็วพิมพ์สูงสุด
           </div>
           <div className="mt-1 font-label text-2xl font-bold text-text-primary">
-            {toThaiDigits(bestWpm)} WPM
+            {toThaiDigits(bestWpm)} คำ/นาที
           </div>
           <div className="text-[11px] text-text-muted">
             แม่นยำสูงสุด {toThaiDigits(bestAccuracy)}%
@@ -504,7 +504,7 @@ export default function UserProfilePage() {
               ๑. เลือกลายพื้นหลังนามบัตร
             </h3>
             <p className="text-xs text-text-muted">
-              ปลดล็อกลายใหม่เมื่อเลื่อนระดับเลเวลหรือสะสมป้ายความสำเร็จ
+              ปลดล็อกลายใหม่เมื่อเลื่อนระดับหรือสะสมป้ายความสำเร็จ
             </p>
           </div>
 
