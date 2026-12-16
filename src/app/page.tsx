@@ -398,7 +398,7 @@ export default function HomePage() {
         </section>
 
         {/* New Cultural & Knowledge Explorations */}
-        <section className="grid gap-3.5 sm:grid-cols-3 sm:gap-4">
+        <section className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           <Link
             href="/siamsi"
             className="card-surface flex flex-col justify-between border-gold-accent/35 p-4 transition-colors hover:border-gold-accent sm:p-5"
@@ -445,11 +445,29 @@ export default function HomePage() {
                 ตำนานเกจิ & พุทธตำนาน
               </h3>
               <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
-                ตำนานเกจิไสไม้ ภูเขาควาย ดงพญาเย็น หลวงตาดำ หลวงปู่ทวด และพระพุทธรูปลอยน้ำ
+                ตำนานเกจิไสไม้ ภูเขาควาย ดงพญาเย็น หลวงปู่ทวด และเรื่องเล่าศักดิ์สิทธิ์ครบชุด
               </p>
             </div>
             <span className="mt-3 font-label text-xs text-gold-accent">
-              อ่านตำนานทั้ง ๑๒ เรื่อง →
+              อ่านตำนานทั้ง ๓๒ เรื่อง →
+            </span>
+          </Link>
+
+          <Link
+            href="/buddha-history"
+            className="card-surface flex flex-col justify-between border-gold-accent/35 p-4 transition-colors hover:border-gold-accent sm:p-5"
+          >
+            <div>
+              <Sparkles className="h-5 w-5 text-gold-accent" />
+              <h3 className="mt-3 text-base font-bold text-text-primary">
+                พุทธประวัติ & วันสำคัญ
+              </h3>
+              <p className="text-balance-thai mt-1 text-xs leading-relaxed text-text-secondary">
+                เหตุการณ์ประสูติ ตรัสรู้ วันมาฆะ–วิสาขะ–อาสาฬหะ–ออกพรรษา จนถึงปรินิพพาน
+              </p>
+            </div>
+            <span className="mt-3 font-label text-xs text-gold-accent">
+              ศึกษาพุทธประวัติ →
             </span>
           </Link>
         </section>

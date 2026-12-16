@@ -66,14 +66,23 @@ export default function LegendsPage() {
           </p>
         </div>
 
-        <Link
-          href="/belief"
-          className="btn-tactile-secondary px-4 py-2 text-xs sm:text-sm"
-        >
-          <Sparkles className="h-4 w-4 text-gold-accent" />
-          ไปดูบทสวดตามความเชื่อ
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/buddha-history"
+            className="btn-tactile-primary px-4 py-2 text-xs sm:text-sm"
+          >
+            <BookOpen className="h-4 w-4" />
+            พุทธประวัติ & เหตุการณ์สำคัญ
+          </Link>
+          <Link
+            href="/belief"
+            className="btn-tactile-secondary px-4 py-2 text-xs sm:text-sm"
+          >
+            <Sparkles className="h-4 w-4 text-gold-accent" />
+            บทสวดตามความเชื่อ
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
 
       {/* Category & Search */}

@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import {
@@ -126,8 +127,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <footer className="mb-16 border-t border-border-hairline bg-bg-surface/80 py-5 text-center text-xs text-text-muted md:mb-0">
-            <div className="mx-auto max-w-6xl px-4 font-label text-balance-thai">
-              MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา • รุ่น ๓.๑.๕
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4 font-label text-balance-thai">
+              <span>MantraQuests (มนตราเควส) • ฝึกสติผ่านปลายนิ้วและการภาวนา •</span>
+              <Link
+                href="/info"
+                className="inline-flex items-center gap-1 rounded-full border border-gold-accent/40 bg-gold-soft/70 px-2.5 py-0.5 text-gold-accent transition-colors hover:border-gold-accent hover:bg-gold-soft"
+              >
+                รุ่น ๓.๒ (ดูบันทึกอัปเดต)
+              </Link>
             </div>
           </footer>
           <Suspense fallback={null}>

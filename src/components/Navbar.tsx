@@ -8,8 +8,10 @@ import {
   BookMarked,
   BookOpen,
   CalendarCheck2,
+  Flower2,
   History,
   Home,
+  Info,
   Keyboard,
   Landmark,
   MapPin,
@@ -22,6 +24,7 @@ import {
   Sparkles,
   Sun,
   Trophy,
+  User,
   UserCheck,
   X,
 } from "lucide-react";
@@ -49,19 +52,22 @@ const MORE_MENU_GROUPS = [
     ],
   },
   {
-    groupLabel: "ความรู้ วัด & ตำนานไทย",
+    groupLabel: "ความรู้ พุทธประวัติ & ตำนาน",
     items: [
+      { href: "/buddha-history", label: "พุทธประวัติ & เหตุการณ์สำคัญ", icon: Flower2 },
+      { href: "/legends", label: "ตำนานเกจิ & พุทธตำนาน (๓๒)", icon: History },
       { href: "/temple", label: "องค์ประกอบ & แผนผังวัด", icon: MapPin },
-      { href: "/legends", label: "ตำนานเกจิ & พุทธตำนาน", icon: History },
       { href: "/proverbs", label: "พุทธสุภาษิต (๑๐๐ บท)", icon: BookMarked },
       { href: "/guide", label: "คู่มือพิมพ์บาลี", icon: Keyboard },
     ],
   },
   {
-    groupLabel: "สถิติ & บัญชีผู้ใช้",
+    groupLabel: "โปรไฟล์เกม สถิติ & ข้อมูลระบบ",
     items: [
-      { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
+      { href: "/user", label: "โปรไฟล์ & นามบัตรเกม", icon: User },
       { href: "/achievements", label: "ป้ายความสำเร็จ (๒๔ ป้าย)", icon: Trophy },
+      { href: "/progress", label: "สถิติความคืบหน้า", icon: BarChart3 },
+      { href: "/info", label: "ข้อมูลอัปเดต (Changelog)", icon: Info },
       { href: "/welcome", label: "ตั้งค่าชื่อ–นามสกุล", icon: UserCheck },
     ],
   },
@@ -167,11 +173,25 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: Wallet Pill, Settings, Theme, and Grouped 3-Line Menu Drawer */}
+        {/* Right Controls: User Profile Tab, Wallet Pill, Settings, Theme, and Grouped 3-Line Menu Drawer */}
         <div
           ref={menuContainerRef}
           className="relative flex shrink-0 items-center gap-1.5 sm:gap-2"
         >
+          <Link
+            href="/user"
+            title="โปรไฟล์ผู้เล่น & นามบัตร Achievement"
+            aria-label="โปรไฟล์ผู้เล่น"
+            className={`btn-tactile-secondary h-9 px-2 text-xs sm:h-10 sm:px-2.5 ${
+              pathname.startsWith("/user") ? "btn-tactile-active" : ""
+            }`}
+          >
+            <User className="h-4 w-4 shrink-0 text-gold-accent" />
+            <span className="hidden max-w-[5.5rem] truncate xl:inline">
+              {mounted && profile ? profile.firstName : "โปรไฟล์"}
+            </span>
+          </Link>
+
           <Link
             href="/shop"
             title="แต้มสติคงเหลือ • แตะเพื่อเข้าร้านค้าธรรมะ"
@@ -217,7 +237,7 @@ export function Navbar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-label="คลังเมนูเพิ่มเติมทั้งหมด"
-            title="เมนูเพิ่มเติม (เซียมซี ผังวัด ตำนาน พุทธสุภาษิต พิธีสงฆ์ สถิติ)"
+            title="เมนูเพิ่มเติม (โปรไฟล์ นามบัตร พุทธประวัติ ตำนาน เซียมซี ข้อมูลอัปเดต)"
             className={`btn-tactile-secondary h-9 w-9 px-0 sm:h-10 sm:w-10 ${
               menuOpen || isMoreRouteActive ? "btn-tactile-active" : ""
             }`}
@@ -236,7 +256,11 @@ export function Navbar() {
               className="card-surface fixed top-[4.25rem] right-3 z-50 max-h-[calc(100dvh-5.5rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto border-border-strong p-3 shadow-2xl sm:absolute sm:top-13 sm:right-0 sm:w-[440px]"
             >
               {mounted && profile && (
-                <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gold-accent/35 bg-gold-soft/60 px-3 py-2 text-xs">
+                <Link
+                  href="/user"
+                  onClick={() => setMenuOpen(false)}
+                  className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gold-accent/40 bg-gold-soft/60 px-3 py-2 text-xs transition-colors hover:border-gold-accent"
+                >
                   <span className="inline-flex min-w-0 items-center gap-2 font-bold text-text-primary">
                     <UserCheck className="h-4 w-4 shrink-0 text-gold-accent" />
                     <span className="truncate">
@@ -244,9 +268,9 @@ export function Navbar() {
                     </span>
                   </span>
                   <span className="shrink-0 font-label text-[11px] text-gold-accent">
-                    {toThaiDigits(wallet.availablePoints)} แต้ม
+                    ดูนามบัตร • {toThaiDigits(wallet.availablePoints)} แต้ม
                   </span>
-                </div>
+                </Link>
               )}
 
               <div className="space-y-3">
